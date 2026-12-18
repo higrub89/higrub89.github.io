@@ -27,6 +27,26 @@ const SECURITY_HEADERS = {
     "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
 };
 
+const EARLY_HINTS_LINK = [
+  "</assets/css/obsidian.css?v=20261218>; rel=preload; as=style",
+  "<https://fonts.googleapis.com>; rel=preconnect",
+  "<https://fonts.gstatic.com>; rel=preconnect; crossorigin",
+  "<https://cdnjs.cloudflare.com>; rel=preconnect; crossorigin",
+].join(", ");
+
+function withHostPolicy(response, hostname) {
+  if (!hostname.endsWith(".workers.dev")) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function applySecurityHeaders(response, extraHeaders = {}) {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
@@ -229,27 +249,32 @@ export default {
     const pathname = url.pathname;
 
     if (pathname === "/api/ci") {
-      return handleCiTelemetry(request, env, ctx);
+      const response = await handleCiTelemetry(request, env, ctx);
+      return withHostPolicy(response, url.hostname);
     }
 
     if (pathname.startsWith("/api/")) {
-      return new Response(JSON.stringify({ error: "Not Found" }), {
+      const response = new Response(JSON.stringify({ error: "Not Found" }), {
         status: 404,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           ...SECURITY_HEADERS,
         },
       });
+      return withHostPolicy(response, url.hostname);
     }
 
     if ((pathname === "/" || pathname === "/en" || pathname === "/en/") && isCliClient(request)) {
       const lang = pathname.startsWith("/en") ? "en" : "es";
-      return renderCliDossier(lang);
+      return withHostPolicy(renderCliDossier(lang), url.hostname);
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
-    return applySecurityHeaders(assetResponse, {
-      Vary: "Accept, User-Agent",
-    });
+    const extraHeaders = { Vary: "Accept, User-Agent" };
+    const contentType = (assetResponse.headers.get("Content-Type") || "").toLowerCase();
+    if (contentType.includes("text/html")) {
+      extraHeaders.Link = EARLY_HINTS_LINK;
+    }
+    return withHostPolicy(applySecurityHeaders(assetResponse, extraHeaders), url.hostname);
   },
 };
