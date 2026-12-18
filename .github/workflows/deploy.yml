@@ -1,0 +1,109 @@
+name: Edge Verify & Deploy (Cloudflare Workers)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Static Audit & Edge Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check Worker
+        run: node --check src/worker.js
+
+      - name: Verify production files contain zero legacy domain/email references
+        run: |
+          if grep -rnE "higrub89\.github\.io|hotmail\.com" index.html en/index.html 404.html sitemap.xml llms.txt .well-known/security.txt; then
+            echo "Found legacy domain or personal hotmail reference in production files"
+            exit 1
+          fi
+
+      - name: Install Wrangler
+        run: npm install --no-save wrangler@4
+
+      - name: Dry-run Wrangler bundle
+        run: npx wrangler deploy --dry-run --outdir /tmp/cf-dist-check
+
+      - name: Edge runtime smoke tests (wrangler dev)
+        run: |
+          npx wrangler dev --port 8787 --log-level error >/tmp/wrangler-dev.log 2>&1 &
+          WPID=$!
+          trap "kill $WPID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 40); do
+            if curl -s -o /dev/null http://127.0.0.1:8787/; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          check_code() {
+            local path="$1"
+            local expected="$2"
+            local actual
+            actual=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8787${path}")
+            echo "${actual} ${path} (expected ${expected})"
+            if [ "${actual}" != "${expected}" ]; then
+              cat /tmp/wrangler-dev.log
+              exit 1
+            fi
+          }
+
+          # Must return 200
+          for p in / /en/ /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/js/telemetry.js /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png; do
+            check_code "$p" "200"
+          done
+
+          # Must return 404 (excluded via .assetsignore or unmapped)
+          for p in /.git/HEAD /.github/workflows/deploy.yml /wrangler.jsonc /.assetsignore /src/worker.js /docs/cloudflare-runbook.md /index-old.html /about-me.html /templates/header-es.html /js/main.js /nonexistent-route; do
+            check_code "$p" "404"
+          done
+
+          # CLI ANSI dossier check
+          curl -sf -A "curl/8.5.0" http://127.0.0.1:8787/ | grep -q "RUBÉN DARÍO HIGUITA RUBIO"
+
+          # Security headers check on /
+          headers=$(curl -sI -A "Mozilla/5.0" http://127.0.0.1:8787/)
+          echo "$headers" | grep -qi "strict-transport-security:"
+          echo "$headers" | grep -qi "content-security-policy:"
+          echo "$headers" | grep -qi "x-frame-options: DENY"
+
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Cloudflare credentials
+        id: cf_creds
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: echo "configured=${{ env.HAS_TOKEN }}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy with Wrangler
+        if: steps.cf_creds.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Skip notice when secrets are not yet configured
+        if: steps.cf_creds.outputs.configured != 'true'
+        run: |
+          echo "Skipping deploy: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Repository Secrets to enable automatic deployment."

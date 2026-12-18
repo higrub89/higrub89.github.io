@@ -1,0 +1,28 @@
+{
+  "name": "rubenhiguita-dev",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": false,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "rubenhiguita.dev",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/",
+      "/en",
+      "/en/",
+      "/api/*"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Rubén Darío Higuita Rubio
+
+> Systems Engineer specializing in Low-Level C/C++, POSIX Kernel Primitives, Deterministic Memory Management, and Embedded Software. Based in Madrid, Spain.
+
+## Profile & Background
+
+- **Domain**: https://rubenhiguita.dev/ (Spanish) | https://rubenhiguita.dev/en/ (English)
+- **Contact**: mailto:contact@rubenhiguita.dev
+- **GitHub**: https://github.com/higrub89
+- **LinkedIn**: https://www.linkedin.com/in/higrub89
+- **Training & Experience**:
+  - **42 Madrid (Fundación Telefónica / 42 Network)**: Systems programming in C/C++, UNIX internals, networking, and containerized infrastructure.
+  - **Sonovision Group (ILS Engineering)**: Technical repair & maintenance documentation and CAN-Bus / electrical schematic analysis for tactical vehicles.
+  - **High-Performance Electromechanical Diagnostics (10 years)**: Powertrain diagnostics, high-voltage systems, injection calibration under strict tolerances.
+
+## Selected Systems Projects
+
+- **Webserv** (https://github.com/higrub89/webserv): Asynchronous HTTP/1.1 server written in canonical C++98 using non-blocking I/O multiplexing (`epoll`/`select`) under POSIX with zero descriptor leaks.
+- **Inception** (https://github.com/higrub89/inception): Multi-container production-grade infrastructure (NGINX with TLSv1.3, WordPress-FPM, MariaDB) over isolated Docker bridge networks.
+- **Minishell POSIX** (https://github.com/higrub89/minishell): UNIX command interpreter in C featuring an AST parser, IPC pipes, signal-safe handling, and strict file descriptor lifecycle management.
+- **Philosophers** (https://github.com/higrub89/philosophers): Concurrent simulation in C with POSIX threads and fine-grained mutex locking, verified deadlock-free under ThreadSanitizer and Helgrind.
+
+## Machine-Readable Endpoints
+
+- **Live CI Telemetry JSON**: https://rubenhiguita.dev/api/ci
+- **CLI Dossier**: `curl https://rubenhiguita.dev`
+- **Public SSH Keys**: https://rubenhiguita.dev/keys

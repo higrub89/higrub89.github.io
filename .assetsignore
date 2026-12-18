@@ -1,0 +1,37 @@
+# Repo & deployment tooling (never expose publicly)
+/.git/
+/.github/
+/.wrangler/
+/.gitignore
+/.assetsignore
+.DS_Store
+/node_modules/
+/package.json
+/package-lock.json
+/wrangler.jsonc
+/wrangler.toml
+/README.md
+/src/
+/docs/
+
+# Legacy site (preserved in Git, excluded from production edge)
+/index-old.html
+/index-en.html
+/about-me.html
+/about-me-en.html
+/blog.html
+/blog-en.html
+/style.css
+/js/
+/posts/
+/proyectos/
+/templates/
+
+# Unoptimized legacy images (replaced by compressed production assets)
+/assets/images/favicon.png
+/assets/images/og-image.png
+/assets/images/AsignacionDeMemoria.png
+/assets/images/Creacion_MV.png
+/assets/images/Disco_duro.png
+/assets/images/Instalando_SO_Ubuntu.png
+/assets/images/iniciando_descargando_MV.png

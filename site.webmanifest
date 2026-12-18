@@ -1,0 +1,26 @@
+{
+  "name": "Rubén Darío Higuita — Systems Engineer",
+  "short_name": "R. Higuita",
+  "description": "Systems Engineer · Low-Level C/C++, POSIX Concurrency & Embedded Software",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070807",
+  "theme_color": "#070807",
+  "icons": [
+    {
+      "src": "/assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/images/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

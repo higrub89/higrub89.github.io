@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubén Darío Higuita | Systems &amp; Low-Level Software Engineer</title>
+
+    <!-- High-DPI Favicons (Vector SVG & PNG fallback) -->
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#070807">
+
+    <!-- Canonical & Internationalization -->
+    <link rel="canonical" href="https://rubenhiguita.dev/en/">
+    <link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/">
+    <link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/">
+    <link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/">
+
+    <!-- SEO & Social OpenGraph / Twitter Cards -->
+    <meta name="description" content="Rubén Darío Higuita — Systems Engineer specializing in Low-Level C/C++, POSIX kernel primitives, deterministic memory management, and embedded software.">
+    <meta name="author" content="Rubén Darío Higuita">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="es_ES">
+    <meta property="og:url" content="https://rubenhiguita.dev/en/">
+    <meta property="og:title" content="Rubén Darío Higuita | Systems &amp; Low-Level Software Engineer">
+    <meta property="og:description" content="Systems Engineer · Zero-Leak Architecture, POSIX Concurrency, Deterministic C/C++ &amp; Embedded Systems.">
+    <meta property="og:image" content="https://rubenhiguita.dev/assets/images/og-image-1200x630.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Rubén Darío Higuita | Systems &amp; Low-Level Software Engineer">
+    <meta property="twitter:description" content="Systems Engineer · Zero-Leak Architecture, POSIX Concurrency, Deterministic C/C++ &amp; Embedded Systems.">
+    <meta property="twitter:image" content="https://rubenhiguita.dev/assets/images/og-image-1200x630.png">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "name": "Rubén Darío Higuita Rubio",
+          "url": "https://rubenhiguita.dev/en/",
+          "email": "mailto:contact@rubenhiguita.dev",
+          "jobTitle": "Systems & Low-Level Software Engineer",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Madrid",
+            "addressCountry": "ES"
+          },
+          "alumniOf": [
+            { "@type": "Organization", "name": "42 Madrid" },
+            { "@type": "Organization", "name": "CIPFPD La Rioja" }
+          ],
+          "knowsAbout": ["C", "C++", "POSIX", "Linux Kernel Primitives", "Concurrency", "Embedded Systems", "Docker"],
+          "sameAs": [
+            "https://github.com/higrub89",
+            "https://www.linkedin.com/in/higrub89"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "name": "Rubén Darío Higuita — Systems Engineer",
+          "url": "https://rubenhiguita.dev/",
+          "inLanguage": ["es", "en"]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/obsidian.css?v=20261218">
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="identity">
+                <h1>Rubén Darío Higuita</h1>
+                <h2>Systems Engineer · Low-Level &amp; Embedded Software</h2>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator mono">
+                    <span class="status-dot"></span>
+                    <span>MADRID · DEFENSE &amp; EMBEDDED SYSTEMS</span>
+                </div>
+                <nav class="lang-switch mono" aria-label="Language selector">
+                    <a href="/" hreflang="es">ES</a>
+                    <span class="lang-sep">/</span>
+                    <span class="active">EN</span>
+                </nav>
+            </div>
+        </header>
+
+        <!-- STATEMENT -->
+        <section class="statement-section">
+            <div class="statement-line"></div>
+            <div class="statement-text">
+                Engineering shaped by a decade of high-performance electromechanical diagnostics combined with low-level software development in <span>C/C++</span> and <span>POSIX</span>.<br><br>
+                Trained in fault isolation under extreme tolerances, I bring the same discipline to software: <span>deterministic memory management</span>, zero race conditions, and end-to-end auditable code.
+            </div>
+        </section>
+
+        <!-- DOCTRINE -->
+        <section class="doctrine">
+            <h3 class="section-title">The Engineering Doctrine</h3>
+            <div class="principles-grid">
+                <div class="principle">
+                    <h4><i class="fas fa-shield-alt"></i> Zero-Leak Architecture</h4>
+                    <p>Every allocated byte and open socket is deterministically tracked and released, verified with Valgrind and sanitizers on every build.</p>
+                </div>
+                <div class="principle">
+                    <h4><i class="fas fa-microchip"></i> Tactical Concurrency</h4>
+                    <p>Multithreaded programming and POSIX synchronization with verifiable prevention of <i>data races</i> and <i>deadlocks</i>.</p>
+                </div>
+                <div class="principle">
+                    <h4><i class="fas fa-gem"></i> Minimalist Elegance</h4>
+                    <p>C/C++ stripped to its essence: modular architecture, strict separation of concerns, and CI/CD running on every push.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARSENAL -->
+        <section>
+            <h3 class="section-title arsenal-title">Operational Arsenal</h3>
+            <div class="projects-grid">
+
+                <!-- Webserv -->
+                <div class="project-card">
+                    <div class="card-header">
+                        <h4>Webserv</h4>
+                        <a href="https://github.com/higrub89/webserv/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="webserv" title="Automated GitHub Actions CI Suite Verified">
+                            <span class="telemetry-beacon"></span>
+                            <span class="mono telemetry-text">CI VERIFIED</span>
+                            <i class="fas fa-arrow-up-right-from-square telemetry-icon"></i>
+                        </a>
+                    </div>
+                    <p class="project-desc">Asynchronous, deterministic HTTP/1.1 server written in canonical C++98. Implements high-throughput non-blocking I/O multiplexing (<span class="mono">epoll/select</span>) from scratch under POSIX with zero file descriptor leaks.</p>
+                    <div class="card-footer">
+                        <div class="project-specs">
+                            <span class="spec">C++98</span>
+                            <span class="spec">EPOLL</span>
+                            <span class="spec">TCP/IP</span>
+                            <span class="spec">VALGRIND 0-LEAKS</span>
+                        </div>
+                        <a href="https://github.com/higrub89/webserv" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Webserv on GitHub" title="View Source on GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+
+                <!-- Inception -->
+                <div class="project-card">
+                    <div class="card-header">
+                        <h4>Inception</h4>
+                        <a href="https://github.com/higrub89/inception/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="inception" title="Automated GitHub Actions CI Suite Verified">
+                            <span class="telemetry-beacon"></span>
+                            <span class="mono telemetry-text">CI VERIFIED</span>
+                            <i class="fas fa-arrow-up-right-from-square telemetry-icon"></i>
+                        </a>
+                    </div>
+                    <p class="project-desc">Multi-tier containerized production infrastructure. NGINX with strict TLSv1.3 termination, WordPress-FPM, and MariaDB orchestrated across isolated Docker bridge networks with in-memory secret handling.</p>
+                    <div class="card-footer">
+                        <div class="project-specs">
+                            <span class="spec">DOCKER</span>
+                            <span class="spec">NGINX</span>
+                            <span class="spec">TLSv1.3</span>
+                            <span class="spec">ISOLATED BRIDGE</span>
+                        </div>
+                        <a href="https://github.com/higrub89/inception" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Inception on GitHub" title="View Source on GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+
+                <!-- Minishell -->
+                <div class="project-card">
+                    <div class="card-header">
+                        <h4>Minishell POSIX</h4>
+                        <a href="https://github.com/higrub89/minishell/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="minishell" title="Automated GitHub Actions CI Suite Verified">
+                            <span class="telemetry-beacon"></span>
+                            <span class="mono telemetry-text">CI VERIFIED</span>
+                            <i class="fas fa-arrow-up-right-from-square telemetry-icon"></i>
+                        </a>
+                    </div>
+                    <p class="project-desc">UNIX command interpreter written in C. Features an AST-based parser, inter-process communication via <i>Pipes</i>, deterministic signal handling, and strict file descriptor table management.</p>
+                    <div class="card-footer">
+                        <div class="project-specs">
+                            <span class="spec">C</span>
+                            <span class="spec">AST PARSER</span>
+                            <span class="spec">IPC PIPES</span>
+                            <span class="spec">SIGNAL-SAFE</span>
+                        </div>
+                        <a href="https://github.com/higrub89/minishell" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Minishell on GitHub" title="View Source on GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+
+                <!-- Philosophers -->
+                <div class="project-card">
+                    <div class="card-header">
+                        <h4>Philosophers</h4>
+                        <a href="https://github.com/higrub89/philosophers/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="philosophers" title="Automated GitHub Actions CI Suite Verified">
+                            <span class="telemetry-beacon"></span>
+                            <span class="mono telemetry-text">CI VERIFIED</span>
+                            <i class="fas fa-arrow-up-right-from-square telemetry-icon"></i>
+                        </a>
+                    </div>
+                    <p class="project-desc">Concurrent synchronization engine built on POSIX threads. Mathematical prevention of deadlocks and starvation via fine-grained mutex locking, audited under ThreadSanitizer and Helgrind.</p>
+                    <div class="card-footer">
+                        <div class="project-specs">
+                            <span class="spec">C</span>
+                            <span class="spec">PTHREADS</span>
+                            <span class="spec">MUTEX</span>
+                            <span class="spec">TSAN VERIFIED</span>
+                        </div>
+                        <a href="https://github.com/higrub89/philosophers" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Philosophers on GitHub" title="View Source on GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TECHNICAL MATRIX -->
+        <section class="matrix-section">
+            <h3 class="section-title matrix-title">Verification &amp; Technical Matrix</h3>
+            <div class="matrix-grid">
+
+                <div class="matrix-card">
+                    <div class="matrix-head mono"><i class="fas fa-terminal"></i> Core Systems &amp; Standards</div>
+                    <ul>
+                        <li><span>Languages:</span> C (C99, C11), C++ (C++98, C++11/20), x86/ARM Assembly basics</li>
+                        <li><span>Standards:</span> POSIX.1-2017, ISO/IEC 14882, MISRA-C principles, 42 Norminette</li>
+                        <li><span>Kernel Primitives:</span> System Calls, File Descriptors, POSIX Signals, VFS</li>
+                    </ul>
+                </div>
+
+                <div class="matrix-card">
+                    <div class="matrix-head mono"><i class="fas fa-network-wired"></i> Concurrency &amp; Protocols</div>
+                    <ul>
+                        <li><span>Threads &amp; Sync:</span> POSIX Threads (pthreads), Mutexes, Semaphores, Lock ordering</li>
+                        <li><span>Multiplexing:</span> Event-driven polling (epoll, select, poll), Non-blocking sockets</li>
+                        <li><span>IPC &amp; Networks:</span> Unix Domain Sockets, Pipes, FIFOs, Shared Memory, TCP/IP, TLSv1.3</li>
+                    </ul>
+                </div>
+
+                <div class="matrix-card">
+                    <div class="matrix-head mono"><i class="fas fa-check-double"></i> Verification &amp; Toolchain</div>
+                    <ul>
+                        <li><span>Dynamic Analysis:</span> Valgrind (memcheck, helgrind), Clang Sanitizers (ASan, TSan, LSan)</li>
+                        <li><span>Debugging &amp; Trace:</span> GDB, LLDB, strace, ltrace, Strict flags (-Wall -Wextra -Werror)</li>
+                        <li><span>CI/CD &amp; Infra:</span> GNU Make, CMake, Git, Docker isolation, GitHub Actions Pipelines</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="footer-info">
+                <div class="mono footer-credentials">
+                    MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">42 NETWORK</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">SONOVISION GROUP</a>
+                </div>
+                <div class="mono footer-copy">
+                    &copy; 2026 Rubén Darío Higuita &nbsp;&middot;&nbsp; Deterministic Systems &amp; Low-Level Software
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="https://github.com/higrub89" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/higrub89" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="mailto:contact@rubenhiguita.dev" aria-label="Email" title="contact@rubenhiguita.dev"><i class="fas fa-envelope"></i></a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/assets/js/telemetry.js" defer></script>
+</body>
+</html>
