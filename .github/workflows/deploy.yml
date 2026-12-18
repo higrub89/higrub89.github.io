@@ -229,7 +229,8 @@ jobs:
           ci_summary=$(printf '%s' "$ci_json" | python3 -c '
           import json, sys
           data = json.load(sys.stdin)
-          assert data.get("source") == "github-actions", f"unexpected source: {data.get(\"source\")}"
+          src = data.get("source")
+          assert src == "github-actions", f"unexpected source: {src}"
           repos = data.get("repositories")
           assert isinstance(repos, list) and len(repos) > 0, "missing repositories array"
           parts = []
