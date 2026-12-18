@@ -191,24 +191,32 @@ async function handleCiTelemetry(request, env, ctx) {
     REPOS.map((target) => fetchRepoCiStatus(target, env.GITHUB_TOKEN))
   );
 
+  const hasLiveData = results.some(
+    (item) => item.status !== "unknown" && item.status !== "unavailable"
+  );
+
   const payload = {
     source: "github-actions",
     generatedAt: new Date().toISOString(),
-    ttlSeconds: CI_CACHE_TTL_SECONDS,
+    ttlSeconds: hasLiveData ? CI_CACHE_TTL_SECONDS : 60,
     repositories: results,
   };
+
+  const cacheControl = hasLiveData
+    ? `public, max-age=300, s-maxage=${CI_CACHE_TTL_SECONDS}, stale-while-revalidate=600`
+    : "public, max-age=60";
 
   const response = new Response(JSON.stringify(payload, null, 2), {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": `public, max-age=300, s-maxage=${CI_CACHE_TTL_SECONDS}, stale-while-revalidate=600`,
+      "Cache-Control": cacheControl,
       "X-Edge-Cache": "MISS",
       ...SECURITY_HEADERS,
     },
   });
 
-  if (ctx && typeof ctx.waitUntil === "function") {
+  if (hasLiveData && ctx && typeof ctx.waitUntil === "function") {
     ctx.waitUntil(cache.put(cacheKey, response.clone()));
   }
 
