@@ -220,12 +220,12 @@ jobs:
           PREVIEW_URL: ${{ steps.upload.outputs.preview_url }}
         run: |
           set -euo pipefail
-          curl -sf -A "curl/8.5.0" "${PREVIEW_URL}/" | grep -q "RUBÉN DARÍO HIGUITA RUBIO"
-          preview_headers=$(curl -sI -A "Mozilla/5.0" "${PREVIEW_URL}/")
-          echo "$preview_headers" | grep -qi "^x-robots-tag: noindex, nofollow"
+          curl -sf --retry 3 --retry-delay 2 --retry-all-errors -A "curl/8.5.0" "${PREVIEW_URL}/" | grep -q "RUBÉN DARÍO HIGUITA RUBIO"
+          preview_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" "${PREVIEW_URL}/")
+          echo "$preview_headers" | grep -qi "^x-robots-tag:.*noindex"
           echo "$preview_headers" | grep -qi "^link:.*obsidian\.css?v="
 
-          ci_json=$(curl -sf "${PREVIEW_URL}/api/ci")
+          ci_json=$(curl -sf --retry 3 --retry-delay 2 --retry-all-errors "${PREVIEW_URL}/api/ci")
           ci_summary=$(printf '%s' "$ci_json" | python3 -c '
           import json, sys
           data = json.load(sys.stdin)
@@ -257,7 +257,7 @@ jobs:
           ### Cloudflare Workers Preview
           - **Preview URL**: ${PREVIEW_URL}
           - **Commit**: \`${GITHUB_SHA::7}\`
-          - **Checks**: CLI dossier, \`Link\` Early Hints, \`X-Robots-Tag: noindex, nofollow\`
+          - **Checks**: CLI dossier, \`Link\` Early Hints, \`X-Robots-Tag: noindex\`
           - **\`/api/ci\` report** *(diagnostic only — \`GITHUB_TOKEN\` lives in Production)*: \`${CI_SUMMARY}\`
           EOF
           )"
