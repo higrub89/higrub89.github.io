@@ -7,58 +7,49 @@ on:
     branches: [main]
   workflow_dispatch:
 
-env:
-  WRANGLER_VERSION: "4.176.0"
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verify:
-    name: Static Audit & Edge Smoke Test
+    name: Build, Typecheck, Runtime Tests & Edge Smoke
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+          cache: "npm"
 
-      - name: Syntax check Worker
-        run: node --check src/worker.js
+      - name: Install dependencies (deterministic)
+        run: npm ci
 
-      - name: Verify production files contain zero legacy domain/email references
-        run: |
-          if grep -rnE "higrub89\.github\.io|hotmail\.com" index.html en/index.html 404.html sitemap.xml llms.txt .well-known/security.txt; then
-            echo "Found legacy domain or personal hotmail reference in production files"
-            exit 1
-          fi
+      - name: Build fail-closed dist/ and generated asset manifest
+        run: npm run build
 
-      - name: Verify obsidian.css cache-buster parity
-        run: |
-          set -euo pipefail
-          v_es=$(grep -oE '/assets/css/obsidian\.css\?v=[0-9A-Za-z._-]+' index.html | head -n 1)
-          v_en=$(grep -oE '/assets/css/obsidian\.css\?v=[0-9A-Za-z._-]+' en/index.html | head -n 1)
-          v_worker=$(grep -oE '/assets/css/obsidian\.css\?v=[0-9A-Za-z._-]+' src/worker.js | head -n 1)
-          echo "ES=${v_es} EN=${v_en} WORKER=${v_worker}"
-          if [ -z "$v_es" ] || [ "$v_es" != "$v_en" ] || [ "$v_es" != "$v_worker" ]; then
-            echo "Mismatch in obsidian.css ?v= version across index.html, en/index.html, and src/worker.js"
-            exit 1
-          fi
-
-      - name: Install Wrangler
-        run: npm install --no-save "wrangler@${WRANGLER_VERSION}"
+      - name: Run build drift check, TypeScript check, invariants & Workers runtime tests
+        run: npm test
 
       - name: Dry-run Wrangler bundle
-        run: npx wrangler deploy --dry-run --outdir /tmp/cf-dist-check
+        run: npm run deploy:dry
 
-      - name: Edge runtime smoke tests (wrangler dev)
+      - name: Edge E2E smoke test (wrangler dev)
         run: |
+          set -euo pipefail
           npx wrangler dev --port 8787 --log-level error >/tmp/wrangler-dev.log 2>&1 &
           WPID=$!
           trap "kill $WPID 2>/dev/null || true" EXIT
 
           for i in $(seq 1 40); do
-            if curl -s -o /dev/null http://127.0.0.1:8787/; then
+            if curl -s -o /dev/null http://127.0.0.1:8787/api/health; then
               break
             fi
             sleep 0.5
@@ -76,92 +67,37 @@ jobs:
             fi
           }
 
-          # Must return 200
-          for p in / /en/ /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/js/telemetry.js /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png; do
+          # Public whitelisted routes must return 200
+          for p in / /en/ /api/health /api/profile /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/js/telemetry.js /assets/images/icons.svg /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png /assets/fonts/cinzel-latin.woff2 /assets/fonts/inter-latin.woff2 /assets/fonts/jetbrains-mono-latin.woff2; do
             check_code "$p" "200"
           done
 
-          # Must return 404 (excluded via .assetsignore or unmapped)
-          for p in /.git/HEAD /.github/workflows/deploy.yml /wrangler.jsonc /.assetsignore /src/worker.js /docs/cloudflare-runbook.md /index-old.html /about-me.html /templates/header-es.html /js/main.js /nonexistent-route; do
+          # Private / unmapped paths must return 404 (fail-closed dist/)
+          for p in /.git/HEAD /.github/workflows/deploy.yml /wrangler.jsonc /package.json /src/worker.ts /scripts/build.mjs /docs/cloudflare-runbook.md /node_modules/vitest/package.json /nonexistent-route; do
             check_code "$p" "404"
           done
 
-          # CLI ANSI dossier check
-          curl -sf -A "curl/8.5.0" http://127.0.0.1:8787/ | grep -q "RUBÉN DARÍO HIGUITA RUBIO"
+          # CLI ANSI dossier (ES & EN)
+          curl -sf -A "curl/8.5.0" http://127.0.0.1:8787/ | grep -q "\[TECNOLOGÍAS BASE\]"
+          curl -sf -A "curl/8.5.0" http://127.0.0.1:8787/en/ | grep -q "\[CORE STACK\]"
 
-          # Security headers & Early Hints checks on /
+          # Strict CSP & local Early Hints on HTML
           headers=$(curl -sI -A "Mozilla/5.0" http://127.0.0.1:8787/)
           echo "$headers" | grep -qi "strict-transport-security:"
-          echo "$headers" | grep -qi "content-security-policy:"
+          echo "$headers" | grep -qi "content-security-policy:.*default-src 'none'"
           echo "$headers" | grep -qi "x-frame-options: DENY"
           echo "$headers" | grep -qi "^link:.*obsidian\.css?v="
-          if echo "$headers" | grep -qi "^x-robots-tag:"; then
-            echo "Unexpected X-Robots-Tag on non-workers.dev host"
+          if echo "$headers" | grep -qiE "unsafe-inline|googleapis|cdnjs|^x-robots-tag:"; then
+            echo "Unexpected CSP exception, third-party origin, or X-Robots-Tag on local prod host"
             exit 1
           fi
 
-          # Ensure Link header is NOT emitted on CLI plain-text response
+          # Ensure Link header is NOT emitted on CLI response
           cli_headers=$(curl -sI -A "curl/8.5.0" http://127.0.0.1:8787/)
           if echo "$cli_headers" | grep -qi "^link:"; then
             echo "Unexpected Link header on CLI response"
             exit 1
           fi
-
-      - name: Verify Worker host policy (X-Robots-Tag and Early Hints)
-        run: |
-          node --input-type=module -e '
-          import assert from "node:assert/strict";
-          import worker from "./src/worker.js";
-          const env = {
-            ASSETS: {
-              fetch: async () =>
-                new Response("<html></html>", {
-                  status: 200,
-                  headers: { "Content-Type": "text/html; charset=utf-8" },
-                }),
-            },
-          };
-
-          const previewHtml = await worker.fetch(
-            new Request("https://pr-1-rubenhiguita-dev.example.workers.dev/", {
-              headers: { "User-Agent": "Mozilla/5.0" },
-            }),
-            env,
-            {}
-          );
-          assert.equal(previewHtml.headers.get("X-Robots-Tag"), "noindex, nofollow");
-          assert.match(previewHtml.headers.get("Link") || "", /obsidian\.css\?v=/);
-
-          const prodHtml = await worker.fetch(
-            new Request("https://rubenhiguita.dev/", {
-              headers: { "User-Agent": "Mozilla/5.0" },
-            }),
-            env,
-            {}
-          );
-          assert.equal(prodHtml.headers.get("X-Robots-Tag"), null);
-          assert.match(prodHtml.headers.get("Link") || "", /obsidian\.css\?v=/);
-
-          const previewCli = await worker.fetch(
-            new Request("https://pr-1-rubenhiguita-dev.example.workers.dev/", {
-              headers: { "User-Agent": "curl/8.5.0" },
-            }),
-            env,
-            {}
-          );
-          assert.equal(previewCli.headers.get("X-Robots-Tag"), "noindex, nofollow");
-          assert.equal(previewCli.headers.get("Link"), null);
-
-          const previewApi404 = await worker.fetch(
-            new Request("https://pr-1-rubenhiguita-dev.example.workers.dev/api/unknown"),
-            env,
-            {}
-          );
-          assert.equal(previewApi404.status, 404);
-          assert.equal(previewApi404.headers.get("X-Robots-Tag"), "noindex, nofollow");
-
-          console.log("Host policy & Early Hints unit assertions passed");
-          '
 
   preview:
     name: Deploy PR Preview (Cloudflare Workers)
@@ -175,7 +111,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Check Cloudflare credentials
         id: cf_creds
@@ -185,13 +121,14 @@ jobs:
 
       - name: Setup Node.js
         if: steps.cf_creds.outputs.configured == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+          cache: "npm"
 
-      - name: Install Wrangler
+      - name: Install dependencies & build
         if: steps.cf_creds.outputs.configured == 'true'
-        run: npm install --no-save "wrangler@${WRANGLER_VERSION}"
+        run: npm ci && npm run build
 
       - name: Upload Worker preview version
         if: steps.cf_creds.outputs.configured == 'true'
@@ -224,6 +161,8 @@ jobs:
           preview_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" "${PREVIEW_URL}/")
           echo "$preview_headers" | grep -qi "^x-robots-tag:.*noindex"
           echo "$preview_headers" | grep -qi "^link:.*obsidian\.css?v="
+          echo "$preview_headers" | grep -qi "content-security-policy:.*default-src 'none'"
+          curl -sf --retry 3 --retry-delay 2 --retry-all-errors "${PREVIEW_URL}/api/health" | grep -q '"status": "ok"'
 
           ci_json=$(curl -sf --retry 3 --retry-delay 2 --retry-all-errors "${PREVIEW_URL}/api/ci")
           ci_summary=$(printf '%s' "$ci_json" | python3 -c '
@@ -258,19 +197,21 @@ jobs:
           ### Cloudflare Workers Preview
           - **Preview URL**: ${PREVIEW_URL}
           - **Commit**: \`${GITHUB_SHA::7}\`
-          - **Checks**: CLI dossier, \`Link\` Early Hints, \`X-Robots-Tag: noindex\`
+          - **Checks**: Strict CSP (0 third-party), CLI dossier, \`Link\` Early Hints, \`X-Robots-Tag: noindex\`, \`/api/health\`
           - **\`/api/ci\` report** *(diagnostic only — \`GITHUB_TOKEN\` lives in Production)*: \`${CI_SUMMARY}\`
           EOF
           )"
 
   deploy:
-    name: Deploy to Cloudflare Workers
+    name: Deploy to Production & Verify
     needs: verify
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Check Cloudflare credentials
         id: cf_creds
@@ -280,21 +221,39 @@ jobs:
 
       - name: Setup Node.js
         if: steps.cf_creds.outputs.configured == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+          cache: "npm"
 
-      - name: Install Wrangler
+      - name: Install dependencies & build
         if: steps.cf_creds.outputs.configured == 'true'
-        run: npm install --no-save "wrangler@${WRANGLER_VERSION}"
+        run: npm ci && npm run build
 
       - name: Deploy with Wrangler
         if: steps.cf_creds.outputs.configured == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+      - name: Post-deploy production smoke verification
+        if: steps.cf_creds.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          prod_headers=$(curl -sI --retry 3 --retry-delay 3 --retry-all-errors -A "Mozilla/5.0" https://rubenhiguita.dev/)
+          echo "$prod_headers" | grep -qi "strict-transport-security:"
+          echo "$prod_headers" | grep -qi "content-security-policy:.*default-src 'none'"
+          echo "$prod_headers" | grep -qi "^link:.*obsidian\.css?v="
+          if echo "$prod_headers" | grep -qiE "unsafe-inline|googleapis|cdnjs|^x-robots-tag:"; then
+            echo "Production header policy regression detected"
+            exit 1
+          fi
+          curl -sf --retry 3 --retry-delay 2 --retry-all-errors https://rubenhiguita.dev/api/health | grep -q '"status": "ok"'
+          curl -sf --retry 3 --retry-delay 2 --retry-all-errors https://rubenhiguita.dev/api/profile?lang=es | grep -q 'linkedin.com/in/rubenhiguita'
+          curl -sf --retry 3 --retry-delay 2 --retry-all-errors -A "curl/8.5.0" https://rubenhiguita.dev/ | grep -q "RUBÉN DARÍO HIGUITA RUBIO"
+          echo "Production post-deploy verification passed."
 
       - name: Skip notice when secrets are not yet configured
         if: steps.cf_creds.outputs.configured != 'true'

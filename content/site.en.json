@@ -1,0 +1,120 @@
+{
+  "lang": "en",
+  "locale": "en_US",
+  "altLocale": "es_ES",
+  "canonical": "https://rubenhiguita.dev/en/",
+  "title": "Rubén Darío Higuita | Systems & Low-Level Software Engineer",
+  "description": "Rubén Darío Higuita — Systems Engineer specializing in Low-Level C/C++, POSIX kernel primitives, deterministic memory management, and embedded software.",
+  "ogDescription": "Systems Engineer · Zero-Leak Architecture, POSIX Concurrency, Deterministic C/C++ & Embedded Systems.",
+  "jobTitle": "Systems & Low-Level Software Engineer",
+  "skipLink": "Skip to main content",
+  "identity": {
+    "name": "Rubén Darío Higuita",
+    "subtitle": "Systems Engineer · Low-Level & Embedded Software"
+  },
+  "statusBadge": "MADRID · DEFENSE & EMBEDDED SYSTEMS",
+  "langSwitchLabel": "Language selector",
+  "statement": [
+    "Engineering shaped by a decade of high-performance electromechanical diagnostics combined with low-level software development in <span>C/C++</span> and <span>POSIX</span>.",
+    "Trained in fault isolation under extreme tolerances, I bring the same discipline to software: <span>deterministic memory management</span>, zero race conditions, and end-to-end auditable code."
+  ],
+  "doctrine": {
+    "title": "The Engineering Doctrine",
+    "items": [
+      {
+        "icon": "icon-shield",
+        "title": "Zero-Leak Architecture",
+        "description": "Every allocated byte and open socket is deterministically tracked and released, verified with Valgrind and sanitizers on every build."
+      },
+      {
+        "icon": "icon-microchip",
+        "title": "Tactical Concurrency",
+        "description": "Multithreaded programming and POSIX synchronization with verifiable prevention of data races and deadlocks."
+      },
+      {
+        "icon": "icon-gem",
+        "title": "Minimalist Elegance",
+        "description": "C/C++ stripped to its essence: modular architecture, strict separation of concerns, and CI/CD running on every push."
+      }
+    ]
+  },
+  "arsenal": {
+    "title": "Operational Arsenal",
+    "pendingLabel": "CI PENDING",
+    "pendingTitle": "Awaiting live GitHub Actions telemetry",
+    "sourceLinkPrefix": "View source code for",
+    "sourceLinkSuffix": "on GitHub",
+    "projects": [
+      {
+        "id": "webserv",
+        "name": "Webserv",
+        "repo": "higrub89/webserv",
+        "workflow": "ci.yml",
+        "description": "Asynchronous, deterministic HTTP/1.1 server written in canonical C++98. Implements high-throughput non-blocking I/O multiplexing (<span class=\"mono\">epoll/select</span>) from scratch under POSIX with zero file descriptor leaks.",
+        "specs": ["C++98", "EPOLL", "TCP/IP", "VALGRIND 0-LEAKS"]
+      },
+      {
+        "id": "inception",
+        "name": "Inception",
+        "repo": "higrub89/inception",
+        "workflow": "ci.yml",
+        "description": "Multi-tier containerized production infrastructure. NGINX with strict TLSv1.3 termination, WordPress-FPM, and MariaDB orchestrated across isolated Docker bridge networks with in-memory secret handling.",
+        "specs": ["DOCKER", "NGINX", "TLSv1.3", "ISOLATED BRIDGE"]
+      },
+      {
+        "id": "minishell",
+        "name": "Minishell POSIX",
+        "repo": "higrub89/minishell",
+        "workflow": "ci.yml",
+        "description": "UNIX command interpreter written in C. Features an AST-based parser, inter-process communication via <span class=\"mono\">pipes</span>, deterministic signal handling, and strict file descriptor table management.",
+        "specs": ["C", "AST PARSER", "IPC PIPES", "SIGNAL-SAFE"]
+      },
+      {
+        "id": "philosophers",
+        "name": "Philosophers",
+        "repo": "higrub89/philosophers",
+        "workflow": "ci.yml",
+        "description": "Concurrent synchronization engine built on POSIX threads. Mathematical prevention of deadlocks and starvation via fine-grained mutex locking, audited under ThreadSanitizer and Helgrind.",
+        "specs": ["C", "PTHREADS", "MUTEX", "TSAN VERIFIED"]
+      }
+    ]
+  },
+  "matrix": {
+    "title": "Verification & Technical Matrix",
+    "cards": [
+      {
+        "icon": "icon-terminal",
+        "title": "Core Systems & Standards",
+        "items": [
+          { "label": "Languages:", "value": "C (C99, C11), C++ (C++98, C++11/20), x86/ARM Assembly basics" },
+          { "label": "Standards:", "value": "POSIX.1-2017, ISO/IEC 14882, MISRA-C principles, 42 Norminette" },
+          { "label": "Kernel Primitives:", "value": "System Calls, File Descriptors, POSIX Signals, VFS" }
+        ]
+      },
+      {
+        "icon": "icon-network",
+        "title": "Concurrency & Protocols",
+        "items": [
+          { "label": "Threads & Sync:", "value": "POSIX Threads (pthreads), Mutexes, Semaphores, Lock ordering" },
+          { "label": "Multiplexing:", "value": "Event-driven polling (epoll, select, poll), Non-blocking sockets" },
+          { "label": "IPC & Networks:", "value": "Unix Domain Sockets, Pipes, FIFOs, Shared Memory, TCP/IP, TLSv1.3" }
+        ]
+      },
+      {
+        "icon": "icon-check-double",
+        "title": "Verification & Toolchain",
+        "items": [
+          { "label": "Dynamic Analysis:", "value": "Valgrind (memcheck, helgrind), Clang Sanitizers (ASan, TSan, LSan)" },
+          { "label": "Debugging & Trace:", "value": "GDB, LLDB, strace, ltrace, Strict flags (-Wall -Wextra -Werror)" },
+          { "label": "CI/CD & Infra:", "value": "GNU Make, CMake, Git, Docker isolation, GitHub Actions Pipelines" }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "networkLabel": "42 NETWORK",
+    "companyLabel": "SONOVISION GROUP",
+    "copy": "© 2026 Rubén Darío Higuita · Deterministic Systems & Low-Level Software",
+    "emailLabel": "Email"
+  }
+}

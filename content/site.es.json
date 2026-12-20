@@ -1,0 +1,120 @@
+{
+  "lang": "es",
+  "locale": "es_ES",
+  "altLocale": "en_US",
+  "canonical": "https://rubenhiguita.dev/",
+  "title": "Rubén Darío Higuita | Ingeniero de Sistemas y Software de Bajo Nivel",
+  "description": "Rubén Darío Higuita — Ingeniero de Sistemas especializado en C/C++ de bajo nivel, primitivas del kernel POSIX, gestión determinista de memoria y software embebido.",
+  "ogDescription": "Ingeniero de Sistemas · Arquitectura Cero Fugas, Concurrencia POSIX, C/C++ Determinista y Sistemas Embebidos.",
+  "jobTitle": "Ingeniero de Sistemas y Software de Bajo Nivel",
+  "skipLink": "Ir al contenido principal",
+  "identity": {
+    "name": "Rubén Darío Higuita",
+    "subtitle": "Ingeniero de Sistemas · Software de Bajo Nivel y Embebido"
+  },
+  "statusBadge": "MADRID · SISTEMAS DE DEFENSA Y EMBEBIDOS",
+  "langSwitchLabel": "Selector de idioma",
+  "statement": [
+    "Ingeniería que combina una década de experiencia electromecánica de alto rendimiento con desarrollo de software de bajo nivel en <span>C/C++</span> y <span>POSIX</span>.",
+    "Formado en el diagnóstico de fallos mecánicos bajo tolerancias extremas, aplico la misma disciplina al software: <span>gestión de memoria determinista</span>, cero condiciones de carrera y código auditable de principio a fin."
+  ],
+  "doctrine": {
+    "title": "Doctrina de Ingeniería",
+    "items": [
+      {
+        "icon": "icon-shield",
+        "title": "Arquitectura Cero Fugas",
+        "description": "Todo byte reservado y todo socket abierto se rastrea y libera de forma determinista, verificado con Valgrind y analizadores dinámicos en cada compilación."
+      },
+      {
+        "icon": "icon-microchip",
+        "title": "Concurrencia Táctica",
+        "description": "Programación multihilo y sincronización POSIX, con prevención verificable de condiciones de carrera y bloqueos mutuos."
+      },
+      {
+        "icon": "icon-gem",
+        "title": "Elegancia Minimalista",
+        "description": "Código C/C++ depurado a su esencia: modular, con separación de responsabilidades y canalizaciones CI/CD ejecutadas en cada cambio."
+      }
+    ]
+  },
+  "arsenal": {
+    "title": "Arsenal Operativo",
+    "pendingLabel": "CI PENDIENTE",
+    "pendingTitle": "Esperando telemetría de GitHub Actions en vivo",
+    "sourceLinkPrefix": "Ver código fuente de",
+    "sourceLinkSuffix": "en GitHub",
+    "projects": [
+      {
+        "id": "webserv",
+        "name": "Webserv",
+        "repo": "higrub89/webserv",
+        "workflow": "ci.yml",
+        "description": "Servidor HTTP/1.1 asíncrono y determinista escrito en C++98 canónico. Implementa multiplexación de E/S avanzada (<span class=\"mono\">epoll/select</span>) de alto rendimiento desde cero. Diseñado bajo el estándar POSIX sin bloqueos de red ni fugas de descriptores.",
+        "specs": ["C++98", "EPOLL", "TCP/IP", "VALGRIND 0 FUGAS"]
+      },
+      {
+        "id": "inception",
+        "name": "Inception",
+        "repo": "higrub89/inception",
+        "workflow": "ci.yml",
+        "description": "Infraestructura contenerizada multicapa para entornos de producción. NGINX con terminación estricta TLSv1.3, WordPress-FPM y MariaDB orquestados sobre redes puente aisladas y gestión de secretos en memoria.",
+        "specs": ["DOCKER", "NGINX", "TLSv1.3", "RED AISLADA"]
+      },
+      {
+        "id": "minishell",
+        "name": "Minishell POSIX",
+        "repo": "higrub89/minishell",
+        "workflow": "ci.yml",
+        "description": "Intérprete de comandos UNIX escrito en C. Analizador sintáctico basado en árboles AST, comunicación entre procesos mediante tuberías (<span class=\"mono\">pipes</span>), control exhaustivo de señales y gestión rigurosa de la tabla de descriptores de archivo.",
+        "specs": ["C", "PARSER AST", "TUBERÍAS IPC", "SEÑALES SEGURAS"]
+      },
+      {
+        "id": "philosophers",
+        "name": "Philosophers",
+        "repo": "higrub89/philosophers",
+        "workflow": "ci.yml",
+        "description": "Resolución del problema de la concurrencia distribuida y sincronización de hilos POSIX. Prevención matemática de bloqueos mutuos e inanición con mutexes finos, auditado bajo ThreadSanitizer y Helgrind.",
+        "specs": ["C", "PTHREADS", "MUTEX", "VERIFICADO TSAN"]
+      }
+    ]
+  },
+  "matrix": {
+    "title": "Matriz Técnica y de Verificación",
+    "cards": [
+      {
+        "icon": "icon-terminal",
+        "title": "Sistemas Base y Estándares",
+        "items": [
+          { "label": "Lenguajes:", "value": "C (C99, C11), C++ (C++98, C++11/20), fundamentos de ensamblador x86/ARM" },
+          { "label": "Estándares:", "value": "POSIX.1-2017, ISO/IEC 14882, principios MISRA-C, Norma 42" },
+          { "label": "Primitivas del Kernel:", "value": "Llamadas al sistema, descriptores de archivo, señales POSIX, VFS" }
+        ]
+      },
+      {
+        "icon": "icon-network",
+        "title": "Concurrencia y Protocolos",
+        "items": [
+          { "label": "Hilos y Sincronización:", "value": "Hilos POSIX (pthreads), mutexes, semáforos, ordenación de bloqueos" },
+          { "label": "Multiplexación:", "value": "Sondeo orientado a eventos (epoll, select, poll), sockets no bloqueantes" },
+          { "label": "IPC y Redes:", "value": "Sockets de dominio UNIX, tuberías, FIFOs, memoria compartida, TCP/IP, TLSv1.3" }
+        ]
+      },
+      {
+        "icon": "icon-check-double",
+        "title": "Verificación y Herramientas",
+        "items": [
+          { "label": "Análisis Dinámico:", "value": "Valgrind (memcheck, helgrind), analizadores Clang (ASan, TSan, LSan)" },
+          { "label": "Depuración y Trazado:", "value": "GDB, LLDB, strace, ltrace, banderas estrictas (-Wall -Wextra -Werror)" },
+          { "label": "CI/CD e Infraestructura:", "value": "GNU Make, CMake, Git, aislamiento Docker, flujos GitHub Actions" }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "networkLabel": "RED 42",
+    "companyLabel": "GRUPO SONOVISION",
+    "copy": "© 2026 Rubén Darío Higuita · Sistemas Deterministas y Software de Bajo Nivel",
+    "emailLabel": "Correo electrónico"
+  }
+}

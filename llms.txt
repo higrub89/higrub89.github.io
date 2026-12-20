@@ -7,7 +7,7 @@
 - **Domain**: https://rubenhiguita.dev/ (Spanish) | https://rubenhiguita.dev/en/ (English)
 - **Contact**: mailto:contact@rubenhiguita.dev
 - **GitHub**: https://github.com/higrub89
-- **LinkedIn**: https://www.linkedin.com/in/higrub89
+- **LinkedIn**: https://www.linkedin.com/in/rubenhiguita
 - **Training & Experience**:
   - **42 Madrid (Fundación Telefónica / 42 Network)**: Systems programming in C/C++, UNIX internals, networking, and containerized infrastructure.
   - **Sonovision Group (ILS Engineering)**: Technical repair & maintenance documentation and CAN-Bus / electrical schematic analysis for tactical vehicles.
@@ -23,5 +23,7 @@
 ## Machine-Readable Endpoints
 
 - **Live CI Telemetry JSON**: https://rubenhiguita.dev/api/ci
+- **Edge Health JSON**: https://rubenhiguita.dev/api/health
+- **JSON Resume Profile**: https://rubenhiguita.dev/api/profile (or `Accept: application/json` on `/`)
 - **CLI Dossier**: `curl https://rubenhiguita.dev`
 - **Public SSH Keys**: https://rubenhiguita.dev/keys

@@ -7,17 +7,19 @@ Este runbook documenta la configuración real desplegada en Cloudflare (Free Tie
 ## 1. Despliegue, CI/CD & PR Previews (Activo)
 
 ### CI/CD en GitHub Actions (`.github/workflows/deploy.yml`)
-- **Wrangler fijado**: versión exacta `4.176.0` en todos los jobs (`verify`, `preview`, `deploy`).
+- **Supply-chain hardening**: `permissions: {}` global, todas las GitHub Actions fijadas por commit SHA completo, `npm ci` determinista con `package-lock.json` (`wrangler@4.176.0`) y `.github/dependabot.yml` semanal.
 - **Secrets requeridos en GitHub** (*Settings → Secrets and variables → Actions*):
   - `CLOUDFLARE_API_TOKEN` (plantilla *Edit Cloudflare Workers*, acotado a cuenta + zona `rubenhiguita.dev`)
   - `CLOUDFLARE_ACCOUNT_ID`
 - **Secret de Producción en Cloudflare Worker** (`rubenhiguita-dev`):
-  - `GITHUB_TOKEN` (Fine-grained PAT solo lectura pública) para elevar `/api/ci` de 60 a 5.000 req/h con Edge Cache de `900s`.
-- **Job `verify`**: valida sintaxis de `src/worker.js`, ausencia de referencias legacy (`higrub89.github.io`, `hotmail.com`), paridad de `?v=` de `/assets/css/obsidian.css` entre `index.html`, `en/index.html` y `src/worker.js`, dry-run del bundle y smoke tests en `wrangler dev` (incluidos `Link` Early Hints solo en `text/html` y `X-Robots-Tag: noindex, nofollow` en `*.workers.dev`).
+  - `GITHUB_TOKEN` (Fine-grained PAT solo lectura pública) para elevar `/api/ci` de 60 a 5.000 req/h con Edge Cache de `900s` y soporte `ETag`/`304`.
+- **Salida fail-closed (`dist/`)**: `scripts/build.mjs` ensambla únicamente activos públicos en lista blanca, calcula hashes SHA-256 para CSS/JS, genera `dist/index.html`, `dist/en/index.html`, `dist/404.html` y `src/generated-assets.ts` (Early Hints locales).
+- **Job `verify`**: ejecuta `npm run build`, `npm test` (`build:check`, `tsc --noEmit`, `test/invariants.test.mjs`, tests en runtime real `workerd` con `@cloudflare/vitest-plugin`), `wrangler deploy --dry-run` y smoke tests E2E en `wrangler dev`.
 - **Job `preview` (Pull Requests internos)**:
   - Guard estricto contra forks (`github.event.pull_request.head.repo.full_name == github.repository`).
-  - Publica `npx wrangler versions upload --preview-alias "pr-<N>"` con `X-Robots-Tag: noindex, nofollow` aplicado por `src/worker.js` en todo hostname `*.workers.dev`.
-  - Ejecuta smoke checks de CLI dossier, cabeceras y diagnóstico no bloqueante de `/api/ci` (reportando `conclusion`/`httpStatus` sin asumir acceso al `GITHUB_TOKEN` de Producción) y comenta/actualiza el enlace en el PR.
+  - Publica `npx wrangler versions upload --preview-alias "pr-<N>"` con `X-Robots-Tag: noindex, nofollow` aplicado por `src/worker.ts` en todo hostname `*.workers.dev`.
+  - Ejecuta smoke checks de CLI dossier, CSP estricta, `/api/health`, cabeceras y diagnóstico no bloqueante de `/api/ci`, comentando el enlace en el PR.
+- **Job `deploy` (Producción)**: despliega con Wrangler y ejecuta una verificación post-deploy obligatoria contra `https://rubenhiguita.dev/` (CSP sin `unsafe-inline`, Early Hints locales, `/api/health`, `/api/profile` y dossier CLI).
 
 ---
 
@@ -45,7 +47,7 @@ Este runbook documenta la configuración real desplegada en Cloudflare (Free Tie
 ### Rendimiento Edge
 - **HTTP/3 (QUIC)**: `on`
 - **Brotli**: `on`
-- **Early Hints (`103`)**: `on`, emparejado con la cabecera `Link` emitida por `src/worker.js` exclusivamente en respuestas `text/html` (preload de `/assets/css/obsidian.css?v=...` y preconnect a fuentes/iconos).
+- **Early Hints (`103`)**: `on`, emparejado con la cabecera `Link` generada automáticamente en `src/generated-assets.ts` y emitida por `src/worker.ts` exclusivamente en respuestas `text/html` (preload local de `/assets/css/obsidian.css?v=...` y fuentes `.woff2` `latin`, sin orígenes de terceros).
 - **TLS 1.3 `0-RTT`**: `off` (desactivado explícitamente).
 - **Bot Fight Mode**: `false` (desactivado para no desafiar ni romper el dossier CLI `curl https://rubenhiguita.dev`).
 
@@ -78,11 +80,10 @@ Este runbook documenta la configuración real desplegada en Cloudflare (Free Tie
 
 ---
 
-## 5. Observabilidad Nativa (Sin Web Analytics JS)
+## 5. Observabilidad Nativa y Cero Terceros (Zero Third-Party)
 
-- **Telemetría activa**: **Cloudflare Zone Analytics** + **Workers Observability** (`observability.enabled: true` en `wrangler.jsonc`), ambos 100% en el edge y sin inyectar JavaScript ni cookies en el cliente.
-- **Web Analytics JS omitido deliberadamente**: no se inyecta `static.cloudflareinsights.com` para mantener `script-src 'self'` y `connect-src 'self'` sin excepciones de analítica de terceros.
-- **Activos externos actuales en HTML**: `index.html` y `en/index.html` siguen cargando hojas de estilo y fuentes desde `https://fonts.googleapis.com` / `https://fonts.gstatic.com` y `https://cdnjs.cloudflare.com` (Font Awesome), reflejados explícitamente en las directivas `style-src` y `font-src` de la CSP en `src/worker.js` y `_headers`.
+- **Telemetría activa**: **Cloudflare Zone Analytics** + **Workers Logs y Traces** (`observability.enabled: true`, `logs.enabled: true`, `traces.enabled: true` en `wrangler.jsonc`) con logging estructurado JSON en `src/worker.ts`, 100% en el edge y sin cookies ni JavaScript de terceros.
+- **Zero Third-Party Runtime**: tipografías variables `.woff2` (`Cinzel`, `Inter`, `JetBrains Mono`) e iconos SVG (`assets/images/icons.svg`) auto-alojados en el propio edge con `Cache-Control: immutable`, permitiendo **CSP Nivel 3 estricta** (`default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`) sin `'unsafe-inline'`.
 
 ---
 

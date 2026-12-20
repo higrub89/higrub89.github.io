@@ -2,25 +2,59 @@
   const badges = document.querySelectorAll("[data-ci-repo]");
   if (!badges.length) return;
 
+  const isEs = (document.documentElement.lang || "").toLowerCase().startsWith("es");
+
+  const copy = isEs
+    ? {
+        passing: "CI CORRECTO",
+        failing: "CI FALLIDO",
+        running: "CI EN CURSO",
+        unknown: "CI SIN DATOS",
+        unavailable: (status) => `Telemetría CI no disponible (HTTP ${status})`,
+        invalidPayload: "La telemetría CI devolvió una respuesta no válida",
+        passedTitle: (branch, commit) => `Última ejecución en ${branch} (${commit}) superada`,
+        failedTitle: (branch) => `Última ejecución en ${branch} fallida`,
+        runningTitle: "Flujo de GitHub Actions en ejecución",
+        unknownHttp: (status) => `Estado CI desconocido (API GitHub HTTP ${status})`,
+        unknownReason: (detail) => `Estado CI desconocido (${detail})`,
+        missingRepo: "Repositorio ausente en la respuesta de telemetría CI",
+        unreachable: "Punto de acceso de telemetría CI inaccesible",
+      }
+    : {
+        passing: "CI PASSING",
+        failing: "CI FAILING",
+        running: "CI RUNNING",
+        unknown: "CI UNKNOWN",
+        unavailable: (status) => `CI telemetry unavailable (HTTP ${status})`,
+        invalidPayload: "CI telemetry returned invalid payload",
+        passedTitle: (branch, commit) => `Latest run on ${branch} (${commit}) passed`,
+        failedTitle: (branch) => `Latest run on ${branch} failed`,
+        runningTitle: "GitHub Actions workflow currently running",
+        unknownHttp: (status) => `CI status unknown (GitHub API HTTP ${status})`,
+        unknownReason: (detail) => `CI status unknown (${detail})`,
+        missingRepo: "Repository missing from CI telemetry response",
+        unreachable: "CI telemetry endpoint unreachable",
+      };
+
   const badgeMap = new Map();
   badges.forEach((el) => badgeMap.set(el.dataset.ciRepo, el));
 
-  const setUnknown = (el, reason) => {
+  const setBadgeState = (el, state, label, reason) => {
     const textEl = el.querySelector(".telemetry-text");
-    const beaconEl = el.querySelector(".telemetry-beacon");
-    if (textEl) textEl.textContent = "CI UNKNOWN";
-    if (beaconEl) beaconEl.style.background = "#f59e0b";
+    el.dataset.ciState = state;
+    if (textEl) textEl.textContent = label;
     el.title = reason;
+    el.setAttribute("aria-label", `${el.dataset.ciRepo}: ${label} — ${reason}`);
   };
 
   const markAllUnknown = (reason) => {
-    badgeMap.forEach((el) => setUnknown(el, reason));
+    badgeMap.forEach((el) => setBadgeState(el, "unknown", copy.unknown, reason));
   };
 
   fetch("/api/ci", { headers: { Accept: "application/json" } })
     .then(async (res) => {
       if (!res.ok) {
-        markAllUnknown(`CI telemetry unavailable (HTTP ${res.status})`);
+        markAllUnknown(copy.unavailable(res.status));
         return null;
       }
       return res.json();
@@ -28,7 +62,7 @@
     .then((data) => {
       if (!data) return;
       if (!Array.isArray(data.repositories)) {
-        markAllUnknown("CI telemetry returned invalid payload");
+        markAllUnknown(copy.invalidPayload);
         return;
       }
 
@@ -38,38 +72,41 @@
         if (!el) continue;
         seen.add(item.id);
 
-        const textEl = el.querySelector(".telemetry-text");
-        const beaconEl = el.querySelector(".telemetry-beacon");
         if (item.url) {
           el.href = item.url;
         }
 
         if (item.conclusion === "success") {
-          if (textEl) textEl.textContent = "CI PASSING";
-          if (beaconEl) beaconEl.style.background = "#4ade80";
-          el.title = `Latest run on ${item.branch || "main"} (${item.commit || "HEAD"}) passed`;
+          setBadgeState(
+            el,
+            "passing",
+            copy.passing,
+            copy.passedTitle(item.branch || "main", item.commit || "HEAD")
+          );
         } else if (item.conclusion === "failure") {
-          if (textEl) textEl.textContent = "CI FAILING";
-          if (beaconEl) beaconEl.style.background = "#f87171";
-          el.title = `Latest run on ${item.branch || "main"} failed`;
+          setBadgeState(
+            el,
+            "failing",
+            copy.failing,
+            copy.failedTitle(item.branch || "main")
+          );
         } else if (item.status === "in_progress" || item.status === "queued") {
-          if (textEl) textEl.textContent = "CI RUNNING";
-          el.title = "GitHub Actions workflow currently running";
+          setBadgeState(el, "running", copy.running, copy.runningTitle);
         } else {
           const reason = item.httpStatus
-            ? `CI status unknown (GitHub API HTTP ${item.httpStatus})`
-            : `CI status unknown (${item.conclusion || item.status || "no data"})`;
-          setUnknown(el, reason);
+            ? copy.unknownHttp(item.httpStatus)
+            : copy.unknownReason(item.conclusion || item.status || "no data");
+          setBadgeState(el, "unknown", copy.unknown, reason);
         }
       }
 
       badgeMap.forEach((el, id) => {
         if (!seen.has(id)) {
-          setUnknown(el, "Repository missing from CI telemetry response");
+          setBadgeState(el, "unknown", copy.unknown, copy.missingRepo);
         }
       });
     })
     .catch(() => {
-      markAllUnknown("CI telemetry endpoint unreachable");
+      markAllUnknown(copy.unreachable);
     });
 })();
