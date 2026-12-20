@@ -72,8 +72,8 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
 
   const redirectsRaw = read("_redirects");
   assert.ok(
-    redirectsRaw.includes("/cv /assets/docs/cv-ruben-higuita.pdf 302"),
-    "_redirects missing /cv 302 redirect"
+    redirectsRaw.includes("/cv https://files.rubenhiguita.dev/cv-ruben-higuita.pdf 302"),
+    "_redirects missing /cv 302 redirect to R2 custom domain"
   );
 });
 

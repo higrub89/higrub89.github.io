@@ -287,12 +287,14 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     }
   });
 
-  it("delivers /cv redirect, static PDF resume, and matching SHA256SUMS", async () => {
+  it("delivers /cv redirect to R2 CDN, static PDF fallback, and matching SHA256SUMS", async () => {
     const cvRedirect = await exports.default.fetch("https://rubenhiguita.dev/cv", {
       redirect: "manual",
     });
     expect(cvRedirect.status).toBe(302);
-    expect(cvRedirect.headers.get("Location")).toBe("/assets/docs/cv-ruben-higuita.pdf");
+    expect(cvRedirect.headers.get("Location")).toBe(
+      "https://files.rubenhiguita.dev/cv-ruben-higuita.pdf"
+    );
 
     const pdfRes = await exports.default.fetch(
       "https://rubenhiguita.dev/assets/docs/cv-ruben-higuita.pdf"

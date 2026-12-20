@@ -80,14 +80,22 @@ tofu -chdir=infra/cloudflare import 'cloudflare_email_routing_catch_all.drop' "$
 tofu -chdir=infra/cloudflare plan
 ```
 
-## Enabling Phase B (Cloudflare R2 `files.rubenhiguita.dev`)
+## Free-Tier Guardrail (`0 EUR / month` Mandatory Policy)
 
-Before R2 is enabled in the Cloudflare Dashboard, `/cv` and `SHA256SUMS` are served directly from the Worker's static edge assets (`dist/`). Once R2 is activated in the Dashboard:
+`rubenhiguita-files` (`WEUR`, `Standard`) and `files.rubenhiguita.dev` (`minTLS: 1.3`, `r2.dev` disabled) are live on R2. To stay strictly within Cloudflare's free tier:
+
+- **Storage**: `<= 10 GB-month / month` — keep `storage_class = "Standard"` only (never use `InfrequentAccess`, which charges retrieval fees and a 30-day minimum).
+- **Class A ops** (writes/lists): `<= 1,000,000 / month` — upload only on explicit CV/artifact updates.
+- **Class B ops** (reads): `<= 10,000,000 / month` — always set `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on uploaded objects.
+- **Egress**: always free (`0 EUR`).
+
+## Adopting / Managing R2 (`files.rubenhiguita.dev`)
+
+`rubenhiguita-files` already exists in the account (provisioned with `r2.dev` disabled). When adopting into OpenTofu state, import `cloudflare_r2_bucket.files[0]` using `imports.tf` and set:
 
 ```bash
 export TF_VAR_enable_r2_files=true
 tofu -chdir=infra/cloudflare plan
-tofu -chdir=infra/cloudflare apply
 ```
 
 ## CI Validation

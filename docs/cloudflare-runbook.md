@@ -107,17 +107,40 @@ La configuración perimetral de Fase A y la plantilla opt-in de R2 (Fase B) est�
 
 ---
 
-## 7. Entrega de CV / Artefactos y Subdominios Fase B (En espera)
+## 7. Política Estricta de Límite Gratuito (`0 €/mes`) y R2 (`files.rubenhiguita.dev` — Activo)
 
-### A. Entrega Edge Inmediata de `/cv` y `SHA256SUMS` (Activo previo a R2)
-Mientras R2 permanece inactivo en Dashboard, el CV PDF y el manifiesto criptográfico `SHA256SUMS` se sirven directamente desde el bundle estático del Worker en el edge (`dist/`), con **0 € de egress**, cabeceras de seguridad estrictas y verificación de integridad descargable sin dependencias externas:
-- **`/cv`** → entrega / redirección `302` canónica al PDF estático servido desde el propio Worker (`/assets/docs/cv-ruben-higuita.pdf`).
-- **`/assets/docs/SHA256SUMS`** → hash SHA-256 verificable de `cv-ruben-higuita.pdf` generado automáticamente en cada build.
+### A. Política Obligatoria de Coste `0 €` (Regla de Proyecto)
+Todo el stack de `rubenhiguita.dev` **debe mantenerse siempre dentro de las cuotas gratuitas de Cloudflare**:
 
-### B. Migración a CDN de Binarios (`files.rubenhiguita.dev` con Cloudflare R2 — Fase B)
-1. Activar **R2 Object Storage** en Cloudflare Dashboard (10 GB/mes gratis y **0 € de egress**).
-2. Activar `TF_VAR_enable_r2_files=true` y aplicar `infra/cloudflare/r2.tf` para crear el bucket `rubenhiguita-files` (`location = "WEUR"`) y conectar el Custom Domain `files.rubenhiguita.dev` (`min_tls = "1.3"`).
-3. Subir `cv-ruben-higuita.pdf` (y binarios pesados adicionales junto con su `SHA256SUMS`) con `Content-Type: application/pdf` y apuntar `/cv` en `_redirects` a `https://files.rubenhiguita.dev/cv-ruben-higuita.pdf 302`.
+| Servicio | Cuota Gratuita Mensual | Salvaguarda Aplicada |
+| :--- | :--- | :--- |
+| **R2 Storage (`Standard`)** | **`10 GB-month / mes`** | Solo clase `Standard` (**prohibido `InfrequentAccess`**, que cobra recuperación `$0.01/GB` y permanencia mínima 30 días). Uso actual: `< 100 KB` (`< 0.001%`). |
+| **R2 Operaciones Clase A** *(escrituras/listados)* | **`1.000.000 / mes`** | Subidas únicamente manuales/CI al actualizar el CV o artefactos; cero bucles ni listados automáticos. |
+| **R2 Operaciones Clase B** *(lecturas)* | **`10.000.000 / mes`** | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en cada objeto + dominio `r2.dev` desactivado (`enabled: false`). |
+| **R2 Egress (ancho de banda saliente)** | **Gratis ilimitado** | `0 €` independientemente del volumen servido. |
+| **WAF / Rate Limit / DNS / Email Routing** | `3/5` WAF, `1/1` Rate Limit | Sin add-ons de pago, sin Web Analytics JS, sin Queues/Hyperdrive de pago. |
+
+> **Recomendación operativa**: configurar en *Cloudflare Dashboard → Manage Account → Notifications* una alerta de **Usage Based Billing** en umbral bajo (p. ej. `$0.01` o `$1`) para recibir aviso inmediato si algún día el consumo se acercara a la cuota gratuita.
+
+### B. CDN de CV y Artefactos (`files.rubenhiguita.dev` con Cloudflare R2 — Activo)
+- **Bucket**: `rubenhiguita-files` (`location: WEUR`, `storage_class: Standard`, `jurisdiction: default`).
+- **Custom Domain**: `https://files.rubenhiguita.dev` (`minTLS: 1.3`, `enabled: true`).
+- **Dominio gestionado `r2.dev`**: **desactivado** (`enabled: false`) para evitar exposición duplicada sin control de caché/reglas de zona.
+- **Objetos publicados**:
+  - `cv-ruben-higuita.pdf` (`Content-Type: application/pdf`, `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`).
+  - `SHA256SUMS` (`Content-Type: text/plain; charset=utf-8`, hash SHA-256 `6ed92ea46cdedeab274fe2eeb459513e854b86ab1a197576c8679e36954d2c4f`).
+- **Redirect canónico**: `/cv` en `_redirects` redirige `302` → `https://files.rubenhiguita.dev/cv-ruben-higuita.pdf` (manteniendo copia estática de verificación en `/assets/docs/SHA256SUMS` y `/assets/docs/cv-ruben-higuita.pdf`).
+- **Actualización de CV (sin exceder cuotas)**:
+  ```bash
+  npx wrangler r2 object put rubenhiguita-files/cv-ruben-higuita.pdf \
+    --file=assets/docs/cv-ruben-higuita.pdf \
+    --content-type="application/pdf" \
+    --cache-control="public, max-age=86400, stale-while-revalidate=604800" --remote
+  npx wrangler r2 object put rubenhiguita-files/SHA256SUMS \
+    --file=dist/assets/docs/SHA256SUMS \
+    --content-type="text/plain; charset=utf-8" \
+    --cache-control="public, max-age=86400, stale-while-revalidate=604800" --remote
+  ```
 
 ### C. Homelab / SSH Seguro sin Puertos Abiertos (`lab.rubenhiguita.dev` / `ssh.rubenhiguita.dev` — En espera)
 1. Activar **Cloudflare Zero Trust Free** (hasta 50 usuarios, 0 €).

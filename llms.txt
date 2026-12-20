@@ -6,8 +6,9 @@
 
 - [Portfolio (Spanish)](https://rubenhiguita.dev/): Primary Spanish engineering portfolio and live CI telemetry.
 - [Portfolio (English)](https://rubenhiguita.dev/en/): Full English engineering portfolio and technical matrix.
-- [Curriculum Vitae (PDF)](https://rubenhiguita.dev/cv): Static PDF resume served directly from edge storage.
+- [Curriculum Vitae (PDF)](https://rubenhiguita.dev/cv): Redirects to the PDF resume served from Cloudflare R2 (`files.rubenhiguita.dev`).
 - [CV SHA-256 Checksum](https://rubenhiguita.dev/assets/docs/SHA256SUMS): Cryptographic SHA-256 digest verifying `cv-ruben-higuita.pdf`.
+- [CV SHA-256 Checksum (R2 Mirror)](https://files.rubenhiguita.dev/SHA256SUMS): R2-hosted mirror of the CV SHA-256 digest.
 - [GitHub Profile](https://github.com/higrub89): Source repositories and GitHub Actions verification pipelines.
 - [LinkedIn Profile](https://www.linkedin.com/in/rubenhiguita): Professional background across 42 Madrid, Sonovision Group (ILS), and electromechanical diagnostics.
 - [Contact Email](mailto:contact@rubenhiguita.dev): Direct engineering contact (`contact@rubenhiguita.dev`).
