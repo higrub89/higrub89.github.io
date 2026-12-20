@@ -42,12 +42,15 @@
     "title": "Operational Arsenal",
     "pendingLabel": "CI PENDING",
     "pendingTitle": "Awaiting live GitHub Actions telemetry",
+    "briefLinkLabel": "Architecture brief",
+    "briefAriaPrefix": "Read architecture brief for",
     "sourceLinkPrefix": "View source code for",
     "sourceLinkSuffix": "on GitHub",
     "projects": [
       {
         "id": "webserv",
         "name": "Webserv",
+        "briefPath": "/en/projects/webserv/",
         "repo": "higrub89/webserv",
         "workflow": "ci.yml",
         "description": "Asynchronous, deterministic HTTP/1.1 server written in canonical C++98. Implements high-throughput non-blocking I/O multiplexing (<span class=\"mono\">epoll/select</span>) from scratch under POSIX with zero file descriptor leaks.",
@@ -56,14 +59,16 @@
       {
         "id": "inception",
         "name": "Inception",
+        "briefPath": "/en/projects/inception/",
         "repo": "higrub89/inception",
         "workflow": "ci.yml",
-        "description": "Multi-tier containerized production infrastructure. NGINX with strict TLSv1.3 termination, WordPress-FPM, and MariaDB orchestrated across isolated Docker bridge networks with in-memory secret handling.",
-        "specs": ["DOCKER", "NGINX", "TLSv1.3", "ISOLATED BRIDGE"]
+        "description": "Multi-tier containerized production infrastructure. NGINX with strict TLSv1.2/TLSv1.3 termination, WordPress-FPM, and MariaDB orchestrated across isolated Docker bridge networks with in-memory secret handling.",
+        "specs": ["DOCKER", "NGINX", "TLSv1.2/1.3", "ISOLATED BRIDGE"]
       },
       {
         "id": "minishell",
         "name": "Minishell POSIX",
+        "briefPath": "/en/projects/minishell/",
         "repo": "higrub89/minishell",
         "workflow": "ci.yml",
         "description": "UNIX command interpreter written in C. Features an AST-based parser, inter-process communication via <span class=\"mono\">pipes</span>, deterministic signal handling, and strict file descriptor table management.",
@@ -72,6 +77,7 @@
       {
         "id": "philosophers",
         "name": "Philosophers",
+        "briefPath": "/en/projects/philosophers/",
         "repo": "higrub89/philosophers",
         "workflow": "ci.yml",
         "description": "Concurrent synchronization engine built on POSIX threads. Mathematical prevention of deadlocks and starvation via fine-grained mutex locking, audited under ThreadSanitizer and Helgrind.",
@@ -115,6 +121,10 @@
     "networkLabel": "42 NETWORK",
     "companyLabel": "SONOVISION GROUP",
     "copy": "© 2026 Rubén Darío Higuita · Deterministic Systems & Low-Level Software",
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "cvLabel": "CV (PDF)",
+    "cvTitle": "Download curriculum vitae (PDF)",
+    "shaLabel": "SHA-256",
+    "shaTitle": "Verify SHA-256 checksum of the PDF CV"
   }
 }

@@ -1,0 +1,345 @@
+{
+  "lang": "es",
+  "locale": "es_ES",
+  "altLocale": "en_US",
+  "ui": {
+    "homePath": "/",
+    "homeLabel": "Portafolio",
+    "breadcrumbAriaLabel": "Ruta de navegación",
+    "sectionLabel": "Proyectos",
+    "backLinkLabel": "Volver al arsenal operativo",
+    "sourceCta": "Repositorio en GitHub",
+    "diagramHeading": "Diagrama de Arquitectura",
+    "specsHeading": "Especificaciones Técnicas",
+    "invariantsHeading": "Invariantes y Disciplina de Diseño",
+    "adrHeading": "Decisiones de Arquitectura",
+    "verificationHeading": "Verificación Continua y Auditoría",
+    "specColDimension": "Dimensión",
+    "specColDetail": "Especificación",
+    "adrContextLabel": "Contexto",
+    "adrDecisionLabel": "Decisión",
+    "adrConsequenceLabel": "Consecuencia",
+    "otherBriefsHeading": "Otras Fichas de Arquitectura",
+    "navAriaLabel": "Navegación entre fichas de arquitectura",
+    "pendingLabel": "CI PENDIENTE",
+    "pendingTitle": "Esperando telemetría de GitHub Actions en vivo"
+  },
+  "projects": [
+    {
+      "id": "webserv",
+      "slug": "webserv",
+      "esPath": "/proyectos/webserv/",
+      "enPath": "/en/projects/webserv/",
+      "name": "Webserv",
+      "repo": "higrub89/webserv",
+      "workflow": "ci.yml",
+      "badge": "42 MADRID · 125/100 CON BONUS",
+      "title": "Webserv · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de Webserv: servidor HTTP/1.1 asíncrono en C++98 con bucle epoll monohilo, parser incremental FSM, CGI RFC 3875 y sesiones por cookies.",
+      "subtitle": "Servidor HTTP/1.1 Asíncrono Monohilo en C++98 y POSIX.1-2017",
+      "summary": "Servidor HTTP/1.1 escrito desde cero en C++98 estricto sobre un reactor monohilo basado en epoll de Linux. Multiplexa sockets de escucha, conexiones de cliente y tuberías CGI no bloqueantes bajo una disciplina determinista de una única lectura o escritura por iteración, con cero fugas de memoria o descriptores.",
+      "diagram": {
+        "src": "/assets/images/arch-webserv.svg",
+        "alt": "Diagrama de arquitectura de Webserv mostrando el bucle de eventos EpollManager, ServerHandler, ClientHandler, HttpParser FSM, Router y ejecutores HTTP y CGI RFC 3875.",
+        "caption": "Flujo de eventos monohilo sobre epoll: aceptación no bloqueante, análisis incremental HTTP/1.1, enrutamiento virtual y retorno asíncrono de tuberías CGI."
+      },
+      "tags": ["C++98", "POSIX.1-2017", "LINUX EPOLL", "RFC 3875 CGI", "VALGRIND 0 FUGAS"],
+      "specs": [
+        { "label": "Lenguaje y estándar", "value": "C++98 canónico sobre primitivas POSIX.1-2017 (42 Madrid, 125/100 con bonus)" },
+        { "label": "Reactor de E/S", "value": "EpollManager monohilo con EPOLLIN, EPOLLOUT y EPOLLRDHUP" },
+        { "label": "Manejadores de descriptores", "value": "ServerHandler, ClientHandler, CgiReadHandler y CgiWriteHandler" },
+        { "label": "Protocolo HTTP/1.1", "value": "HttpParser FSM incremental con Content-Length, Transfer-Encoding: chunked, Keep-Alive y pipelining" },
+        { "label": "Enrutamiento y ejecutores", "value": "Router por bloque de servidor y ubicación hacia GetExecutor, PostExecutor, DeleteExecutor y CgiExecutor" },
+        { "label": "Ejecución CGI", "value": "RFC 3875 mediante fork, chdir, execve y tuberías no bloqueantes registradas en epoll" },
+        { "label": "Estado y caducidad", "value": "SessionManager con identificadores de 32 caracteres vía Set-Cookie y corte por inactividad a los 60 s" }
+      ],
+      "invariants": [
+        {
+          "title": "Disciplina de E/S única por evento",
+          "detail": "Cada notificación de epoll_wait ejecuta como máximo una operación de lectura o escritura sobre el descriptor listo, evitando monopolizar el bucle de eventos o bloquear clientes concurrentes."
+        },
+        {
+          "title": "Desacoplamiento completo de subprocesos CGI",
+          "detail": "CgiExecutor crea tuberías no bloqueantes y delega su drenaje a CgiWriteHandler y CgiReadHandler dentro del mismo EpollManager, manteniendo el reactor siempre receptivo."
+        },
+        {
+          "title": "Control de vida útil y prevención de agotamiento",
+          "detail": "ClientHandler aplica un límite de inactividad de 60 segundos y cierra descriptores huérfanos de forma simétrica al recibir EPOLLRDHUP o errores de socket."
+        },
+        {
+          "title": "Análisis incremental tolerante a fragmentación TCP",
+          "detail": "HttpParser procesa solicitudes fragmentadas byte a byte sin asumir paquetes completos, soportando cuerpos fragmentados (chunked), Content-Length y múltiples peticiones encadenadas."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "Reactor epoll monohilo frente a hilos por conexión",
+          "context": "Gestionar cientos de conexiones simultáneas HTTP/1.1 y procesos CGI sin contención de bloqueos ni sobrecarga de cambio de contexto.",
+          "decision": "Centralizar todos los descriptores (sockets de escucha, clientes y tuberías CGI) en un único EpollManager que despacha hacia manejadores polimórficos.",
+          "consequence": "Elimina condiciones de carrera en las estructuras compartidas del servidor y simplifica la auditoría de memoria y descriptores bajo Valgrind y ASan."
+        },
+        {
+          "id": "DA-02",
+          "title": "Separación entre análisis sintáctico, enrutamiento y ejecución",
+          "context": "Evitar acoplar el parseo de cabeceras HTTP con la lógica de sistema de archivos o con la interfaz CGI.",
+          "decision": "Dividir el flujo en tres fases explícitas: HttpParser (máquina de estados finitos), Router y ejecutores especializados (GetExecutor, PostExecutor, DeleteExecutor, CgiExecutor).",
+          "consequence": "Permite validar cada etapa de forma independiente y añadir soporte de sesiones (SessionManager con cookies de 32 caracteres) sin contaminar el núcleo de red."
+        },
+        {
+          "id": "DA-03",
+          "title": "Aislamiento del directorio de trabajo en CGI",
+          "context": "Los scripts CGI con rutas relativas fallan si el subproceso hereda el directorio raíz del servidor.",
+          "decision": "Ejecutar chdir al directorio del script tras fork y antes de execve, exponiendo las variables de entorno definidas por RFC 3875.",
+          "consequence": "Compatibilidad estricta con intérpretes CGI externos sin alterar el estado global del proceso servidor."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Matriz de compilación dual en integración continua con g++ y clang++ bajo C++98 estricto.",
+          "Compilación instrumentada con make debug habilitando AddressSanitizer (ASan) y LeakSanitizer (LSan).",
+          "Batería de pruebas funcionales HTTP/1.1 cubriendo métodos GET/POST/DELETE, chunked, Keep-Alive y CGI.",
+          "Auditoría de memoria y descriptores con Valgrind verificando 0 fugas y 0 errores de acceso."
+        ],
+        "commands": "make && make debug\nvalgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./webserv config/default.conf"
+      }
+    },
+    {
+      "id": "inception",
+      "slug": "inception",
+      "esPath": "/proyectos/inception/",
+      "enPath": "/en/projects/inception/",
+      "name": "Inception",
+      "repo": "higrub89/inception",
+      "workflow": "ci.yml",
+      "badge": "42 MADRID · 100/100",
+      "title": "Inception · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de Inception: infraestructura Docker Compose v2 sobre Debian Bookworm con NGINX TLSv1.2/TLSv1.3, WordPress PHP-FPM 8.2, MariaDB 10.11 y Docker Secrets.",
+      "subtitle": "Infraestructura Contenerizada Multicapa con Docker Compose v2 y Debian Bookworm",
+      "summary": "Pila de servicios aislados construida desde cero sobre Debian Bookworm con Docker Compose v2. Expone únicamente el puerto 443 de NGINX hacia el anfitrión con cifrado TLSv1.2/TLSv1.3, comunica WordPress con PHP-FPM 8.2 mediante FastCGI interno y protege las credenciales en memoria mediante Docker Secrets.",
+      "diagram": {
+        "src": "/assets/images/arch-inception.svg",
+        "alt": "Diagrama de arquitectura de Inception mostrando el punto de entrada único por el puerto 443 hacia NGINX, la red aislada inception_network, WordPress con PHP-FPM 8.2, MariaDB 10.11, volúmenes persistentes y Docker Secrets.",
+        "caption": "Topología de red aislada inception_network con tres contenedores Debian Bookworm, dos volúmenes persistentes y montaje de secretos en /run/secrets/."
+      },
+      "tags": ["DOCKER COMPOSE V2", "DEBIAN BOOKWORM", "TLSv1.2 / TLSv1.3", "PHP-FPM 8.2", "DOCKER SECRETS"],
+      "specs": [
+        { "label": "Orquestación y base", "value": "Docker Compose v2 con imágenes personalizadas sobre Debian Bookworm (42 Madrid, 100/100)" },
+        { "label": "Aislamiento de red", "value": "Red puente dedicada inception_network; único puerto publicado hacia el anfitrión: TCP :443 en NGINX" },
+        { "label": "Capa de borde", "value": "NGINX con terminación estricta TLSv1.2/TLSv1.3 y delegación FastCGI hacia el puerto interno :9000" },
+        { "label": "Capa de aplicación", "value": "WordPress con PHP-FPM 8.2 escuchando exclusivamente en :9000 y aprovisionamiento reproducible con wp-cli" },
+        { "label": "Capa de datos", "value": "MariaDB 10.11 escuchando únicamente en la red interna (:3306) con sonda de salud integrada" },
+        { "label": "Persistencia", "value": "Volúmenes nombrados wordpress_data (/var/www/html) y mariadb_data (/var/lib/mysql)" },
+        { "label": "Gestión de credenciales", "value": "Docker Secrets montados en /run/secrets/ (db_root_password.txt, db_password.txt, wp_admin_password.txt)" }
+      ],
+      "invariants": [
+        {
+          "title": "Superficie de exposición mínima",
+          "detail": "Solo NGINX acepta tráfico entrante en el puerto 443 con TLSv1.2 o TLSv1.3. Ni PHP-FPM (:9000) ni MariaDB (:3306) son accesibles desde el exterior del puente inception_network."
+        },
+        {
+          "title": "Procesos PID 1 explícitos sin demonios ocultos",
+          "detail": "Cada contenedor ejecuta su servicio principal en primer plano para propagar correctamente señales SIGTERM/SIGINT y garantizar reinicios deterministas."
+        },
+        {
+          "title": "Cero secretos incrustados en capas o historial Git",
+          "detail": "Las contraseñas se inyectan exclusivamente en tiempo de ejecución bajo /run/secrets/ y se auditan en cada ejecución de integración continua para impedir fugas en srcs/.env o secrets/*.txt."
+        },
+        {
+          "title": "Aprovisionamiento idempotente y persistente",
+          "detail": "El arranque mediante wp-cli comprueba el estado previo en wordpress_data y mariadb_data para reiniciar la pila sin sobrescribir datos existentes."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "Docker Secrets en /run/secrets/ frente a variables de entorno",
+          "context": "Las variables de entorno de contenedor quedan visibles en docker inspect y en volcados de entorno de procesos.",
+          "decision": "Cargar db_root_password.txt, db_password.txt y wp_admin_password.txt como ficheros de solo lectura mediante Docker Secrets y leerlos en los scripts de inicialización.",
+          "consequence": "Reduce el riesgo de exposición accidental de credenciales en registros, inspección de contenedores o archivos de configuración."
+        },
+        {
+          "id": "DA-02",
+          "title": "Desacoplamiento de NGINX y PHP-FPM en contenedores independientes",
+          "context": "Concentrar servidor web y motor PHP en una sola imagen rompe el aislamiento de procesos y complica el ciclo de vida.",
+          "decision": "Ejecutar NGINX y PHP-FPM 8.2 en contenedores separados conectados por FastCGI (:9000) compartiendo únicamente el volumen wordpress_data.",
+          "consequence": "Aísla responsabilidades de terminación TLS y ejecución de código PHP manteniendo un único punto de entrada HTTPS."
+        },
+        {
+          "id": "DA-03",
+          "title": "Sonda de salud en MariaDB antes de inicializar WordPress",
+          "context": "Un arranque concurrente sin sincronización provoca fallos de conexión durante la configuración inicial de wp-cli.",
+          "decision": "Definir un chequeo de disponibilidad sobre MariaDB 10.11 y condicionar la inicialización del contenedor de aplicación a su estado saludable.",
+          "consequence": "Arranque determinista y verificable en integración continua sin esperas arbitrarias."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Auditoría automática de fuga de credenciales comprobando que srcs/.env y secrets/*.txt no estén rastreados ni filtrados.",
+          "Validación sintáctica y estructural de la topología con docker compose config.",
+          "Construcción completa de las tres imágenes personalizadas desde Debian Bookworm.",
+          "Prueba de sonda de salud de MariaDB 10.11 y verificación de aislamiento de red en inception_network."
+        ],
+        "commands": "docker compose -f srcs/docker-compose.yml config\ndocker compose -f srcs/docker-compose.yml build\ndocker compose -f srcs/docker-compose.yml up -d"
+      }
+    },
+    {
+      "id": "minishell",
+      "slug": "minishell",
+      "esPath": "/proyectos/minishell/",
+      "enPath": "/en/projects/minishell/",
+      "name": "Minishell POSIX",
+      "repo": "higrub89/minishell",
+      "workflow": "ci.yml",
+      "badge": "C99 · POSIX.1-2017",
+      "title": "Minishell POSIX · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de Minishell POSIX en C99: ciclo REPL con readline, analizador léxico con máquina de estados, parser AST, expansor, ejecutor IPC y auditoría Valgrind.",
+      "subtitle": "Intérprete de Comandos UNIX en C99 con Canalización de 4 Etapas y Árbol AST",
+      "summary": "Intérprete interactivo compatible con convenciones POSIX implementado en C99 sobre readline. Descompone cada línea en cuatro fases desacopladas —análisis léxico, construcción de árbol sintáctico abstracto (AST), expansión de entorno y ejecución de árboles de procesos— con manejo seguro de señales y liberación estricta de descriptores.",
+      "diagram": {
+        "src": "/assets/images/arch-minishell.svg",
+        "alt": "Diagrama de arquitectura de Minishell POSIX detallando el bucle REPL con readline y las cuatro etapas: Lexer, Parser AST, Expander y Executor, junto a señales POSIX, tuberías IPC y verificación Valgrind.",
+        "caption": "Canalización determinista de cuatro fases desde la lectura interactiva hasta la ejecución en subprocesos POSIX con control simétrico de descriptores."
+      },
+      "tags": ["C99", "POSIX.1-2017", "PARSER AST", "TUBERÍAS IPC", "SEÑALES SEGURAS"],
+      "specs": [
+        { "label": "Lenguaje y estándar", "value": "C99 estricto sobre API de procesos y señales POSIX.1-2017" },
+        { "label": "Entrada interactiva", "value": "Bucle REPL sobre GNU readline con historial y manejo explícito de EOF" },
+        { "label": "Etapa 1 · Analizador léxico", "value": "Tokenizador mediante máquina de estados finitos para comillas simples, dobles y operadores" },
+        { "label": "Etapa 2 · Parser AST", "value": "Gramática descendente con precedencia de tuberías, comandos y redirecciones (<, >, <<, >>)" },
+        { "label": "Etapa 3 · Expansor", "value": "Resolución de variables de entorno ($VAR), código de salida ($?) y eliminación de comillas" },
+        { "label": "Etapa 4 · Ejecutor", "value": "Árboles de procesos con fork/execve, resolución de PATH, tuberías IPC y 7 órdenes internas (cd, echo, env, exit, export, pwd, unset)" },
+        { "label": "Señales y descriptores", "value": "Trampas seguras para señales interactivas y cierre determinista de todos los descriptores en padre e hijo" }
+      ],
+      "invariants": [
+        {
+          "title": "Propiedad única de la memoria del AST",
+          "detail": "Tanto tras una ejecución exitosa como ante un error sintáctico temprano (como '| ls' o 'ls | | wc'), el árbol y los tokens se liberan por completo antes de volver al indicador."
+        },
+        {
+          "title": "Higiene total en la tabla de descriptores",
+          "detail": "Cada tubería creada con pipe y cada redirección aplicada con dup2 cierra sus extremos no utilizados en padre e hijos, impidiendo bloqueos por lectores o escritores colgados."
+        },
+        {
+          "title": "Aislamiento entre órdenes internas con y sin tuberías",
+          "detail": "Las 7 órdenes internas (cd, echo, env, exit, export, pwd, unset) mutan el estado del proceso padre cuando se ejecutan de forma directa y se bifurcan en subprocesos cuando forman parte de una tubería."
+        },
+        {
+          "title": "Manejo de señales seguro ante interrupciones asíncronas",
+          "detail": "Los manejadores de señal se limitan a actualizar estado atómico y restauran el comportamiento por defecto en los procesos hijos antes de invocar execve."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "Canalización explícita de 4 etapas frente a ejecución directa sobre tokens",
+          "context": "Mezclar expansión de variables, redirecciones y bifurcación de procesos en una sola pasada introduce errores sutiles con comillas y sintaxis inválida.",
+          "decision": "Separar Lexer (máquina de estados de comillas), Parser AST, Expander y Executor en módulos independientes con contratos de datos claros.",
+          "consequence": "Permite abortar ante errores gramaticales antes de abrir descriptores o crear procesos, garantizando cero efectos colaterales."
+        },
+        {
+          "id": "DA-02",
+          "title": "Representación en árbol sintáctico abstracto (AST)",
+          "context": "Las listas planas de comandos dificultan modelar precedencia de operadores y encadenamiento recursivo de tuberías.",
+          "decision": "Construir un AST binario de nodos de tubería y comando con listas ordenadas de redirecciones asociadas.",
+          "consequence": "Simplifica el recorrido recursivo durante la ejecución y centraliza la liberación de memoria en un único destructor de árbol."
+        },
+        {
+          "id": "DA-03",
+          "title": "Supresión controlada de readline en pruebas de Valgrind",
+          "context": "La biblioteca externa GNU readline mantiene reservas internas alcanzables que distorsionan la auditoría de fugas propias.",
+          "decision": "Ejecutar Valgrind en CI con --suppressions=readline.supp, --leak-check=full, --show-leak-kinds=all y --error-exitcode=42.",
+          "consequence": "Cualquier byte filtrado en el código propio de Minishell hace fallar la canalización inmediatamente con código 42."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Compilación estricta en C99 verificando ausencia total de advertencias.",
+          "Auditoría automática con Valgrind (--suppressions=readline.supp --leak-check=full --show-leak-kinds=all --error-exitcode=42).",
+          "Pruebas de tuberías encadenadas (ls | wc -l) y redirecciones de entrada y salida.",
+          "Validación de rutas de error sintáctico (| ls y ls | | wc) confirmando recuperación limpia y cero fugas."
+        ],
+        "commands": "make\nvalgrind --suppressions=readline.supp --leak-check=full --show-leak-kinds=all --error-exitcode=42 ./minishell"
+      }
+    },
+    {
+      "id": "philosophers",
+      "slug": "philosophers",
+      "esPath": "/proyectos/philosophers/",
+      "enPath": "/en/projects/philosophers/",
+      "name": "Philosophers",
+      "repo": "higrub89/philosophers",
+      "workflow": "ci.yml",
+      "badge": "C99 · POSIX PTHREADS",
+      "title": "Philosophers · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de Philosophers en C99 con POSIX pthreads: ruptura de espera circular de Coffman, mutexes dedicados, temporización en microsegundos y auditoría TSan y Helgrind.",
+      "subtitle": "Motor de Sincronización Concurrente en C99 con Hilos POSIX y Prevención de Bloqueos Mutuos",
+      "summary": "Resolución concurrente del problema de los filósofos comensales en C99 utilizando N hilos trabajadores POSIX y un hilo supervisor dedicado. Rompe matemáticamente la condición de espera circular de Coffman mediante jerarquía de recursos y arbitraje par/impar, con temporización de alta resolución sobre gettimeofday y verificación bajo ThreadSanitizer y Helgrind.",
+      "diagram": {
+        "src": "/assets/images/arch-philosophers.svg",
+        "alt": "Diagrama de arquitectura de Philosophers mostrando N hilos trabajadores pthread, la jerarquía de mutexes de tenedores, sim_mutex, write_mutex, el caso borde N=1 y el hilo supervisor Monitor.",
+        "caption": "Modelo de hilos POSIX con adquisición ordenada de tenedores, mutexes dedicados para estado y salida, y supervisión continua de inanición."
+      },
+      "tags": ["C99", "POSIX PTHREADS", "ORDEN DE BLOQUEO", "TSAN 0 CARRERAS", "HELGRIND 0 BLOQUEOS"],
+      "specs": [
+        { "label": "Lenguaje y compilación", "value": "C99 compilado con -Wall -Wextra -Werror -pthread" },
+        { "label": "Modelo de concurrencia", "value": "N hilos trabajadores por filósofo y 1 hilo supervisor (Monitor) encargados de controlar inanición y cupo de comidas" },
+        { "label": "Prevención de bloqueos mutuos", "value": "Ruptura de la espera circular de Coffman combinando jerarquía de recursos y arbitraje par/impar" },
+        { "label": "Sincronización de estado", "value": "Mutexes dedicados: matriz de tenedores, sim_mutex para estado compartido y write_mutex para salida serializada" },
+        { "label": "Temporización", "value": "Sondeo de alta resolución en microsegundos sobre gettimeofday para evitar la deriva de usleep" },
+        { "label": "Caso extremo", "value": "Tratamiento explícito de N=1: toma el único tenedor, espera hasta el límite de inanición y libera limpiamente" }
+      ],
+      "invariants": [
+        {
+          "title": "Ausencia estructural de espera circular",
+          "detail": "Todos los hilos adquieren los mutexes de tenedores respetando un orden global estricto y escalonamiento par/impar, impidiendo ciclos en el grafo de asignación de recursos."
+        },
+        {
+          "title": "Cero lecturas o escrituras sin protección",
+          "detail": "Las marcas de tiempo de última comida, los contadores de comidas y la bandera de parada se acceden exclusivamente bajo sim_mutex, garantizando cero condiciones de carrera bajo ThreadSanitizer."
+        },
+        {
+          "title": "Precisión temporal sin deriva de planificador",
+          "detail": "Las esperas se fragmentan en intervalos breves comprobados contra gettimeofday, reaccionando de inmediato a la señal de parada y evitando retrasos acumulados de usleep."
+        },
+        {
+          "title": "Cierre y destrucción simétricos",
+          "detail": "Al cumplirse el objetivo de comidas o detectarse inanición, el hilo principal ejecuta pthread_join sobre todos los trabajadores y destruye cada mutex antes de liberar la memoria."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "Jerarquía global de tenedores y arbitraje par/impar",
+          "context": "Si los N hilos toman simultáneamente su tenedor izquierdo y esperan el derecho, se produce un bloqueo mutuo inmediato.",
+          "decision": "Imponer un orden total en la adquisición de bloqueos junto con un desfase inicial entre filósofos pares e impares.",
+          "consequence": "Rompe la cuarta condición de Coffman (espera circular) y evita contención innecesaria en simulaciones de alta densidad."
+        },
+        {
+          "id": "DA-02",
+          "title": "Separación de sim_mutex y write_mutex",
+          "context": "Usar un único bloqueo global para telemetría de estado e impresión en salida estándar serializa innecesariamente el supervisor con llamadas de E/S.",
+          "decision": "Dedicar sim_mutex al estado compartido de simulación y write_mutex a la serialización de mensajes por pantalla, manteniendo el bloqueo de escritura acotado.",
+          "consequence": "Evita mensajes entrelazados tras la detención de la simulación sin introducir inversiones de orden entre bloqueos."
+        },
+        {
+          "id": "DA-03",
+          "title": "Ruta dedicada para el caso borde N=1",
+          "context": "Con un único filósofo y un único tenedor, intentar adquirir un segundo tenedor produciría un autobloqueo indefinido.",
+          "decision": "Bloquear el tenedor disponible, esperar activamente hasta el tiempo de inanición y liberar el mutex antes de finalizar el hilo.",
+          "consequence": "Finalización determinista verificable bajo Helgrind y Memcheck sin bloqueos ni recursos retenidos."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Compilación estricta con -Wall -Wextra -Werror -pthread.",
+          "Ejecución instrumentada con ThreadSanitizer verificando 0 condiciones de carrera.",
+          "Auditoría de orden de bloqueos con Valgrind Helgrind (--error-exitcode=42) confirmando 0 bloqueos mutuos.",
+          "Comprobación con Valgrind Memcheck verificando 0 fugas de memoria.",
+          "Prueba funcional de cupo de comidas (./philo 4 410 200 200 7) verificando al menos 28 comidas completadas sin muertes."
+        ],
+        "commands": "make\nvalgrind --tool=helgrind --error-exitcode=42 ./philo 4 410 200 200 7\nvalgrind --leak-check=full --error-exitcode=42 ./philo 4 410 200 200 7"
+      }
+    }
+  ]
+}

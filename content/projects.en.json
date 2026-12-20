@@ -1,0 +1,345 @@
+{
+  "lang": "en",
+  "locale": "en_US",
+  "altLocale": "es_ES",
+  "ui": {
+    "homePath": "/en/",
+    "homeLabel": "Portfolio",
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "sectionLabel": "Projects",
+    "backLinkLabel": "Back to operational arsenal",
+    "sourceCta": "Source on GitHub",
+    "diagramHeading": "Architecture Diagram",
+    "specsHeading": "Technical Specifications",
+    "invariantsHeading": "Design Invariants & Discipline",
+    "adrHeading": "Architecture Decision Records (ADR)",
+    "verificationHeading": "Continuous Verification & CI",
+    "specColDimension": "Dimension",
+    "specColDetail": "Specification",
+    "adrContextLabel": "Context",
+    "adrDecisionLabel": "Decision",
+    "adrConsequenceLabel": "Consequence",
+    "otherBriefsHeading": "Other Architecture Briefs",
+    "navAriaLabel": "Architecture brief navigation",
+    "pendingLabel": "CI PENDING",
+    "pendingTitle": "Awaiting live GitHub Actions telemetry"
+  },
+  "projects": [
+    {
+      "id": "webserv",
+      "slug": "webserv",
+      "esPath": "/proyectos/webserv/",
+      "enPath": "/en/projects/webserv/",
+      "name": "Webserv",
+      "repo": "higrub89/webserv",
+      "workflow": "ci.yml",
+      "badge": "42 MADRID · 125/100 BONUS",
+      "title": "Webserv · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "Webserv architecture brief: single-threaded C++98 HTTP/1.1 server built on Linux epoll, incremental FSM HttpParser, RFC 3875 CGI, and cookie sessions.",
+      "subtitle": "Single-Threaded Asynchronous HTTP/1.1 Server in C++98 & POSIX.1-2017",
+      "summary": "HTTP/1.1 server engineered from scratch in strict C++98 around a single-threaded Linux epoll event loop. Multiplexes listening sockets, client connections, and non-blocking CGI pipes under a deterministic single-read/single-write discipline per tick with zero memory or file descriptor leaks.",
+      "diagram": {
+        "src": "/assets/images/arch-webserv.svg",
+        "alt": "Webserv architecture diagram showing EpollManager event loop, ServerHandler, ClientHandler, incremental HttpParser FSM, Router, and HTTP/CGI RFC 3875 executors.",
+        "caption": "Single-threaded epoll reactor: non-blocking socket acceptance, incremental HTTP/1.1 parsing, virtual host routing, and async CGI pipe feedback."
+      },
+      "tags": ["C++98", "POSIX.1-2017", "LINUX EPOLL", "RFC 3875 CGI", "VALGRIND 0 LEAKS"],
+      "specs": [
+        { "label": "Language & Standard", "value": "Canonical C++98 over POSIX.1-2017 primitives (42 Madrid, 125/100 Bonus)" },
+        { "label": "I/O Multiplexer", "value": "Single-threaded EpollManager handling EPOLLIN, EPOLLOUT, and EPOLLRDHUP" },
+        { "label": "Descriptor Handlers", "value": "ServerHandler, ClientHandler, CgiReadHandler, and CgiWriteHandler" },
+        { "label": "HTTP/1.1 Protocol", "value": "Incremental FSM HttpParser supporting Content-Length, Transfer-Encoding: chunked, Keep-Alive, and pipelining" },
+        { "label": "Routing & Execution", "value": "Router dispatching to GetExecutor, PostExecutor, DeleteExecutor, and CgiExecutor" },
+        { "label": "CGI Runtime", "value": "RFC 3875 via fork, chdir, execve, and non-blocking pipes registered in epoll" },
+        { "label": "State & Timeouts", "value": "SessionManager issuing 32-char Set-Cookie tokens and 60s idle connection timeout" }
+      ],
+      "invariants": [
+        {
+          "title": "Single-Read / Single-Write Event Discipline",
+          "detail": "Each epoll_wait readiness event performs at most one read or write syscall on the ready descriptor, preventing reactor starvation across concurrent clients."
+        },
+        {
+          "title": "Non-Blocking CGI Subprocess Decoupling",
+          "detail": "CgiExecutor opens non-blocking pipes and delegates stdin/stdout streaming to CgiWriteHandler and CgiReadHandler inside EpollManager so the event loop never stalls."
+        },
+        {
+          "title": "Bounded Connection Lifecycle",
+          "detail": "ClientHandler enforces a 60-second idle timeout and symmetrically tears down descriptors upon EPOLLRDHUP or socket error conditions."
+        },
+        {
+          "title": "Fragmentation-Tolerant Incremental Parsing",
+          "detail": "HttpParser advances an explicit finite-state machine byte-by-byte across partial TCP reads, supporting chunked transfer decoding, Content-Length, and pipelined requests."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "Single-Threaded epoll Reactor over Thread-Per-Connection",
+          "context": "Serving concurrent HTTP/1.1 connections and CGI processes without lock contention or thread context-switching overhead.",
+          "decision": "Register all listening sockets, client sockets, and CGI pipes in a single EpollManager dispatching to polymorphic descriptor handlers.",
+          "consequence": "Eliminates shared-state data races in the core server and enables deterministic memory and FD verification under Valgrind and ASan."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Strict Pipeline Separation: Parser, Router, Executors",
+          "context": "Coupling wire-level HTTP parsing with filesystem I/O or CGI lifecycle logic leads to fragile state transitions.",
+          "decision": "Split request processing into three explicit layers: HttpParser (FSM), Router, and dedicated executors (GetExecutor, PostExecutor, DeleteExecutor, CgiExecutor).",
+          "consequence": "Allows isolated validation of protocol edge cases and clean integration of SessionManager (32-char cookie tokens) without polluting socket I/O."
+        },
+        {
+          "id": "ADR-03",
+          "title": "Isolated Working Directory for CGI Execution",
+          "context": "CGI scripts accessing relative local paths fail when inheriting the server root working directory.",
+          "decision": "Invoke chdir to the script directory inside the forked child immediately before execve while populating RFC 3875 environment variables.",
+          "consequence": "Guarantees standard CGI runtime behavior without mutating the parent server process working directory."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Dual-compiler CI matrix building with both g++ and clang++ under strict C++98 flags.",
+          "Instrumented debug build (make debug) running with AddressSanitizer (ASan) and LeakSanitizer (LSan).",
+          "HTTP/1.1 functional smoke suite covering GET/POST/DELETE, chunked encoding, Keep-Alive, and CGI.",
+          "Valgrind memory and descriptor verification confirming 0 leaks and 0 memory errors."
+        ],
+        "commands": "make && make debug\nvalgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./webserv config/default.conf"
+      }
+    },
+    {
+      "id": "inception",
+      "slug": "inception",
+      "esPath": "/proyectos/inception/",
+      "enPath": "/en/projects/inception/",
+      "name": "Inception",
+      "repo": "higrub89/inception",
+      "workflow": "ci.yml",
+      "badge": "42 MADRID · 100/100",
+      "title": "Inception · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "Inception architecture brief: Docker Compose v2 stack on Debian Bookworm featuring NGINX TLSv1.2/TLSv1.3, WordPress PHP-FPM 8.2, MariaDB 10.11, and Docker Secrets.",
+      "subtitle": "Multi-Tier Containerized Infrastructure with Docker Compose v2 & Debian Bookworm",
+      "summary": "Three-container production-grade stack built from scratch on Debian Bookworm with Docker Compose v2. Exposes only NGINX port 443 to the host with TLSv1.2/TLSv1.3 termination, bridges WordPress via PHP-FPM 8.2 FastCGI internally, and injects credentials strictly through Docker Secrets.",
+      "diagram": {
+        "src": "/assets/images/arch-inception.svg",
+        "alt": "Inception architecture diagram illustrating the single host port 443 entrypoint into NGINX, isolated inception_network bridge, WordPress PHP-FPM 8.2, MariaDB 10.11, persistent volumes, and Docker Secrets.",
+        "caption": "Isolated inception_network topology with three custom Debian Bookworm containers, two persistent volumes, and /run/secrets/ credential mounts."
+      },
+      "tags": ["DOCKER COMPOSE V2", "DEBIAN BOOKWORM", "TLSv1.2 / TLSv1.3", "PHP-FPM 8.2", "DOCKER SECRETS"],
+      "specs": [
+        { "label": "Orchestration & Base", "value": "Docker Compose v2 with custom Dockerfiles built on Debian Bookworm (42 Madrid, 100/100)" },
+        { "label": "Network Isolation", "value": "Dedicated bridge inception_network; single host-exposed entrypoint: NGINX TCP :443" },
+        { "label": "Edge Proxy", "value": "NGINX enforcing TLSv1.2/TLSv1.3 termination and proxying FastCGI to internal port :9000" },
+        { "label": "Application Tier", "value": "WordPress with PHP-FPM 8.2 bound strictly to internal :9000, bootstrapped with wp-cli" },
+        { "label": "Database Tier", "value": "MariaDB 10.11 bound strictly to internal :3306 with container healthcheck verification" },
+        { "label": "Persistent Storage", "value": "Named volumes wordpress_data (/var/www/html) and mariadb_data (/var/lib/mysql)" },
+        { "label": "Secret Management", "value": "Docker Secrets mounted under /run/secrets/ (db_root_password.txt, db_password.txt, wp_admin_password.txt)" }
+      ],
+      "invariants": [
+        {
+          "title": "Minimal Host Attack Surface",
+          "detail": "Only NGINX binds TCP :443 on the host with TLSv1.2/TLSv1.3. Neither PHP-FPM (:9000) nor MariaDB (:3306) is published outside inception_network."
+        },
+        {
+          "title": "Explicit Foreground PID 1 Processes",
+          "detail": "Every container runs its primary daemon in the foreground so SIGTERM/SIGINT signals propagate cleanly and restart policies behave deterministically."
+        },
+        {
+          "title": "Zero Credentials in Image Layers or Git",
+          "detail": "Passwords are mounted exclusively at runtime in /run/secrets/, with automated CI auditing blocking any leaked srcs/.env or secrets/*.txt files."
+        },
+        {
+          "title": "Idempotent Persistent Bootstrap",
+          "detail": "The wp-cli initialization routine inspects existing state in wordpress_data and mariadb_data so restarts preserve data without re-provisioning."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "Docker Secrets in /run/secrets/ over Environment Variables",
+          "context": "Container environment variables are exposed via docker inspect and inherited by child processes.",
+          "decision": "Mount db_root_password.txt, db_password.txt, and wp_admin_password.txt through Docker Secrets and read them during container entrypoint setup.",
+          "consequence": "Prevents credential leakage into container metadata, logs, or image build cache layers."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Process Separation Between NGINX and PHP-FPM",
+          "context": "Bundling web server and PHP interpreter in a single container violates single-responsibility isolation and complicates signal handling.",
+          "decision": "Run NGINX and PHP-FPM 8.2 in separate containers communicating over internal FastCGI (:9000) while sharing only the wordpress_data volume.",
+          "consequence": "Isolates TLS termination from PHP execution while preserving a single hardened HTTPS entrypoint."
+        },
+        {
+          "id": "ADR-03",
+          "title": "MariaDB Healthcheck Gate for Deterministic Startup",
+          "context": "Starting WordPress bootstrap before MariaDB finishes initialization causes transient connection errors during wp-cli setup.",
+          "decision": "Attach a MariaDB 10.11 healthcheck and gate application initialization on verified database readiness.",
+          "consequence": "Delivers deterministic startup in both local environments and CI verification without arbitrary sleep delays."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Automated credential leak audit ensuring srcs/.env and secrets/*.txt are never exposed in the repository.",
+          "Compose schema and topology validation via docker compose config.",
+          "Full custom image build verification from Debian Bookworm base images.",
+          "Runtime MariaDB 10.11 healthcheck and inception_network isolation verification."
+        ],
+        "commands": "docker compose -f srcs/docker-compose.yml config\ndocker compose -f srcs/docker-compose.yml build\ndocker compose -f srcs/docker-compose.yml up -d"
+      }
+    },
+    {
+      "id": "minishell",
+      "slug": "minishell",
+      "esPath": "/proyectos/minishell/",
+      "enPath": "/en/projects/minishell/",
+      "name": "Minishell POSIX",
+      "repo": "higrub89/minishell",
+      "workflow": "ci.yml",
+      "badge": "C99 · POSIX.1-2017",
+      "title": "Minishell POSIX · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "Minishell POSIX architecture brief in C99: readline REPL, quote-FSM lexer, AST parser, environment expander, IPC executor, and Valgrind zero-leak CI.",
+      "subtitle": "UNIX Command Interpreter in C99 with 4-Stage Pipeline & Abstract Syntax Tree",
+      "summary": "Interactive POSIX-style command interpreter built in C99 on GNU readline. Transforms raw input through a decoupled four-stage pipeline —Lexer, AST Parser, Expander, and Executor— with signal-safe traps, strict file descriptor lifecycle management, and zero-leak Valgrind verification.",
+      "diagram": {
+        "src": "/assets/images/arch-minishell.svg",
+        "alt": "Minishell POSIX architecture diagram showing the readline REPL feeding Lexer, AST Parser, Expander, and Executor stages alongside POSIX signals, IPC pipes, and Valgrind checks.",
+        "caption": "Deterministic four-stage execution pipeline from interactive readline input to forked POSIX processes with symmetric FD cleanup."
+      },
+      "tags": ["C99", "POSIX.1-2017", "AST PARSER", "IPC PIPES", "SIGNAL-SAFE"],
+      "specs": [
+        { "label": "Language & Standard", "value": "Strict C99 targeting POSIX.1-2017 process, IPC, and signal primitives" },
+        { "label": "Interactive Loop", "value": "GNU readline REPL with command history and deterministic EOF exit" },
+        { "label": "Stage 1 · Lexer", "value": "Finite-state tokenizer handling single/double quotes and shell metacharacters" },
+        { "label": "Stage 2 · AST Parser", "value": "Grammar validation and operator precedence building pipe, command, and redirection (<, >, <<, >>) nodes" },
+        { "label": "Stage 3 · Expander", "value": "Environment variable resolution ($VAR), exit status ($?), and quote stripping" },
+        { "label": "Stage 4 · Executor", "value": "Process trees with fork/execve, PATH resolution, IPC pipes, and 7 built-ins (cd, echo, env, exit, export, pwd, unset)" },
+        { "label": "Signals & FDs", "value": "Async-signal-safe traps and strict parent/child file descriptor closure" }
+      ],
+      "invariants": [
+        {
+          "title": "Single Ownership of AST Memory",
+          "detail": "Whether a command succeeds or aborts early on invalid syntax (such as '| ls' or 'ls | | wc'), all tokens and AST nodes are deterministically freed before returning to the prompt."
+        },
+        {
+          "title": "Strict File Descriptor Hygiene",
+          "detail": "Every pipe() endpoint and dup2() redirection closes unused descriptors symmetrically in both parent and child processes, preventing hung pipeline readers or leaked FDs."
+        },
+        {
+          "title": "Context-Aware Built-In Execution",
+          "detail": "The 7 built-ins (cd, echo, env, exit, export, pwd, unset) execute in-process when invoked standalone to mutate shell state, and fork cleanly when placed inside a pipeline."
+        },
+        {
+          "title": "Async-Signal-Safe Trap Handling",
+          "detail": "Interactive signal handlers restrict work to atomic state updates and restore default dispositions in child processes before execve."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "Explicit 4-Stage Pipeline over Single-Pass Execution",
+          "context": "Interleaving quote tokenization, variable expansion, and process spawning causes subtle bugs on malformed syntax and nested quotes.",
+          "decision": "Separate Lexer (quote FSM), AST Parser, Expander, and Executor into four discrete passes with explicit data boundaries.",
+          "consequence": "Syntax errors fail fast before any file descriptor is opened or child process is forked, eliminating partial side effects."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Abstract Syntax Tree Representation",
+          "context": "Flat command lists complicate operator precedence and recursive pipeline composition.",
+          "decision": "Parse token streams into a binary AST separating pipe operators, command nodes, and ordered redirection lists.",
+          "consequence": "Enables clean recursive execution and a single deterministic tree teardown routine."
+        },
+        {
+          "id": "ADR-03",
+          "title": "Scoped Readline Suppressions Under Valgrind CI",
+          "context": "GNU readline retains internal still-reachable allocations that obscure shell-owned memory audits.",
+          "decision": "Run Valgrind in CI with --suppressions=readline.supp, --leak-check=full, --show-leak-kinds=all, and --error-exitcode=42.",
+          "consequence": "Any leaked byte or invalid access in Minishell's own code fails CI deterministically with exit code 42."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Strict C99 build with zero compiler warnings.",
+          "Automated Valgrind audit (--suppressions=readline.supp --leak-check=full --show-leak-kinds=all --error-exitcode=42).",
+          "Pipeline and I/O redirection test coverage (including ls | wc -l).",
+          "Malformed syntax resilience checks (| ls and ls | | wc) verifying clean error recovery with zero leaks."
+        ],
+        "commands": "make\nvalgrind --suppressions=readline.supp --leak-check=full --show-leak-kinds=all --error-exitcode=42 ./minishell"
+      }
+    },
+    {
+      "id": "philosophers",
+      "slug": "philosophers",
+      "esPath": "/proyectos/philosophers/",
+      "enPath": "/en/projects/philosophers/",
+      "name": "Philosophers",
+      "repo": "higrub89/philosophers",
+      "workflow": "ci.yml",
+      "badge": "C99 · POSIX PTHREADS",
+      "title": "Philosophers · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "Philosophers architecture brief in C99 with POSIX pthreads: Coffman circular-wait prevention, dedicated state mutexes, microsecond gettimeofday polling, and TSan/Helgrind CI.",
+      "subtitle": "Concurrent Synchronization Engine in C99 with POSIX Threads & Deadlock Prevention",
+      "summary": "Concurrent implementation of the dining philosophers problem in C99 using N POSIX worker threads and a dedicated Monitor supervisor thread. Breaks Coffman circular wait mathematically via strict resource hierarchy and even/odd arbitration, backed by microsecond gettimeofday polling and ThreadSanitizer/Helgrind CI verification.",
+      "diagram": {
+        "src": "/assets/images/arch-philosophers.svg",
+        "alt": "Philosophers architecture diagram showing N pthread worker threads, fork mutex hierarchy, sim_mutex, write_mutex, the N=1 edge case, and the Monitor supervisor thread.",
+        "caption": "POSIX thread architecture enforcing ordered fork lock acquisition, dedicated state/output mutexes, and continuous starvation monitoring."
+      },
+      "tags": ["C99", "POSIX PTHREADS", "LOCK ORDERING", "TSAN 0 RACES", "HELGRIND 0 DEADLOCKS"],
+      "specs": [
+        { "label": "Language & Flags", "value": "C99 compiled with -Wall -Wextra -Werror -pthread" },
+        { "label": "Concurrency Model", "value": "N philosopher worker threads plus 1 supervisor Monitor thread tracking starvation and meal quotas" },
+        { "label": "Deadlock Prevention", "value": "Breaks Coffman circular wait through global resource hierarchy and even/odd thread arbitration" },
+        { "label": "Synchronization Primitives", "value": "Fork mutex array plus dedicated sim_mutex (shared simulation state) and write_mutex (serialized logs)" },
+        { "label": "Timing Precision", "value": "High-resolution microsecond polling over gettimeofday to eliminate usleep drift" },
+        { "label": "Edge-Case Handling", "value": "Explicit N=1 path acquiring the single fork, waiting through time-to-die, and unlocking cleanly" }
+      ],
+      "invariants": [
+        {
+          "title": "Provable Absence of Circular Wait",
+          "detail": "Every philosopher acquires fork mutexes in a strict global order combined with even/odd phase staggering, making resource allocation cycles impossible."
+        },
+        {
+          "title": "Zero Unsynchronized Shared State",
+          "detail": "Last-meal timestamps, meal counters, and the termination flag are read and updated exclusively under sim_mutex, achieving 0 data races under ThreadSanitizer."
+        },
+        {
+          "title": "Drift-Free Microsecond Scheduling",
+          "detail": "Sleep intervals slice waiting into short polls against gettimeofday, preventing OS usleep overshoot and reacting promptly to stop signals."
+        },
+        {
+          "title": "Symmetric Join & Mutex Teardown",
+          "detail": "Upon meal quota completion or starvation detection, the main thread joins every worker via pthread_join and destroys every mutex before freeing heap memory."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "Resource Hierarchy Combined with Even/Odd Arbitration",
+          "context": "Unordered left-then-right fork acquisition allows all N threads to deadlock immediately under contention.",
+          "decision": "Enforce strict ascending mutex lock ordering alongside staggered startup between even and odd worker threads.",
+          "consequence": "Breaks Coffman's circular-wait condition mathematically while reducing lock contention at simulation start."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Dedicated sim_mutex and write_mutex Separation",
+          "context": "Protecting both simulation state and stdout formatting with a single lock forces the Monitor thread to contend with slow I/O calls.",
+          "decision": "Separate sim_mutex for shared state invariants from write_mutex for atomic log output under strict lock discipline.",
+          "consequence": "Prevents interleaved output or post-death log lines without introducing lock-order inversions."
+        },
+        {
+          "id": "ADR-03",
+          "title": "Dedicated Execution Path for N=1",
+          "context": "With a single philosopher and one fork, blocking for a second fork guarantees self-deadlock.",
+          "decision": "Lock the sole fork, wait cleanly until time-to-die elapses, unlock the fork, and terminate.",
+          "consequence": "Clean, deterministic termination verified under both Helgrind and Memcheck with zero held locks."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Strict compilation with -Wall -Wextra -Werror -pthread.",
+          "ThreadSanitizer run confirming 0 data races across worker and Monitor threads.",
+          "Valgrind Helgrind audit (--error-exitcode=42) confirming 0 deadlocks and 0 lock-order violations.",
+          "Valgrind Memcheck run confirming 0 memory leaks.",
+          "Functional meal quota test (./philo 4 410 200 200 7) asserting >= 28 completed meals with zero deaths."
+        ],
+        "commands": "make\nvalgrind --tool=helgrind --error-exitcode=42 ./philo 4 410 200 200 7\nvalgrind --leak-check=full --error-exitcode=42 ./philo 4 410 200 200 7"
+      }
+    }
+  ]
+}

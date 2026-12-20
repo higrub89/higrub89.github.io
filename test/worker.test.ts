@@ -107,6 +107,8 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(bodyEs).toContain("RUBÉN DARÍO HIGUITA RUBIO");
     expect(bodyEs).toContain("[TECNOLOGÍAS BASE]");
     expect(bodyEs).toContain("[ARSENAL OPERATIVO]");
+    expect(bodyEs).toContain("https://rubenhiguita.dev/cv");
+    expect(bodyEs).toContain("https://rubenhiguita.dev/proyectos/webserv/");
 
     const resEn = await exports.default.fetch("https://rubenhiguita.dev/en/", {
       headers: { Accept: "text/plain" },
@@ -115,6 +117,8 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     const bodyEn = await resEn.text();
     expect(bodyEn).toContain("[CORE STACK]");
     expect(bodyEn).toContain("[OPERATIONAL ARSENAL]");
+    expect(bodyEn).toContain("https://rubenhiguita.dev/cv");
+    expect(bodyEn).toContain("https://rubenhiguita.dev/en/projects/webserv/");
   });
 
   it("serves JSON Resume profile on Accept: application/json and /api/profile", async () => {
@@ -125,9 +129,11 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(resNegotiated.headers.get("Content-Type")).toContain("application/json");
     const jsonEs = (await resNegotiated.json()) as {
       basics: { profiles: Array<{ network: string; url: string }> };
-      meta: { language: string };
+      meta: { language: string; endpoints: { cv: string; cvSha256: string } };
     };
     expect(jsonEs.meta.language).toBe("es");
+    expect(jsonEs.meta.endpoints.cv).toBe("https://rubenhiguita.dev/cv");
+    expect(jsonEs.meta.endpoints.cvSha256).toBe("https://rubenhiguita.dev/assets/docs/SHA256SUMS");
     const linkedin = jsonEs.basics.profiles.find((p) => p.network === "LinkedIn");
     expect(linkedin?.url).toBe("https://www.linkedin.com/in/rubenhiguita");
 
@@ -241,5 +247,65 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
       const res = await exports.default.fetch(`https://rubenhiguita.dev${privatePath}`);
       expect(res.status, `expected 404 for ${privatePath}`).toBe(404);
     }
+  });
+
+  it("serves all 8 bilingual Architecture Briefs and 4 static SVG diagrams with strict CSP", async () => {
+    const slugs = ["webserv", "inception", "minishell", "philosophers"];
+
+    for (const slug of slugs) {
+      const esRes = await exports.default.fetch(`https://rubenhiguita.dev/proyectos/${slug}/`, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+      });
+      expect(esRes.status, `ES brief ${slug}`).toBe(200);
+      expect(esRes.headers.get("Content-Type")).toContain("text/html");
+      expect(esRes.headers.get("Content-Security-Policy")).not.toContain("unsafe-inline");
+      const esHtml = await esRes.text();
+      expect(esHtml).toContain('<html lang="es">');
+      expect(esHtml).toContain("Diagrama de Arquitectura");
+      expect(esHtml).toContain(`src="/assets/images/arch-${slug}.svg"`);
+      expect(esHtml).toContain(`data-ci-repo="${slug}"`);
+
+      const enRes = await exports.default.fetch(`https://rubenhiguita.dev/en/projects/${slug}/`, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+      });
+      expect(enRes.status, `EN brief ${slug}`).toBe(200);
+      expect(enRes.headers.get("Content-Type")).toContain("text/html");
+      expect(enRes.headers.get("Content-Security-Policy")).not.toContain("unsafe-inline");
+      const enHtml = await enRes.text();
+      expect(enHtml).toContain('<html lang="en">');
+      expect(enHtml).toContain("Architecture Diagram");
+      expect(enHtml).toContain(`src="/assets/images/arch-${slug}.svg"`);
+      expect(enHtml).toContain(`data-ci-repo="${slug}"`);
+
+      const svgRes = await exports.default.fetch(
+        `https://rubenhiguita.dev/assets/images/arch-${slug}.svg`
+      );
+      expect(svgRes.status, `SVG arch-${slug}.svg`).toBe(200);
+      const svgBody = await svgRes.text();
+      expect(svgBody).toContain("<svg");
+      expect(svgBody).not.toContain("<script");
+    }
+  });
+
+  it("delivers /cv redirect, static PDF resume, and matching SHA256SUMS", async () => {
+    const cvRedirect = await exports.default.fetch("https://rubenhiguita.dev/cv", {
+      redirect: "manual",
+    });
+    expect(cvRedirect.status).toBe(302);
+    expect(cvRedirect.headers.get("Location")).toBe("/assets/docs/cv-ruben-higuita.pdf");
+
+    const pdfRes = await exports.default.fetch(
+      "https://rubenhiguita.dev/assets/docs/cv-ruben-higuita.pdf"
+    );
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get("Content-Type")).toContain("application/pdf");
+    const pdfBuf = new Uint8Array(await pdfRes.arrayBuffer());
+    expect(new TextDecoder().decode(pdfBuf.slice(0, 5))).toBe("%PDF-");
+
+    const shaRes = await exports.default.fetch("https://rubenhiguita.dev/assets/docs/SHA256SUMS");
+    expect(shaRes.status).toBe(200);
+    expect(shaRes.headers.get("Content-Type")).toContain("text/plain");
+    const shaText = await shaRes.text();
+    expect(shaText).toMatch(/^[0-9a-f]{64}  cv-ruben-higuita\.pdf\n$/);
   });
 });

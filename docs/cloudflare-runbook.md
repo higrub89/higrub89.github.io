@@ -87,22 +87,46 @@ Este runbook documenta la configuración real desplegada en Cloudflare (Free Tie
 
 ---
 
-## 6. Subdominios de Alto Valor — Fase B (Planificados / En espera)
+## 6. Infraestructura como Código (OpenTofu + Cloudflare Provider v5)
 
-### A. CDN de CV y Binarios (`files.rubenhiguita.dev` con Cloudflare R2 — En espera)
-1. Activar **R2 Object Storage** en Cloudflare Dashboard (10 GB/mes gratis y **0 € de egress**).
-2. Crear bucket `rubenhiguita-files` (`locationHint: weur`) y conectar Custom Domain `files.rubenhiguita.dev` (`minTLS: 1.3`).
-3. Subir `cv.pdf` con `Content-Type: application/pdf` y añadir en `_redirects`:
-   `/cv https://files.rubenhiguita.dev/cv.pdf 302`
+La configuración perimetral de Fase A y la plantilla opt-in de R2 (Fase B) están versionadas declarativamente en [`infra/cloudflare/`](../infra/cloudflare/README.md) usando **OpenTofu (`>= 1.8.0`)** y **Cloudflare Provider v5 (`~> 5.0`)**:
 
-### B. Homelab / SSH Seguro sin Puertos Abiertos (`lab.rubenhiguita.dev` / `ssh.rubenhiguita.dev` — En espera)
-1. Activar **Cloudflare Zero Trust Free** (hasta 50 usuarios, 0 €).
-2. Crear túnel gestionado (`cloudflared`) e instalarlo como servicio `systemd` en el host Linux destino.
-3. Proteger los hostnames con **Cloudflare Access** restringido exclusivamente a `higuitaruben1989@gmail.com` (OTP o GitHub IdP) y Browser-rendered SSH si se habilita SSH.
+- **Archivos gestionados**:
+  - `versions.tf`: restricciones de OpenTofu/provider y plantilla opcional de estado remoto en R2 (S3-compatible).
+  - `variables.tf`: `cloudflare_account_id`, `cloudflare_zone_id`, `email_routing_destination` (todos `sensitive = true`, sin valores por defecto ni literales en Git), `domain` (`rubenhiguita.dev`) y `enable_r2_files` (`false` por defecto).
+  - `dns.tf`: `www` `AAAA 100::` (`proxied`), registros `CAA` en `@` (`issue` e `issuewild` para `letsencrypt.org` y `pki.goog`) y `_dmarc` `TXT` estricto. Los registros `MX`/`SPF`/`DKIM` gestionados automáticamente por Cloudflare Email Routing quedan excluidos para evitar colisiones con la API (error `1046`).
+  - `rules.tf`: `cloudflare_ruleset` para redirect dinámico `www` → apex (`301`), 3 reglas WAF custom (3/5 Free Tier) y 1 regla Rate Limiting `/api/*` (`30 req / 10s`, 1/1 Free Tier).
+  - `email_routing.tf`: reglas `forward` para `contact@`, `ruben@` y `security@rubenhiguita.dev` hacia `var.email_routing_destination`, más catch-all `drop` (`enabled = false`).
+  - `r2.tf`: `cloudflare_r2_bucket` (`rubenhiguita-files`, `location = "WEUR"`) y `cloudflare_r2_custom_domain` (`files.rubenhiguita.dev`, `min_tls = "1.3"`), condicionados a `count = var.enable_r2_files ? 1 : 0`.
+  - `imports.tf`: plantillas de importación brownfield con sintaxis v5 para adoptar los recursos vivos sin recrearlos ni introducir IDs en Git.
+- **Validación automática en CI (`.github/workflows/infra-plan.yml`)**:
+  - Se dispara en Pull Requests que toquen `infra/**` o `.github/workflows/infra-plan.yml` y en `workflow_dispatch`.
+  - `permissions: {}` global (`contents: read` en job), acciones fijadas por commit SHA completo (`actions/checkout`, `opentofu/setup-opentofu` con OpenTofu `1.13.12`).
+  - Ejecuta `tofu fmt -check -diff -recursive infra`, `tofu -chdir=infra/cloudflare init -backend=false -input=false`, `tofu -chdir=infra/cloudflare validate` y un guard de higiene que impide correos personales, IDs o tokens hardcodeados en `*.tf`.
+- **Adopción y detección de drift local**: exportar `CLOUDFLARE_API_TOKEN`, `TF_VAR_cloudflare_account_id`, `TF_VAR_cloudflare_zone_id` y `TF_VAR_email_routing_destination`, importar los recursos existentes siguiendo `infra/cloudflare/imports.tf` y ejecutar `tofu -chdir=infra/cloudflare plan` para verificar drift cero.
 
 ---
 
-## 7. Verificación Externa Post-Deploy
+## 7. Entrega de CV / Artefactos y Subdominios Fase B (En espera)
+
+### A. Entrega Edge Inmediata de `/cv` y `SHA256SUMS` (Activo previo a R2)
+Mientras R2 permanece inactivo en Dashboard, el CV PDF y el manifiesto criptográfico `SHA256SUMS` se sirven directamente desde el bundle estático del Worker en el edge (`dist/`), con **0 € de egress**, cabeceras de seguridad estrictas y verificación de integridad descargable sin dependencias externas:
+- **`/cv`** → entrega / redirección `302` canónica al PDF estático servido desde el propio Worker (`/assets/docs/cv-ruben-higuita.pdf`).
+- **`/assets/docs/SHA256SUMS`** → hash SHA-256 verificable de `cv-ruben-higuita.pdf` generado automáticamente en cada build.
+
+### B. Migración a CDN de Binarios (`files.rubenhiguita.dev` con Cloudflare R2 — Fase B)
+1. Activar **R2 Object Storage** en Cloudflare Dashboard (10 GB/mes gratis y **0 € de egress**).
+2. Activar `TF_VAR_enable_r2_files=true` y aplicar `infra/cloudflare/r2.tf` para crear el bucket `rubenhiguita-files` (`location = "WEUR"`) y conectar el Custom Domain `files.rubenhiguita.dev` (`min_tls = "1.3"`).
+3. Subir `cv-ruben-higuita.pdf` (y binarios pesados adicionales junto con su `SHA256SUMS`) con `Content-Type: application/pdf` y apuntar `/cv` en `_redirects` a `https://files.rubenhiguita.dev/cv-ruben-higuita.pdf 302`.
+
+### C. Homelab / SSH Seguro sin Puertos Abiertos (`lab.rubenhiguita.dev` / `ssh.rubenhiguita.dev` — En espera)
+1. Activar **Cloudflare Zero Trust Free** (hasta 50 usuarios, 0 €).
+2. Crear túnel gestionado (`cloudflared`) e instalarlo como servicio `systemd` en el host Linux destino.
+3. Proteger los hostnames con **Cloudflare Access** restringido exclusivamente al correo autorizado (OTP o GitHub IdP) y Browser-rendered SSH si se habilita SSH.
+
+---
+
+## 8. Verificación Externa Post-Deploy
 
 ```bash
 # 1. CLI Dossier (sin cabecera Link) y HTML (con Link Early Hints y sin X-Robots-Tag)

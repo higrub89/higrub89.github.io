@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img">
+  <defs>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c5a880"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" fill="#070807"/>
+  <rect x="12" y="12" width="936" height="416" fill="none" stroke="#c5a880" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="12" y1="50" x2="948" y2="50" stroke="#c5a880" stroke-opacity="0.22" stroke-width="1"/>
+  <line x1="12" y1="50" x2="180" y2="50" stroke="#c5a880" stroke-width="1.5"/>
+
+  <text x="28" y="36" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.6">WEBSERV // HTTP/1.1 · C++98 · POSIX.1-2017 · SINGLE-THREADED EPOLL</text>
+  <circle cx="912" cy="31" r="4" fill="#4ade80"/>
+  <text x="898" y="35" text-anchor="end" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">O_NONBLOCK</text>
+
+  <!-- TCP Clients -->
+  <rect x="30" y="92" width="150" height="190" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.38" stroke-width="1"/>
+  <rect x="30" y="92" width="150" height="26" fill="#1b2119"/>
+  <text x="105" y="109" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">TCP CLIENTS</text>
+  <text x="44" y="142" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">HTTP/1.1 Sockets</text>
+  <text x="44" y="164" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Keep-Alive</text>
+  <text x="44" y="182" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Pipelining</text>
+  <text x="44" y="200" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">chunked / CL</text>
+  <line x1="44" y1="220" x2="166" y2="220" stroke="#c5a880" stroke-opacity="0.18"/>
+  <text x="44" y="242" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Idle Timeout: 60s</text>
+  <text x="44" y="262" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Set-Cookie (32B)</text>
+
+  <!-- EpollManager -->
+  <rect x="226" y="76" width="214" height="278" rx="2" fill="#101210" stroke="#c5a880" stroke-width="1.4"/>
+  <rect x="226" y="76" width="214" height="28" fill="#242c22"/>
+  <text x="333" y="94" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="bold" letter-spacing="1.2">EpollManager</text>
+  <text x="333" y="122" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">epoll_wait() event loop</text>
+  <text x="333" y="140" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">EPOLLIN · EPOLLOUT · EPOLLRDHUP</text>
+
+  <rect x="242" y="156" width="182" height="44" rx="2" fill="#0b0d0b" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="333" y="174" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">ServerHandler</text>
+  <text x="333" y="191" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">bind() · listen() · accept()</text>
+
+  <rect x="242" y="212" width="182" height="58" rx="2" fill="#0b0d0b" stroke="#c5a880" stroke-opacity="0.5"/>
+  <text x="333" y="230" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">ClientHandler</text>
+  <text x="333" y="246" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">1x read / 1x write per tick</text>
+  <text x="333" y="261" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">60s sweep · SessionManager</text>
+
+  <rect x="242" y="282" width="182" height="56" rx="2" fill="#0b0d0b" stroke="#4ade80" stroke-opacity="0.45"/>
+  <text x="333" y="300" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">CgiReadHandler</text>
+  <text x="333" y="316" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">CgiWriteHandler</text>
+  <text x="333" y="331" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Non-blocking pipe() FDs</text>
+
+  <!-- HttpParser + Router -->
+  <rect x="488" y="76" width="194" height="124" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.45"/>
+  <rect x="488" y="76" width="194" height="26" fill="#1b2119"/>
+  <text x="585" y="93" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">HttpParser (FSM)</text>
+  <text x="502" y="122" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Incremental state machine</text>
+  <text x="502" y="142" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Request-Line / Headers</text>
+  <text x="502" y="160" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Content-Length</text>
+  <text x="502" y="178" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Transfer-Encoding: chunked</text>
+
+  <rect x="488" y="220" width="194" height="84" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.45"/>
+  <rect x="488" y="220" width="194" height="26" fill="#1b2119"/>
+  <text x="585" y="237" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Router</text>
+  <text x="502" y="266" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">server_name / location</text>
+  <text x="502" y="286" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Method ACL · Redirect · CGI</text>
+
+  <!-- Executors -->
+  <rect x="726" y="76" width="204" height="124" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.4"/>
+  <rect x="726" y="76" width="204" height="26" fill="#1b2119"/>
+  <text x="828" y="93" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">HTTP EXECUTORS</text>
+  <text x="740" y="122" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">GetExecutor</text>
+  <text x="740" y="142" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PostExecutor</text>
+  <text x="740" y="162" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">DeleteExecutor</text>
+  <text x="740" y="184" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Static / Autoindex / Upload</text>
+
+  <rect x="726" y="220" width="204" height="134" rx="2" fill="#101210" stroke="#4ade80" stroke-opacity="0.5"/>
+  <rect x="726" y="220" width="204" height="26" fill="#162218"/>
+  <text x="828" y="237" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">CgiExecutor (RFC 3875)</text>
+  <text x="740" y="266" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">fork() + chdir() + execve()</text>
+  <text x="740" y="286" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">STDIN / STDOUT pipe()</text>
+  <text x="740" y="306" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">PATH_INFO · QUERY_STRING</text>
+  <text x="740" y="328" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Async FD -> EpollManager</text>
+
+  <!-- Arrows -->
+  <line x1="180" y1="180" x2="222" y2="180" stroke="#c5a880" stroke-width="1.4" marker-end="url(#arrow-gold)" marker-start="url(#arrow-gold)"/>
+  <line x1="440" y1="140" x2="484" y2="140" stroke="#c5a880" stroke-width="1.4" marker-end="url(#arrow-gold)"/>
+  <line x1="585" y1="200" x2="585" y2="216" stroke="#c5a880" stroke-width="1.4" marker-end="url(#arrow-gold)"/>
+  <path d="M 682 246 L 704 246 L 704 138 L 722 138" fill="none" stroke="#c5a880" stroke-width="1.4" marker-end="url(#arrow-gold)"/>
+  <line x1="682" y1="276" x2="722" y2="276" stroke="#4ade80" stroke-width="1.4" marker-end="url(#arrow-green)"/>
+  <path d="M 726 326 L 444 326" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+
+  <!-- Footer Verification Bar -->
+  <rect x="30" y="376" width="900" height="36" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.22"/>
+  <text x="480" y="398" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.8">CI MATRIX: g++ &amp; clang++  ·  ASan + LSan (make debug)  ·  HTTP SMOKE  ·  VALGRIND 0 / 0</text>
+</svg>

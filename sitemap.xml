@@ -15,8 +15,80 @@
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/proyectos/webserv/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/webserv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/webserv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/webserv/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/proyectos/inception/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/inception/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/inception/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/inception/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/proyectos/minishell/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/minishell/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/minishell/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/minishell/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/proyectos/philosophers/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/philosophers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/philosophers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/philosophers/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/projects/webserv/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/webserv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/webserv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/webserv/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/projects/inception/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/inception/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/inception/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/inception/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/projects/minishell/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/minishell/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/minishell/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/minishell/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/projects/philosophers/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/proyectos/philosophers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/projects/philosophers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/proyectos/philosophers/"/>
   </url>
 </urlset>

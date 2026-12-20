@@ -79,14 +79,24 @@ export function renderCliDossier(
     "  Valgrind (memcheck/helgrind) · ASan · TSan · Docker · GNU Make",
     "",
     `${ANSI.gold}  ${arsenalHeading}${ANSI.reset}`,
-    `  • Webserv        https://rubenhiguita.dev/webserv      (C++98 · epoll)${formatCiTag(ciMap?.get("webserv"), lang)}`,
-    `  • Inception      https://rubenhiguita.dev/inception    (Docker · TLSv1.3)${formatCiTag(ciMap?.get("inception"), lang)}`,
-    `  • Minishell      https://rubenhiguita.dev/minishell    (C · AST · IPC)${formatCiTag(ciMap?.get("minishell"), lang)}`,
-    `  • Philosophers   https://rubenhiguita.dev/philosophers (C · pthreads · TSan)${formatCiTag(ciMap?.get("philosophers"), lang)}`,
+    isEs
+      ? `  • Webserv        https://rubenhiguita.dev/proyectos/webserv/      (C++98 · epoll)${formatCiTag(ciMap?.get("webserv"), lang)}`
+      : `  • Webserv        https://rubenhiguita.dev/en/projects/webserv/    (C++98 · epoll)${formatCiTag(ciMap?.get("webserv"), lang)}`,
+    isEs
+      ? `  • Inception      https://rubenhiguita.dev/proyectos/inception/    (Docker · TLSv1.3)${formatCiTag(ciMap?.get("inception"), lang)}`
+      : `  • Inception      https://rubenhiguita.dev/en/projects/inception/  (Docker · TLSv1.3)${formatCiTag(ciMap?.get("inception"), lang)}`,
+    isEs
+      ? `  • Minishell      https://rubenhiguita.dev/proyectos/minishell/    (C99 · AST · IPC)${formatCiTag(ciMap?.get("minishell"), lang)}`
+      : `  • Minishell      https://rubenhiguita.dev/en/projects/minishell/  (C99 · AST · IPC)${formatCiTag(ciMap?.get("minishell"), lang)}`,
+    isEs
+      ? `  • Philosophers   https://rubenhiguita.dev/proyectos/philosophers/ (C99 · pthreads · TSan)${formatCiTag(ciMap?.get("philosophers"), lang)}`
+      : `  • Philosophers   https://rubenhiguita.dev/en/projects/philosophers/ (C99 · pthreads · TSan)${formatCiTag(ciMap?.get("philosophers"), lang)}`,
     "",
     `${ANSI.gold}  ${linksHeading}${ANSI.reset}`,
     "  Web (ES)   https://rubenhiguita.dev/",
     "  Web (EN)   https://rubenhiguita.dev/en/",
+    "  CV (PDF)   https://rubenhiguita.dev/cv",
+    "  SHA-256    https://rubenhiguita.dev/assets/docs/SHA256SUMS",
     "  CI JSON    https://rubenhiguita.dev/api/ci",
     isEs
       ? "  Perfil     https://rubenhiguita.dev/api/profile?lang=es"
@@ -167,7 +177,10 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
     projects: [
       {
         name: "Webserv",
-        url: "https://github.com/higrub89/webserv",
+        url: isEs
+          ? "https://rubenhiguita.dev/proyectos/webserv/"
+          : "https://rubenhiguita.dev/en/projects/webserv/",
+        repository: "https://github.com/higrub89/webserv",
         description: isEs
           ? "Servidor HTTP/1.1 asíncrono y determinista en C++98 canónico con multiplexación epoll/select y cero fugas de descriptores."
           : "Asynchronous, deterministic HTTP/1.1 server in canonical C++98 with epoll/select multiplexing and zero descriptor leaks.",
@@ -175,7 +188,10 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
       },
       {
         name: "Inception",
-        url: "https://github.com/higrub89/inception",
+        url: isEs
+          ? "https://rubenhiguita.dev/proyectos/inception/"
+          : "https://rubenhiguita.dev/en/projects/inception/",
+        repository: "https://github.com/higrub89/inception",
         description: isEs
           ? "Infraestructura contenerizada multicapa (NGINX TLSv1.3, WordPress-FPM, MariaDB) en redes puente aisladas."
           : "Multi-tier containerized production infrastructure (NGINX TLSv1.3, WordPress-FPM, MariaDB) over isolated Docker bridge networks.",
@@ -183,7 +199,10 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
       },
       {
         name: "Minishell POSIX",
-        url: "https://github.com/higrub89/minishell",
+        url: isEs
+          ? "https://rubenhiguita.dev/proyectos/minishell/"
+          : "https://rubenhiguita.dev/en/projects/minishell/",
+        repository: "https://github.com/higrub89/minishell",
         description: isEs
           ? "Intérprete de comandos UNIX en C con parser AST, tuberías IPC, manejo seguro de señales y gestión estricta de descriptores."
           : "UNIX command interpreter in C featuring an AST parser, IPC pipes, signal-safe handling, and strict descriptor lifecycle management.",
@@ -191,7 +210,10 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
       },
       {
         name: "Philosophers",
-        url: "https://github.com/higrub89/philosophers",
+        url: isEs
+          ? "https://rubenhiguita.dev/proyectos/philosophers/"
+          : "https://rubenhiguita.dev/en/projects/philosophers/",
+        repository: "https://github.com/higrub89/philosophers",
         description: isEs
           ? "Simulación concurrente en C con pthreads y mutexes finos verificada bajo ThreadSanitizer y Helgrind."
           : "Concurrent simulation in C with POSIX threads and fine-grained mutex locking, verified deadlock-free under ThreadSanitizer and Helgrind.",
@@ -218,6 +240,8 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
       endpoints: {
         ci: "https://rubenhiguita.dev/api/ci",
         health: "https://rubenhiguita.dev/api/health",
+        cv: "https://rubenhiguita.dev/cv",
+        cvSha256: "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
         sshKeys: "https://rubenhiguita.dev/keys",
       },
     },

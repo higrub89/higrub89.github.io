@@ -2,9 +2,9 @@
 /**
  * Deterministic zero-dependency site builder for rubenhiguita.dev
  * - Assembles a fail-closed, whitelist-only `dist/` directory for Cloudflare Workers Assets
- * - Computes SHA-256 content hashes for CSS & JS cache-busting
- * - Renders dist/index.html (ES), dist/en/index.html (EN), and dist/404.html
- * - Generates src/generated-assets.ts for exact Early Hints & asset parity
+ * - Computes SHA-256 content hashes for CSS & JS cache-busting and CV PDF verification
+ * - Renders dist/index.html (ES), dist/en/index.html (EN), 8 bilingual Architecture Briefs, and dist/404.html
+ * - Synchronizes sitemap.xml (10 canonical URLs with reciprocal hreflang) and src/generated-assets.ts
  */
 
 import { createHash } from "node:crypto";
@@ -16,28 +16,51 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = resolve(ROOT, "dist");
 const CHECK_ONLY = process.argv.includes("--check");
 
+const SITE_ORIGIN = "https://rubenhiguita.dev";
 const LINKEDIN_URL = "https://www.linkedin.com/in/rubenhiguita";
 const GITHUB_URL = "https://github.com/higrub89";
 const EMAIL = "contact@rubenhiguita.dev";
+const SITEMAP_LASTMOD = "2026-12-20";
+const CV_REL_PATH = "assets/docs/cv-ruben-higuita.pdf";
+const CV_FILENAME = "cv-ruben-higuita.pdf";
 
 // Explicit fail-closed whitelist of static public files/directories copied into dist/
 const PUBLIC_STATIC_WHITELIST = [
   "_headers",
   "_redirects",
   "robots.txt",
-  "sitemap.xml",
   "llms.txt",
   "site.webmanifest",
   ".well-known/security.txt",
-  "assets/css/obsidian.css",
   "assets/js/telemetry.js",
   "assets/fonts",
   "assets/images",
+  CV_REL_PATH,
 ];
 
+function minifyCss(css) {
+  return (
+    css
+      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+      .replaceAll(/\r?\n/g, " ")
+      .replaceAll(/\s{2,}/g, " ")
+      .replaceAll(/\s*([{};,])\s*/g, "$1")
+      .replaceAll(/:\s+/g, ":")
+      .replaceAll(/;}/g, "}")
+      .trim() + "\n"
+  );
+}
+
+function sha256Bytes(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function sha256File(relPath) {
+  return sha256Bytes(readFileSync(resolve(ROOT, relPath)));
+}
+
 function hashFile(relPath) {
-  const bytes = readFileSync(resolve(ROOT, relPath));
-  return createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+  return sha256File(relPath).slice(0, 8);
 }
 
 function escapeHtml(value) {
@@ -53,19 +76,38 @@ function svgIcon(symbolId, extraClass = "") {
   return `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="/assets/images/icons.svg#${symbolId}"></use></svg>`;
 }
 
-function renderLangSwitch(lang) {
+function renderLangSwitch(lang, esHref = "/", enHref = "/en/") {
   if (lang === "es") {
     return [
       `<span class="active" aria-current="page">ES</span>`,
       `<span class="lang-sep" aria-hidden="true">/</span>`,
-      `<a href="/en/" hreflang="en" lang="en">EN</a>`,
+      `<a href="${enHref}" hreflang="en" lang="en">EN</a>`,
     ].join("\n                    ");
   }
   return [
-    `<a href="/" hreflang="es" lang="es">ES</a>`,
+    `<a href="${esHref}" hreflang="es" lang="es">ES</a>`,
     `<span class="lang-sep" aria-hidden="true">/</span>`,
     `<span class="active" aria-current="page">EN</span>`,
   ].join("\n                    ");
+}
+
+function renderFooter(site) {
+  return `        <footer>
+            <div class="footer-info">
+                <div class="mono footer-credentials">
+                    MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a> &nbsp;&middot;&nbsp; <a href="/assets/docs/SHA256SUMS" class="footer-link" title="${escapeHtml(site.footer.shaTitle)}">${escapeHtml(site.footer.shaLabel)}</a>
+                </div>
+                <div class="mono footer-copy">
+                    ${escapeHtml(site.footer.copy)}
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="/cv" class="cv-pill mono" title="${escapeHtml(site.footer.cvTitle)}">${escapeHtml(site.footer.cvLabel)}</a>
+                <a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">${svgIcon("icon-github")}</a>
+                <a href="${LINKEDIN_URL}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">${svgIcon("icon-linkedin")}</a>
+                <a href="mailto:${EMAIL}" aria-label="${escapeHtml(site.footer.emailLabel)}" title="${EMAIL}">${svgIcon("icon-envelope")}</a>
+            </div>
+        </footer>`;
 }
 
 function renderPage(site, assets) {
@@ -102,7 +144,7 @@ function renderPage(site, assets) {
         {
           "@type": "WebSite",
           name: site.title,
-          url: "https://rubenhiguita.dev/",
+          url: `${SITE_ORIGIN}/`,
           inLanguage: ["es", "en"],
         },
       ],
@@ -133,6 +175,7 @@ function renderPage(site, assets) {
         .map((spec) => `                            <span class="spec">${escapeHtml(spec)}</span>`)
         .join("\n");
       const sourceLabel = `${site.arsenal.sourceLinkPrefix} ${proj.name} ${site.arsenal.sourceLinkSuffix}`;
+      const briefAria = `${site.arsenal.briefAriaPrefix} ${proj.name}`;
       return `                <article class="project-card">
                     <div class="card-header">
                         <h4>${escapeHtml(proj.name)}</h4>
@@ -147,7 +190,10 @@ function renderPage(site, assets) {
                         <div class="project-specs">
 ${specs}
                         </div>
-                        <a href="https://github.com/${proj.repo}" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="${escapeHtml(sourceLabel)}" title="${escapeHtml(sourceLabel)}">${svgIcon("icon-github")}</a>
+                        <div class="card-actions">
+                            <a href="${proj.briefPath}" class="brief-link" aria-label="${escapeHtml(briefAria)}">${escapeHtml(site.arsenal.briefLinkLabel)} <span aria-hidden="true">&rarr;</span></a>
+                            <a href="https://github.com/${proj.repo}" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="${escapeHtml(sourceLabel)}" title="${escapeHtml(sourceLabel)}">${svgIcon("icon-github")}</a>
+                        </div>
                     </div>
                 </article>`;
     })
@@ -186,9 +232,9 @@ ${listItems}
 
     <!-- Canonical & Internationalization -->
     <link rel="canonical" href="${site.canonical}">
-    <link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/">
-    <link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/">
-    <link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/">
+    <link rel="alternate" hreflang="es" href="${SITE_ORIGIN}/">
+    <link rel="alternate" hreflang="en" href="${SITE_ORIGIN}/en/">
+    <link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">
 
     <!-- SEO & Social OpenGraph / Twitter Cards -->
     <meta name="description" content="${escapeHtml(site.description)}">
@@ -199,13 +245,13 @@ ${listItems}
     <meta property="og:url" content="${site.canonical}">
     <meta property="og:title" content="${escapeHtml(site.title)}">
     <meta property="og:description" content="${escapeHtml(site.ogDescription)}">
-    <meta property="og:image" content="https://rubenhiguita.dev/assets/images/og-image-1200x630.png">
+    <meta property="og:image" content="${SITE_ORIGIN}/assets/images/og-image-1200x630.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="${escapeHtml(site.title)}">
     <meta property="twitter:description" content="${escapeHtml(site.ogDescription)}">
-    <meta property="twitter:image" content="https://rubenhiguita.dev/assets/images/og-image-1200x630.png">
+    <meta property="twitter:image" content="${SITE_ORIGIN}/assets/images/og-image-1200x630.png">
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -268,21 +314,274 @@ ${matrixCards}
             </section>
         </main>
 
-        <footer>
-            <div class="footer-info">
-                <div class="mono footer-credentials">
-                    MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a>
+${renderFooter(site)}
+    </div>
+
+    <script src="${assets.jsPath}" defer></script>
+</body>
+</html>
+`;
+}
+
+function renderBriefPage(briefsData, proj, site, assets) {
+  const { ui, lang, locale, altLocale, projects } = briefsData;
+  const isEs = lang === "es";
+  const currentPath = isEs ? proj.esPath : proj.enPath;
+  const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
+  const esUrl = `${SITE_ORIGIN}${proj.esPath}`;
+  const enUrl = `${SITE_ORIGIN}${proj.enPath}`;
+  const homeUrl = `${SITE_ORIGIN}${ui.homePath}`;
+
+  const jsonLd = JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          headline: `${proj.name} — ${proj.subtitle}`,
+          description: proj.metaDescription,
+          inLanguage: lang,
+          url: canonicalUrl,
+          image: `${SITE_ORIGIN}${proj.diagram.src}`,
+          author: {
+            "@type": "Person",
+            name: "Rubén Darío Higuita Rubio",
+            url: homeUrl,
+            sameAs: [GITHUB_URL, LINKEDIN_URL],
+          },
+          codeRepository: `https://github.com/${proj.repo}`,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: ui.homeLabel,
+              item: homeUrl,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: proj.name,
+              item: canonicalUrl,
+            },
+          ],
+        },
+      ],
+    },
+    null,
+    2
+  )
+    .split("\n")
+    .map((line) => `    ${line}`)
+    .join("\n");
+
+  const tagsHtml = proj.tags
+    .map((tag) => `                    <span class="spec">${escapeHtml(tag)}</span>`)
+    .join("\n");
+
+  const specRowsHtml = proj.specs
+    .map(
+      (row) => `                            <tr>
+                                <td>${escapeHtml(row.label)}</td>
+                                <td>${escapeHtml(row.value)}</td>
+                            </tr>`
+    )
+    .join("\n");
+
+  const invariantsHtml = proj.invariants
+    .map(
+      (inv) => `                    <article class="invariant-card">
+                        <h3>${escapeHtml(inv.title)}</h3>
+                        <p>${escapeHtml(inv.detail)}</p>
+                    </article>`
+    )
+    .join("\n");
+
+  const adrsHtml = proj.adrs
+    .map(
+      (adr) => `                    <article class="adr-card">
+                        <div class="adr-head">
+                            <span class="adr-id mono">${escapeHtml(adr.id)}</span>
+                            <h3>${escapeHtml(adr.title)}</h3>
+                        </div>
+                        <dl class="adr-grid">
+                            <div class="adr-item">
+                                <dt>${escapeHtml(ui.adrContextLabel)}</dt>
+                                <dd>${escapeHtml(adr.context)}</dd>
+                            </div>
+                            <div class="adr-item">
+                                <dt>${escapeHtml(ui.adrDecisionLabel)}</dt>
+                                <dd>${escapeHtml(adr.decision)}</dd>
+                            </div>
+                            <div class="adr-item">
+                                <dt>${escapeHtml(ui.adrConsequenceLabel)}</dt>
+                                <dd>${escapeHtml(adr.consequence)}</dd>
+                            </div>
+                        </dl>
+                    </article>`
+    )
+    .join("\n");
+
+  const ciItemsHtml = proj.verification.pipeline
+    .map((step) => `                    <li>${escapeHtml(step)}</li>`)
+    .join("\n");
+
+  const siblingsHtml = projects
+    .filter((other) => other.id !== proj.id)
+    .map((other) => {
+      const otherHref = isEs ? other.esPath : other.enPath;
+      return `                    <a href="${otherHref}" class="sibling-link">
+                        <span class="sibling-name">${escapeHtml(other.name)}</span>
+                        <span class="sibling-meta mono">${escapeHtml(other.badge)}</span>
+                    </a>`;
+    })
+    .join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(proj.title)}</title>
+
+    <!-- High-DPI Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#070807">
+
+    <!-- Canonical & Reciprocal Internationalization -->
+    <link rel="canonical" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="es" href="${esUrl}">
+    <link rel="alternate" hreflang="en" href="${enUrl}">
+    <link rel="alternate" hreflang="x-default" href="${esUrl}">
+
+    <!-- SEO & Social OpenGraph / Twitter Cards -->
+    <meta name="description" content="${escapeHtml(proj.metaDescription)}">
+    <meta name="author" content="Rubén Darío Higuita">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="${locale}">
+    <meta property="og:locale:alternate" content="${altLocale}">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${escapeHtml(proj.title)}">
+    <meta property="og:description" content="${escapeHtml(proj.metaDescription)}">
+    <meta property="og:image" content="${SITE_ORIGIN}/assets/images/og-image-1200x630.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="${escapeHtml(proj.title)}">
+    <meta property="twitter:description" content="${escapeHtml(proj.metaDescription)}">
+    <meta property="twitter:image" content="${SITE_ORIGIN}/assets/images/og-image-1200x630.png">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+${jsonLd}
+    </script>
+
+    <!-- Local Stylesheet & Critical Font Preloads (Zero Third-Party Origins) -->
+    <link rel="preload" href="/assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="${assets.cssPath}">
+</head>
+<body>
+    <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
+
+    <div class="container">
+        <header class="brief-header">
+            <nav class="breadcrumbs mono" aria-label="${escapeHtml(ui.breadcrumbAriaLabel)}">
+                <a href="${ui.homePath}">${escapeHtml(ui.homeLabel)}</a>
+                <span aria-hidden="true">/</span>
+                <span>${escapeHtml(ui.sectionLabel)}</span>
+                <span aria-hidden="true">/</span>
+                <span class="crumb-current" aria-current="page">${escapeHtml(proj.name)}</span>
+            </nav>
+            <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">
+                ${renderLangSwitch(lang, proj.esPath, proj.enPath)}
+            </nav>
+        </header>
+
+        <main id="main">
+            <section class="brief-hero" aria-labelledby="brief-title">
+                <div class="brief-meta-bar">
+                    <span class="brief-badge mono">${escapeHtml(proj.badge)}</span>
+                    <a href="https://github.com/${proj.repo}/actions/workflows/${proj.workflow}" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="${proj.id}" data-ci-state="pending" aria-live="polite" title="${escapeHtml(ui.pendingTitle)}">
+                        <span class="telemetry-beacon" aria-hidden="true"></span>
+                        <span class="mono telemetry-text">${escapeHtml(ui.pendingLabel)}</span>
+                        ${svgIcon("icon-external", "telemetry-icon")}
+                    </a>
                 </div>
-                <div class="mono footer-copy">
-                    ${escapeHtml(site.footer.copy)}
+                <h1 id="brief-title">${escapeHtml(proj.name)}</h1>
+                <p class="brief-subtitle">${escapeHtml(proj.subtitle)}</p>
+                <p class="brief-summary">${escapeHtml(proj.summary)}</p>
+                <div class="project-specs">
+${tagsHtml}
                 </div>
-            </div>
-            <div class="social-links">
-                <a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">${svgIcon("icon-github")}</a>
-                <a href="${LINKEDIN_URL}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">${svgIcon("icon-linkedin")}</a>
-                <a href="mailto:${EMAIL}" aria-label="${escapeHtml(site.footer.emailLabel)}" title="${EMAIL}">${svgIcon("icon-envelope")}</a>
-            </div>
-        </footer>
+                <div class="brief-actions">
+                    <a href="https://github.com/${proj.repo}" target="_blank" rel="noopener noreferrer" class="brief-btn brief-btn-primary">${svgIcon("icon-github")} ${escapeHtml(ui.sourceCta)}</a>
+                    <a href="${ui.homePath}#arsenal-heading" class="brief-btn"><span aria-hidden="true">&larr;</span> ${escapeHtml(ui.backLinkLabel)}</a>
+                </div>
+            </section>
+
+            <section class="brief-section" aria-labelledby="diagram-heading">
+                <h2 id="diagram-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">01</span> ${escapeHtml(ui.diagramHeading)}</h2>
+                <figure class="brief-diagram">
+                    <img src="${proj.diagram.src}" alt="${escapeHtml(proj.diagram.alt)}" width="960" height="440" loading="eager" decoding="async">
+                    <figcaption>${escapeHtml(proj.diagram.caption)}</figcaption>
+                </figure>
+            </section>
+
+            <section class="brief-section" aria-labelledby="specs-heading">
+                <h2 id="specs-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">02</span> ${escapeHtml(ui.specsHeading)}</h2>
+                <div class="spec-table-wrap">
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">${escapeHtml(ui.specColDimension)}</th>
+                                <th scope="col">${escapeHtml(ui.specColDetail)}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+${specRowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="brief-section" aria-labelledby="invariants-heading">
+                <h2 id="invariants-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">03</span> ${escapeHtml(ui.invariantsHeading)}</h2>
+                <div class="invariants-grid">
+${invariantsHtml}
+                </div>
+            </section>
+
+            <section class="brief-section" aria-labelledby="adr-heading">
+                <h2 id="adr-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">04</span> ${escapeHtml(ui.adrHeading)}</h2>
+                <div class="adr-list">
+${adrsHtml}
+                </div>
+            </section>
+
+            <section class="brief-section" aria-labelledby="verification-heading">
+                <h2 id="verification-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">05</span> ${escapeHtml(ui.verificationHeading)}</h2>
+                <ul class="ci-list">
+${ciItemsHtml}
+                </ul>
+                <pre class="cmd-block"><code>${escapeHtml(proj.verification.commands)}</code></pre>
+            </section>
+
+            <nav class="brief-section brief-siblings" aria-label="${escapeHtml(ui.navAriaLabel)}">
+                <h2 class="brief-section-title"><span class="brief-section-num" aria-hidden="true">06</span> ${escapeHtml(ui.otherBriefsHeading)}</h2>
+                <div class="sibling-grid">
+${siblingsHtml}
+                </div>
+            </nav>
+        </main>
+
+${renderFooter(site)}
     </div>
 
     <script src="${assets.jsPath}" defer></script>
@@ -312,11 +611,50 @@ function render404(assets) {
         <div class="error-actions">
             <a href="/">Portafolio (ES)</a>
             <a href="/en/" lang="en">Portfolio (EN)</a>
+            <a href="/cv">CV (PDF)</a>
             <a href="/gh">GitHub</a>
         </div>
     </main>
 </body>
 </html>
+`;
+}
+
+function renderSitemapUrl(loc, esHref, enHref, priority) {
+  return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${priority}</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="${esHref}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${enHref}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esHref}"/>
+  </url>`;
+}
+
+function renderSitemap(projectsEs) {
+  const entries = [
+    renderSitemapUrl(`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "1.0"),
+    renderSitemapUrl(`${SITE_ORIGIN}/en/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "0.9"),
+  ];
+
+  for (const proj of projectsEs.projects) {
+    const esHref = `${SITE_ORIGIN}${proj.esPath}`;
+    const enHref = `${SITE_ORIGIN}${proj.enPath}`;
+    entries.push(renderSitemapUrl(esHref, esHref, enHref, "0.8"));
+  }
+
+  for (const proj of projectsEs.projects) {
+    const esHref = `${SITE_ORIGIN}${proj.esPath}`;
+    const enHref = `${SITE_ORIGIN}${proj.enPath}`;
+    entries.push(renderSitemapUrl(enHref, esHref, enHref, "0.8"));
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join("\n")}
+</urlset>
 `;
 }
 
@@ -353,8 +691,10 @@ function writeChecked(absPath, content, drifted, label) {
 }
 
 function main() {
-  const cssHash = hashFile("assets/css/obsidian.css");
+  const minifiedCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/obsidian.css"), "utf8"));
+  const cssHash = sha256Bytes(Buffer.from(minifiedCss, "utf8")).slice(0, 8);
   const jsHash = hashFile("assets/js/telemetry.js");
+  const cvSha256 = sha256File(CV_REL_PATH);
   const assets = {
     cssPath: `/assets/css/obsidian.css?v=${cssHash}`,
     jsPath: `/assets/js/telemetry.js?v=${jsHash}`,
@@ -362,8 +702,12 @@ function main() {
 
   const siteEs = JSON.parse(readFileSync(resolve(ROOT, "content/site.es.json"), "utf8"));
   const siteEn = JSON.parse(readFileSync(resolve(ROOT, "content/site.en.json"), "utf8"));
+  const projectsEs = JSON.parse(readFileSync(resolve(ROOT, "content/projects.es.json"), "utf8"));
+  const projectsEn = JSON.parse(readFileSync(resolve(ROOT, "content/projects.en.json"), "utf8"));
 
   const generatedAssetsContent = renderGeneratedAssetsTs(assets);
+  const sitemapContent = renderSitemap(projectsEs);
+  const sha256SumsContent = `${cvSha256}  ${CV_FILENAME}\n`;
   const drifted = [];
 
   if (!CHECK_ONLY) {
@@ -378,9 +722,45 @@ function main() {
     }
   }
 
+  writeChecked(
+    resolve(DIST, "assets/css/obsidian.css"),
+    minifiedCss,
+    drifted,
+    "dist/assets/css/obsidian.css"
+  );
+
   writeChecked(resolve(DIST, "index.html"), renderPage(siteEs, assets), drifted, "dist/index.html");
   writeChecked(resolve(DIST, "en/index.html"), renderPage(siteEn, assets), drifted, "dist/en/index.html");
   writeChecked(resolve(DIST, "404.html"), render404(assets), drifted, "dist/404.html");
+
+  for (const proj of projectsEs.projects) {
+    const outRel = `proyectos/${proj.slug}/index.html`;
+    writeChecked(
+      resolve(DIST, outRel),
+      renderBriefPage(projectsEs, proj, siteEs, assets),
+      drifted,
+      `dist/${outRel}`
+    );
+  }
+
+  for (const proj of projectsEn.projects) {
+    const outRel = `en/projects/${proj.slug}/index.html`;
+    writeChecked(
+      resolve(DIST, outRel),
+      renderBriefPage(projectsEn, proj, siteEn, assets),
+      drifted,
+      `dist/${outRel}`
+    );
+  }
+
+  writeChecked(
+    resolve(DIST, "assets/docs/SHA256SUMS"),
+    sha256SumsContent,
+    drifted,
+    "dist/assets/docs/SHA256SUMS"
+  );
+  writeChecked(resolve(ROOT, "sitemap.xml"), sitemapContent, drifted, "sitemap.xml");
+  writeChecked(resolve(DIST, "sitemap.xml"), sitemapContent, drifted, "dist/sitemap.xml");
   writeChecked(
     resolve(ROOT, "src/generated-assets.ts"),
     generatedAssetsContent,
@@ -394,11 +774,13 @@ function main() {
       console.error("Run 'node scripts/build.mjs' to regenerate artifacts.");
       process.exit(1);
     }
-    console.log(`Build artifacts up to date (css=${cssHash}, js=${jsHash}).`);
+    console.log(`Build artifacts up to date (css=${cssHash}, js=${jsHash}, cv=${cvSha256.slice(0, 12)}).`);
     return;
   }
 
-  console.log(`Built fail-closed dist/ and src/generated-assets.ts (css=${cssHash}, js=${jsHash}).`);
+  console.log(
+    `Built fail-closed dist/ (10 pages, 4 SVGs, CV+SHA256SUMS) and src/generated-assets.ts (css=${cssHash}, js=${jsHash}).`
+  );
 }
 
 main();

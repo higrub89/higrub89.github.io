@@ -1,0 +1,95 @@
+# Cloudflare Infrastructure as Code (`rubenhiguita.dev`)
+
+Declarative OpenTofu configuration targeting **Cloudflare Provider v5 (`~> 5.0`)** for the perimeter DNS, Rulesets, Email Routing, and optional Phase B R2 object storage of `rubenhiguita.dev`.
+
+## Layout
+
+| File | Scope |
+| :--- | :--- |
+| `versions.tf` | OpenTofu `>= 1.8.0`, `cloudflare/cloudflare ~> 5.0`, optional R2 S3-compatible remote backend template. |
+| `variables.tf` | Validated input variables (all IDs and destination email injected at runtime; zero secrets committed). |
+| `dns.tf` | `www` `AAAA 100::` (proxied), apex `CAA` (`letsencrypt.org`, `pki.goog` for `issue` and `issuewild`), `_dmarc` strict `TXT`. |
+| `rules.tf` | Dynamic 301 redirect (`www` -> apex), 3 WAF custom rules (Free Tier), 1 `/api/*` rate-limiting rule (30 req / 10s). |
+| `email_routing.tf` | Forwarding aliases (`contact`, `ruben`, `security`) via sensitive `var.email_routing_destination`, plus catch-all `drop` (`enabled = false`). |
+| `r2.tf` | Opt-in (`enable_r2_files = false`) R2 bucket `rubenhiguita-files` (`WEUR`) and custom domain `files.rubenhiguita.dev` (`TLS 1.3`). |
+| `imports.tf` | Brownfield v5 import ID templates for adopting the live Phase A zone into state. |
+
+## Least-Privilege API Token Permissions
+
+Create a scoped Cloudflare API Token restricted to account + zone `rubenhiguita.dev`:
+
+- **Zone**: `DNS:Edit`, `Dynamic Redirect:Edit`, `Firewall Services:Edit`, `Zone WAF:Edit`, `Email Routing Rules:Edit`
+- **Account** *(only when `enable_r2_files = true`)*: `Workers R2 Storage:Edit`
+
+## Local Validation (No Credentials Required)
+
+```bash
+tofu fmt -check -diff -recursive infra
+tofu -chdir=infra/cloudflare init -backend=false
+tofu -chdir=infra/cloudflare validate
+```
+
+## Runtime Environment Variables
+
+Never commit `.tfvars` files containing secrets, Zone/Account IDs, or personal email addresses. Export them in your shell session:
+
+```bash
+export CLOUDFLARE_API_TOKEN="<scoped-api-token>"
+export TF_VAR_cloudflare_account_id="<32-hex-account-id>"
+export TF_VAR_cloudflare_zone_id="<32-hex-zone-id>"
+export TF_VAR_email_routing_destination="<verified-destination-email>"
+```
+
+## Brownfield Adoption (Importing Live Phase A Resources)
+
+1. Query live resource identifiers from the Cloudflare API:
+
+```bash
+# DNS records
+curl -sf -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+  "https://api.cloudflare.com/client/v4/zones/${TF_VAR_cloudflare_zone_id}/dns_records" | \
+  jq -r '.result[] | "\(.type)\t\(.name)\t\(.id)"'
+
+# Zone rulesets (dynamic redirect, firewall custom, ratelimit)
+curl -sf -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+  "https://api.cloudflare.com/client/v4/zones/${TF_VAR_cloudflare_zone_id}/rulesets" | \
+  jq -r '.result[] | "\(.phase)\t\(.kind)\t\(.id)"'
+
+# Email Routing rules
+curl -sf -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+  "https://api.cloudflare.com/client/v4/zones/${TF_VAR_cloudflare_zone_id}/email/routing/rules" | \
+  jq -r '.result[] | "\(.name)\t\(.id)"'
+```
+
+2. Initialize and import each live resource using the v5 ID syntax documented in `imports.tf`:
+
+```bash
+tofu -chdir=infra/cloudflare init
+tofu -chdir=infra/cloudflare import 'cloudflare_dns_record.www' "${TF_VAR_cloudflare_zone_id}/<www_record_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_dns_record.dmarc' "${TF_VAR_cloudflare_zone_id}/<dmarc_record_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_ruleset.redirect_www' "zones/${TF_VAR_cloudflare_zone_id}/<ruleset_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_ruleset.waf_custom' "zones/${TF_VAR_cloudflare_zone_id}/<ruleset_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_ruleset.api_ratelimit' "zones/${TF_VAR_cloudflare_zone_id}/<ruleset_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_email_routing_rule.aliases["contact"]' "${TF_VAR_cloudflare_zone_id}/<rule_id>"
+tofu -chdir=infra/cloudflare import 'cloudflare_email_routing_catch_all.drop' "${TF_VAR_cloudflare_zone_id}"
+```
+
+3. Verify zero unintended drift before ever running `apply`:
+
+```bash
+tofu -chdir=infra/cloudflare plan
+```
+
+## Enabling Phase B (Cloudflare R2 `files.rubenhiguita.dev`)
+
+Before R2 is enabled in the Cloudflare Dashboard, `/cv` and `SHA256SUMS` are served directly from the Worker's static edge assets (`dist/`). Once R2 is activated in the Dashboard:
+
+```bash
+export TF_VAR_enable_r2_files=true
+tofu -chdir=infra/cloudflare plan
+tofu -chdir=infra/cloudflare apply
+```
+
+## CI Validation
+
+`.github/workflows/infra-plan.yml` runs on pull requests touching `infra/**` and on manual `workflow_dispatch`, executing `tofu fmt -check -recursive`, `tofu init -backend=false`, `tofu validate`, and static secret hygiene checks with `permissions: {}` and SHA-pinned GitHub Actions.

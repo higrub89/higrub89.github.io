@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img">
+  <defs>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c5a880"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" fill="#070807"/>
+  <rect x="12" y="12" width="936" height="416" fill="none" stroke="#c5a880" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="12" y1="50" x2="948" y2="50" stroke="#c5a880" stroke-opacity="0.22" stroke-width="1"/>
+  <line x1="12" y1="50" x2="180" y2="50" stroke="#c5a880" stroke-width="1.5"/>
+
+  <text x="28" y="36" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.6">MINISHELL // C99 · POSIX.1-2017 · 4-STAGE REPL PIPELINE</text>
+  <circle cx="912" cy="31" r="4" fill="#4ade80"/>
+  <text x="898" y="35" text-anchor="end" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">ZERO FD LEAKS</text>
+
+  <!-- Stage 0: REPL Input -->
+  <rect x="28" y="96" width="124" height="148" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.4"/>
+  <rect x="28" y="96" width="124" height="26" fill="#1b2119"/>
+  <text x="90" y="113" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">REPL</text>
+  <text x="90" y="146" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">readline()</text>
+  <text x="90" y="168" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">add_history()</text>
+  <text x="90" y="190" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">isatty(STDIN)</text>
+  <text x="90" y="218" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">EOF -> exit($?)</text>
+
+  <!-- Stage 1: Lexer -->
+  <rect x="180" y="96" width="166" height="148" rx="2" fill="#101210" stroke="#c5a880" stroke-width="1.2"/>
+  <rect x="180" y="96" width="166" height="26" fill="#242c22"/>
+  <text x="263" y="113" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="bold">01 · LEXER</text>
+  <text x="194" y="144" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Quote FSM</text>
+  <text x="194" y="164" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Single (') / Double (")</text>
+  <text x="194" y="186" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">WORD · PIPE (|)</text>
+  <text x="194" y="204" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">REDIR: &lt; &gt; &lt;&lt; &gt;&gt;</text>
+  <text x="194" y="226" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Unclosed quote check</text>
+
+  <!-- Stage 2: AST Parser -->
+  <rect x="374" y="96" width="166" height="148" rx="2" fill="#101210" stroke="#c5a880" stroke-width="1.2"/>
+  <rect x="374" y="96" width="166" height="26" fill="#242c22"/>
+  <text x="457" y="113" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="bold">02 · AST PARSER</text>
+  <text x="388" y="144" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Recursive Descent</text>
+  <text x="388" y="164" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Grammar validation</text>
+  <text x="388" y="186" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">NODE_PIPE</text>
+  <text x="388" y="204" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">NODE_CMD + argv[]</text>
+  <text x="388" y="226" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Syntax err -> free AST</text>
+
+  <!-- Stage 3: Expander -->
+  <rect x="568" y="96" width="160" height="148" rx="2" fill="#101210" stroke="#c5a880" stroke-width="1.2"/>
+  <rect x="568" y="96" width="160" height="26" fill="#242c22"/>
+  <text x="648" y="113" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="bold">03 · EXPANDER</text>
+  <text x="582" y="144" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Env Resolution</text>
+  <text x="582" y="164" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">$VAR · $? (exit status)</text>
+  <text x="582" y="186" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Quote context rules</text>
+  <text x="582" y="204" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Heredoc expansion</text>
+  <text x="582" y="226" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Quote removal pass</text>
+
+  <!-- Stage 4: Executor -->
+  <rect x="756" y="96" width="176" height="148" rx="2" fill="#101210" stroke="#4ade80" stroke-opacity="0.65" stroke-width="1.3"/>
+  <rect x="756" y="96" width="176" height="26" fill="#162218"/>
+  <text x="844" y="113" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="bold">04 · EXECUTOR</text>
+  <text x="768" y="142" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Built-ins (7):</text>
+  <text x="768" y="159" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">cd echo env exit</text>
+  <text x="768" y="174" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">export pwd unset</text>
+  <line x1="768" y1="186" x2="920" y2="186" stroke="#c5a880" stroke-opacity="0.2"/>
+  <text x="768" y="204" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">fork() + execve()</text>
+  <text x="768" y="222" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">PATH · waitpid() · $?</text>
+
+  <!-- Pipeline Arrows -->
+  <line x1="152" y1="170" x2="176" y2="170" stroke="#c5a880" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+  <line x1="346" y1="170" x2="370" y2="170" stroke="#c5a880" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+  <line x1="540" y1="170" x2="564" y2="170" stroke="#c5a880" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+  <line x1="728" y1="170" x2="752" y2="170" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Lower Kernel Primitives Row -->
+  <rect x="28" y="276" width="286" height="82" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="42" y="297" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">POSIX SIGNALS</text>
+  <text x="42" y="319" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">sigaction(SIGINT / SIGQUIT)</text>
+  <text x="42" y="339" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">volatile sig_atomic_t · Async-safe</text>
+
+  <rect x="336" y="276" width="290" height="82" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="350" y="297" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">FD &amp; IPC LIFECYCLE</text>
+  <text x="350" y="319" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">pipe() · dup2() · open() · close()</text>
+  <text x="350" y="339" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Symmetric parent/child FD teardown</text>
+
+  <rect x="648" y="276" width="284" height="82" rx="2" fill="#101210" stroke="#4ade80" stroke-opacity="0.4"/>
+  <text x="662" y="297" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">MEMORY DETERMINISM</text>
+  <text x="662" y="319" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">readline.supp · --leak-check=full</text>
+  <text x="662" y="339" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">--show-leak-kinds=all · exit 42</text>
+
+  <!-- Vertical Connectors -->
+  <line x1="90" y1="244" x2="90" y2="272" stroke="#c5a880" stroke-opacity="0.5" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+  <line x1="844" y1="244" x2="844" y2="272" stroke="#4ade80" stroke-opacity="0.5" stroke-dasharray="4 3" marker-end="url(#arrow-green)"/>
+  <path d="M 800 244 L 800 262 L 481 262 L 481 272" fill="none" stroke="#c5a880" stroke-opacity="0.5" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+
+  <!-- Footer Verification Bar -->
+  <rect x="28" y="376" width="904" height="36" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.22"/>
+  <text x="480" y="398" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.8">CI MATRIX: ls | wc -l · REDIRECTIONS · SYNTAX (| ls, ls | | wc) · VALGRIND 0 LEAKS</text>
+</svg>

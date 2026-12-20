@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
@@ -7,6 +8,17 @@ import { brotliCompressSync } from "node:zlib";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relPath) => readFileSync(resolve(ROOT, relPath), "utf8");
+
+const PROJECT_SLUGS = ["webserv", "inception", "minishell", "philosophers"];
+const ES_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/proyectos/${slug}/index.html`);
+const EN_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/en/projects/${slug}/index.html`);
+const ALL_CONTENT_HTML = [
+  "dist/index.html",
+  "dist/en/index.html",
+  ...ES_BRIEF_FILES,
+  ...EN_BRIEF_FILES,
+];
+const ALL_HTML = [...ALL_CONTENT_HTML, "dist/404.html"];
 
 function parseGlobalHeadersBlock(headersFile) {
   const lines = headersFile.split(/\r?\n/);
@@ -34,8 +46,9 @@ function parseGlobalHeadersBlock(headersFile) {
   return result;
 }
 
-test("security headers parity between _headers and src/headers.ts", () => {
-  const fileHeaders = parseGlobalHeadersBlock(read("_headers"));
+test("security headers parity between _headers and src/headers.ts, plus CV headers and redirect", () => {
+  const headersRaw = read("_headers");
+  const fileHeaders = parseGlobalHeadersBlock(headersRaw);
   const workerHeadersSrc = read("src/headers.ts");
 
   for (const [key, value] of Object.entries(fileHeaders)) {
@@ -52,26 +65,36 @@ test("security headers parity between _headers and src/headers.ts", () => {
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("unsafe-inline"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("googleapis"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("cdnjs"));
+
+  assert.ok(headersRaw.includes("/assets/docs/*.pdf"), "_headers missing PDF block");
+  assert.ok(headersRaw.includes("Content-Type: application/pdf"), "_headers missing PDF Content-Type");
+  assert.ok(headersRaw.includes("/assets/docs/SHA256SUMS"), "_headers missing SHA256SUMS block");
+
+  const redirectsRaw = read("_redirects");
+  assert.ok(
+    redirectsRaw.includes("/cv /assets/docs/cv-ruben-higuita.pdf 302"),
+    "_redirects missing /cv 302 redirect"
+  );
 });
 
-test("asset cache-buster parity across generated HTML and src/generated-assets.ts", () => {
+test("asset cache-buster parity across all generated HTML pages and src/generated-assets.ts", () => {
   const generatedTs = read("src/generated-assets.ts");
   const cssMatch = generatedTs.match(/CSS_ASSET_PATH = "([^"]+)"/);
   const jsMatch = generatedTs.match(/JS_ASSET_PATH = "([^"]+)"/);
   assert.ok(cssMatch?.[1], "Missing CSS_ASSET_PATH");
   assert.ok(jsMatch?.[1], "Missing JS_ASSET_PATH");
 
-  for (const htmlPath of ["dist/index.html", "dist/en/index.html", "dist/404.html"]) {
+  for (const htmlPath of ALL_HTML) {
     const html = read(htmlPath);
     assert.ok(html.includes(`href="${cssMatch[1]}"`), `${htmlPath} missing exact CSS version`);
   }
-  for (const htmlPath of ["dist/index.html", "dist/en/index.html"]) {
+  for (const htmlPath of ALL_CONTENT_HTML) {
     const html = read(htmlPath);
     assert.ok(html.includes(`src="${jsMatch[1]}"`), `${htmlPath} missing exact JS version`);
   }
 });
 
-test("zero third-party runtime origins, zero inline styles, and zero legacy references", () => {
+test("zero third-party runtime origins, zero inline styles, clean static SVGs, and zero legacy references", () => {
   const forbiddenPatterns = [
     /fonts\.googleapis\.com/i,
     /fonts\.gstatic\.com/i,
@@ -82,9 +105,7 @@ test("zero third-party runtime origins, zero inline styles, and zero legacy refe
   ];
 
   const prodFiles = [
-    "dist/index.html",
-    "dist/en/index.html",
-    "dist/404.html",
+    ...ALL_HTML,
     "dist/llms.txt",
     "dist/_redirects",
     "dist/sitemap.xml",
@@ -98,17 +119,26 @@ test("zero third-party runtime origins, zero inline styles, and zero legacy refe
     }
   }
 
-  for (const htmlFile of ["dist/index.html", "dist/en/index.html", "dist/404.html"]) {
+  for (const htmlFile of ALL_HTML) {
     const html = read(htmlFile);
     assert.doesNotMatch(html, /<style[\s>]/i, `Inline <style> found in ${htmlFile}`);
     assert.doesNotMatch(html, /\sstyle=/i, `Inline style="" attribute found in ${htmlFile}`);
+  }
+
+  for (const slug of PROJECT_SLUGS) {
+    const svgPath = `dist/assets/images/arch-${slug}.svg`;
+    const svg = read(svgPath);
+    assert.ok(svg.includes('viewBox="0 0 960 440"'), `${svgPath} missing canonical viewBox`);
+    assert.doesNotMatch(svg, /<script[\s>]/i, `${svgPath} must not contain <script>`);
+    assert.doesNotMatch(svg, /\son[a-z]+\s*=/i, `${svgPath} must not contain inline event handlers`);
+    assert.doesNotMatch(svg, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i, `${svgPath} must not reference external URLs`);
   }
 
   const telemetryJs = read("assets/js/telemetry.js");
   assert.doesNotMatch(telemetryJs, /\.style\./, "telemetry.js must not mutate inline styles");
 });
 
-test("strict language separation in ES and EN pages", () => {
+test("strict language separation and reciprocal hreflang across landing and all 8 architecture briefs", () => {
   const htmlEs = read("dist/index.html");
   const htmlEn = read("dist/en/index.html");
 
@@ -122,6 +152,7 @@ test("strict language separation in ES and EN pages", () => {
     "CI PENDING",
     "Systems Engineer ·",
     "DEFENSE &amp; EMBEDDED",
+    "Architecture brief",
   ];
 
   for (const phrase of forbiddenEnglishInEs) {
@@ -137,6 +168,8 @@ test("strict language separation in ES and EN pages", () => {
     "Elegancia Minimalista",
     "CI PENDIENTE",
     "Ir al contenido principal",
+    "Ver arquitectura",
+    'href="/cv"',
   ];
 
   for (const phrase of requiredSpanish) {
@@ -146,10 +179,178 @@ test("strict language separation in ES and EN pages", () => {
   assert.ok(htmlEn.includes("The Engineering Doctrine"));
   assert.ok(htmlEn.includes("Operational Arsenal"));
   assert.ok(htmlEn.includes("Skip to main content"));
+  assert.ok(htmlEn.includes("Architecture brief"));
+  assert.ok(htmlEn.includes('href="/cv"'));
+
+  const forbiddenInEsBriefs = [
+    "Architecture Brief",
+    "Architecture Diagram",
+    "Technical Specifications",
+    "Design Invariants",
+    "Architecture Decision Records",
+    "Continuous Verification",
+    "Source on GitHub",
+    "Back to operational arsenal",
+    "Other Architecture Briefs",
+    "CI PENDING",
+    "Skip to main content",
+  ];
+
+  const requiredInEsBriefs = [
+    '<html lang="es">',
+    "Diagrama de Arquitectura",
+    "Especificaciones Técnicas",
+    "Invariantes y Disciplina de Diseño",
+    "Decisiones de Arquitectura",
+    "Verificación Continua y Auditoría",
+    "Repositorio en GitHub",
+    "Volver al arsenal operativo",
+    "Otras Fichas de Arquitectura",
+    "CI PENDIENTE",
+    'href="/cv"',
+  ];
+
+  const requiredInEnBriefs = [
+    '<html lang="en">',
+    "Architecture Diagram",
+    "Technical Specifications",
+    "Design Invariants &amp; Discipline",
+    "Architecture Decision Records (ADR)",
+    "Continuous Verification &amp; CI",
+    "Source on GitHub",
+    "Back to operational arsenal",
+    "Other Architecture Briefs",
+    "CI PENDING",
+    'href="/cv"',
+  ];
+
+  const forbiddenInEnBriefs = [
+    "Diagrama de Arquitectura",
+    "Especificaciones Técnicas",
+    "Decisiones de Arquitectura",
+    "Verificación Continua",
+    "Volver al arsenal operativo",
+    "CI PENDIENTE",
+  ];
+
+  for (const slug of PROJECT_SLUGS) {
+    assert.ok(htmlEs.includes(`href="/proyectos/${slug}/"`), `dist/index.html missing ES brief link for ${slug}`);
+    assert.ok(htmlEn.includes(`href="/en/projects/${slug}/"`), `dist/en/index.html missing EN brief link for ${slug}`);
+
+    const esBrief = read(`dist/proyectos/${slug}/index.html`);
+    const enBrief = read(`dist/en/projects/${slug}/index.html`);
+    const esUrl = `https://rubenhiguita.dev/proyectos/${slug}/`;
+    const enUrl = `https://rubenhiguita.dev/en/projects/${slug}/`;
+
+    for (const phrase of forbiddenInEsBriefs) {
+      assert.ok(!esBrief.includes(phrase), `Untranslated English "${phrase}" in dist/proyectos/${slug}/index.html`);
+    }
+    for (const phrase of requiredInEsBriefs) {
+      assert.ok(esBrief.includes(phrase), `Missing Spanish "${phrase}" in dist/proyectos/${slug}/index.html`);
+    }
+    for (const phrase of requiredInEnBriefs) {
+      assert.ok(enBrief.includes(phrase), `Missing English "${phrase}" in dist/en/projects/${slug}/index.html`);
+    }
+    for (const phrase of forbiddenInEnBriefs) {
+      assert.ok(!enBrief.includes(phrase), `Untranslated Spanish "${phrase}" in dist/en/projects/${slug}/index.html`);
+    }
+
+    for (const [label, html] of [
+      [`ES ${slug}`, esBrief],
+      [`EN ${slug}`, enBrief],
+    ]) {
+      assert.ok(
+        html.includes(`<link rel="alternate" hreflang="es" href="${esUrl}">`),
+        `${label} missing hreflang="es"`
+      );
+      assert.ok(
+        html.includes(`<link rel="alternate" hreflang="en" href="${enUrl}">`),
+        `${label} missing hreflang="en"`
+      );
+      assert.ok(
+        html.includes(`<link rel="alternate" hreflang="x-default" href="${esUrl}">`),
+        `${label} missing hreflang="x-default"`
+      );
+      assert.ok(
+        html.includes(`src="/assets/images/arch-${slug}.svg"`),
+        `${label} missing architecture diagram img`
+      );
+      assert.ok(
+        html.includes(`data-ci-repo="${slug}"`),
+        `${label} missing live CI telemetry hook`
+      );
+    }
+  }
+});
+
+test("CV PDF binary and SHA256SUMS integrity", () => {
+  const pdfBytes = readFileSync(resolve(ROOT, "dist/assets/docs/cv-ruben-higuita.pdf"));
+  assert.ok(pdfBytes.length > 10_000, "CV PDF appears unexpectedly small");
+  assert.equal(pdfBytes.subarray(0, 5).toString("ascii"), "%PDF-", "CV file must be a valid PDF");
+
+  const actualHash = createHash("sha256").update(pdfBytes).digest("hex");
+  const shaFile = read("dist/assets/docs/SHA256SUMS");
+  assert.equal(
+    shaFile,
+    `${actualHash}  cv-ruben-higuita.pdf\n`,
+    "dist/assets/docs/SHA256SUMS does not match actual PDF SHA-256"
+  );
+});
+
+test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", () => {
+  const llms = read("dist/llms.txt");
+  assert.match(llms, /\[[^\]]+\]\(https:\/\//, "llms.txt must contain Markdown links");
+
+  // Ensure every https:// URL in llms.txt is enclosed in a Markdown link (no bare URLs)
+  const strippedLinks = llms.replaceAll(/\[[^\]]+\]\(https:\/\/[^)]+\)/g, "");
+  assert.doesNotMatch(
+    strippedLinks,
+    /https?:\/\//,
+    "llms.txt must not contain bare unlinked URLs"
+  );
+
+  for (const requiredUrl of [
+    "https://rubenhiguita.dev/",
+    "https://rubenhiguita.dev/en/",
+    "https://rubenhiguita.dev/cv",
+    "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
+    ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
+    ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/en/projects/${slug}/`),
+  ]) {
+    assert.ok(llms.includes(`(${requiredUrl})`), `llms.txt missing Markdown link to ${requiredUrl}`);
+  }
+});
+
+test("sitemap.xml contains all 10 canonical URLs with reciprocal hreflang", () => {
+  const rootSitemap = read("sitemap.xml");
+  const distSitemap = read("dist/sitemap.xml");
+  assert.equal(distSitemap, rootSitemap, "dist/sitemap.xml drifted from root sitemap.xml");
+
+  const locMatches = [...distSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locMatches.length, 10, `Expected 10 URLs in sitemap.xml, found ${locMatches.length}`);
+
+  const expectedUrls = [
+    "https://rubenhiguita.dev/",
+    "https://rubenhiguita.dev/en/",
+    ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
+    ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/en/projects/${slug}/`),
+  ];
+
+  for (const url of expectedUrls) {
+    assert.ok(locMatches.includes(url), `sitemap.xml missing <loc>${url}</loc>`);
+  }
+
+  for (const slug of PROJECT_SLUGS) {
+    const esUrl = `https://rubenhiguita.dev/proyectos/${slug}/`;
+    const enUrl = `https://rubenhiguita.dev/en/projects/${slug}/`;
+    assert.ok(distSitemap.includes(`hreflang="es" href="${esUrl}"`));
+    assert.ok(distSitemap.includes(`hreflang="en" href="${enUrl}"`));
+    assert.ok(distSitemap.includes(`hreflang="x-default" href="${esUrl}"`));
+  }
 });
 
 test("accessibility landmarks, structured data, manifest, and payload budget", () => {
-  for (const htmlFile of ["dist/index.html", "dist/en/index.html"]) {
+  for (const htmlFile of ALL_CONTENT_HTML) {
     const html = read(htmlFile);
     assert.ok(html.includes('<main id="main">'), `${htmlFile} missing <main id="main">`);
     assert.ok(html.includes('class="skip-link"'), `${htmlFile} missing skip link`);
@@ -159,10 +360,24 @@ test("accessibility landmarks, structured data, manifest, and payload budget", (
     assert.ok(ldMatch?.[1], `${htmlFile} missing JSON-LD`);
     const ld = JSON.parse(ldMatch[1]);
     assert.equal(ld["@context"], "https://schema.org");
+  }
+
+  for (const htmlFile of ["dist/index.html", "dist/en/index.html"]) {
+    const html = read(htmlFile);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const ld = JSON.parse(ldMatch[1]);
     assert.ok(
       ld["@graph"][0].sameAs.includes("https://www.linkedin.com/in/rubenhiguita"),
       `${htmlFile} JSON-LD LinkedIn URL must be rubenhiguita`
     );
+  }
+
+  for (const htmlFile of [...ES_BRIEF_FILES, ...EN_BRIEF_FILES]) {
+    const html = read(htmlFile);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const ld = JSON.parse(ldMatch[1]);
+    assert.equal(ld["@graph"][0]["@type"], "TechArticle", `${htmlFile} JSON-LD should be TechArticle`);
+    assert.equal(ld["@graph"][1]["@type"], "BreadcrumbList", `${htmlFile} JSON-LD should include BreadcrumbList`);
   }
 
   const manifest = JSON.parse(read("dist/site.webmanifest"));
