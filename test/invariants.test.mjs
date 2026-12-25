@@ -12,13 +12,14 @@ const read = (relPath) => readFileSync(resolve(ROOT, relPath), "utf8");
 const PROJECT_SLUGS = ["webserv", "inception", "minishell", "philosophers"];
 const ES_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/proyectos/${slug}/index.html`);
 const EN_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/en/projects/${slug}/index.html`);
+const LAB_HTML = ["dist/lab/index.html", "dist/en/lab/index.html"];
 const ALL_CONTENT_HTML = [
   "dist/index.html",
   "dist/en/index.html",
   ...ES_BRIEF_FILES,
   ...EN_BRIEF_FILES,
 ];
-const ALL_HTML = [...ALL_CONTENT_HTML, "dist/404.html"];
+const ALL_HTML = [...ALL_CONTENT_HTML, ...LAB_HTML, "dist/404.html"];
 
 function parseGlobalHeadersBlock(headersFile) {
   const lines = headersFile.split(/\r?\n/);
@@ -283,6 +284,26 @@ test("strict language separation and reciprocal hreflang across landing and all 
   }
 });
 
+test("bilingual Blender Lab includes the local Blueprint film gallery and architecture brief", () => {
+  const labEs = read("dist/lab/index.html");
+  const labEn = read("dist/en/lab/index.html");
+  const filmSlugs = ["hero", "courtyard", "villa", "apartment"];
+
+  for (const slug of filmSlugs) {
+    const asset = `assets/media/blueprint-${slug}.mp4`;
+    assert.ok(existsSync(resolve(ROOT, `dist/${asset}`)), `Missing ${asset}`);
+    assert.ok(labEs.includes(`src="/${asset}"`), `Spanish lab page missing ${asset}`);
+    assert.ok(labEn.includes(`src="/${asset}"`), `English lab page missing ${asset}`);
+  }
+
+  assert.ok(labEs.includes("arquitectura escrita como código"));
+  assert.ok(labEs.includes("siete auditorías geométricas"));
+  assert.ok(labEs.includes("Ver Blueprint en GitHub"));
+  assert.ok(labEn.includes("architecture as code"));
+  assert.ok(labEn.includes("seven geometry audits"));
+  assert.ok(labEn.includes("View Blueprint on GitHub"));
+});
+
 test("CV PDF binary and SHA256SUMS integrity", () => {
   const pdfBytes = readFileSync(resolve(ROOT, "dist/assets/docs/cv-ruben-higuita.pdf"));
   assert.ok(pdfBytes.length > 10_000, "CV PDF appears unexpectedly small");
@@ -321,17 +342,19 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   }
 });
 
-test("sitemap.xml contains all 10 canonical URLs with reciprocal hreflang", () => {
+test("sitemap.xml contains all 12 canonical URLs with reciprocal hreflang", () => {
   const rootSitemap = read("sitemap.xml");
   const distSitemap = read("dist/sitemap.xml");
   assert.equal(distSitemap, rootSitemap, "dist/sitemap.xml drifted from root sitemap.xml");
 
   const locMatches = [...distSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 10, `Expected 10 URLs in sitemap.xml, found ${locMatches.length}`);
+  assert.equal(locMatches.length, 12, `Expected 12 URLs in sitemap.xml, found ${locMatches.length}`);
 
   const expectedUrls = [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
+    "https://rubenhiguita.dev/lab/",
+    "https://rubenhiguita.dev/en/lab/",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/en/projects/${slug}/`),
   ];
@@ -347,6 +370,10 @@ test("sitemap.xml contains all 10 canonical URLs with reciprocal hreflang", () =
     assert.ok(distSitemap.includes(`hreflang="en" href="${enUrl}"`));
     assert.ok(distSitemap.includes(`hreflang="x-default" href="${esUrl}"`));
   }
+  assert.ok(distSitemap.includes('hreflang="es" href="https://rubenhiguita.dev/lab/"'));
+  assert.ok(distSitemap.includes('hreflang="en" href="https://rubenhiguita.dev/en/lab/"'));
+  assert.ok(distSitemap.includes('hreflang="x-default" href="https://rubenhiguita.dev/lab/"'));
+  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-25<\/lastmod>/);
 });
 
 test("accessibility landmarks, structured data, manifest, and payload budget", () => {

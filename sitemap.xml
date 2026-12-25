@@ -20,6 +20,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/"/>
   </url>
   <url>
+    <loc>https://rubenhiguita.dev/lab/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/lab/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/"/>
+  </url>
+  <url>
     <loc>https://rubenhiguita.dev/proyectos/webserv/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>

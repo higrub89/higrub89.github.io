@@ -702,11 +702,11 @@ function renderLabPage(lang, site, assets) {
     ? "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas."
     : "4-level mixed-use building modeled 100% with Python in Blender: every wall, window and stair step is a script-generated object, checked by 7 automated audits.";
   const videoAlt = isEs
-    ? "Animación de construcción del edificio piso a piso, de P1 a la terraza P4."
-    : "Floor-by-floor construction animation of the building, from P1 up to the P4 terrace.";
+    ? "Animación del edificio ensamblándose por niveles mientras la cámara orbita alrededor de la casa."
+    : "The building assembles floor by floor as the camera makes a cinematic orbit around the house.";
   const videoCaption = isEs
-    ? "Ensamblaje piso a piso (P1 → P4): losas, muros, carpintería, escalera, contadores y tanques. Render Cycles generado por script."
-    : "Floor-by-floor assembly (P1 → P4): slabs, walls, openings, stairs, meters and tanks. Cycles render driven by a script.";
+    ? "Ensamblaje por niveles: losas, muros, carpintería y terraza aparecen mientras la cámara recorre el modelo. Render Cycles generado por script."
+    : "Floor-by-floor assembly: slabs, walls, openings and terrace appear as the camera moves around the model. Script-generated Cycles render.";
   const stills = [
     ["casa-fachada.webp", isEs ? "Fachada" : "Facade"],
     ["casa-isometrica.webp", isEs ? "Isométrica completa" : "Full isometric"],
@@ -718,6 +718,60 @@ function renderLabPage(lang, site, assets) {
                         <img src="/assets/media/${file}" alt="${escapeHtml(label)}" width="960" height="720" loading="lazy" decoding="async">
                         <figcaption>${escapeHtml(label)}</figcaption>
                     </figure>`
+    )
+    .join("\n");
+  const blueprintFilms = [
+    ["hero", isEs ? "Blueprint · resumen" : "Blueprint · overview", isEs
+      ? "Del boceto al modelo y al recorrido arquitectónico."
+      : "From sketch to model and architectural walkthrough."],
+    ["courtyard", isEs ? "Casa del patio" : "Courtyard house", isEs
+      ? "Ensamblaje de una casa de patio a partir de un dibujo."
+      : "A courtyard house assembling from a hand-drawn sketch."],
+    ["villa", isEs ? "Villa del acantilado" : "Cliff villa", isEs
+      ? "Pabellón de piedra y piscina infinita junto al mar."
+      : "A stone pavilion and infinity pool above the sea."],
+    ["apartment", isEs ? "Apartamento" : "Apartment", isEs
+      ? "Un plano comercial convertido en una vivienda 3D."
+      : "A sales-brochure floor plan turned into a 3D home."],
+  ]
+    .map(
+      ([slug, label, caption]) => `                    <figure class="brief-diagram">
+                        <video controls playsinline preload="none" poster="/assets/media/blueprint-${slug}-poster.webp" width="600" height="338" aria-label="${escapeHtml(label)}">
+                            <source src="/assets/media/blueprint-${slug}.mp4" type="video/mp4">
+                        </video>
+                        <figcaption><strong>${escapeHtml(label)}</strong> · ${escapeHtml(caption)}</figcaption>
+                    </figure>`
+    )
+    .join("\n");
+  const blueprintSummary = isEs
+    ? {
+        title: "Blueprint: arquitectura escrita como código",
+        description: "Una skill que transforma bocetos, planos o referencias en escenas arquitectónicas de Blender, renders y películas de construcción. La geometría se genera con Python: cada pieza se mantiene como objeto independiente y puede animarse por etapas.",
+        details: [
+          ["Entrada", "Bocetos, planos y referencias se traducen primero a medidas, estancias y aberturas."],
+          ["Construcción", "Scripts de Python generan la escena por componentes y niveles; no se modela la casa a mano."],
+          ["Salida", "Renders, recorridos y animaciones de ensamblaje, con efectos de sonido sincronizados."],
+          ["Ejemplo", "Casa Cali: lote de 7 × 15 m, cuatro niveles y siete auditorías geométricas."],
+        ],
+        link: "Ver Blueprint en GitHub",
+      }
+    : {
+        title: "Blueprint: architecture as code",
+        description: "An agent skill that turns sketches, floor plans, or references into Blender architecture scenes, renders, and construction films. Python generates the geometry; each component remains an independent object and can be animated by build stage.",
+        details: [
+          ["Input", "Sketches, plans, and references are first translated into dimensions, rooms, and openings."],
+          ["Build", "Python scripts generate the scene component by component and floor by floor—no hand-modeled house."],
+          ["Output", "Renders, walkthroughs, and assembly animations with synchronized sound effects."],
+          ["Example", "Casa Cali: a 7 × 15 m lot, four levels, and seven geometry audits."],
+        ],
+        link: "View Blueprint on GitHub",
+      };
+  const blueprintDetails = blueprintSummary.details
+    .map(
+      ([label, text]) => `                    <article class="lab-detail">
+                        <h3>${escapeHtml(label)}</h3>
+                        <p>${escapeHtml(text)}</p>
+                    </article>`
     )
     .join("\n");
 
@@ -761,6 +815,7 @@ function renderLabPage(lang, site, assets) {
                 <p class="brief-summary">${escapeHtml(description)}</p>
             </section>
             <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
+                <h2 class="brief-section-title"><span class="brief-section-num">01</span><span>${isEs ? "Casa Cali: de plano a edificio" : "Casa Cali: from plan to building"}</span></h2>
                 <figure class="brief-diagram">
                     <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-poster.webp" width="720" height="540" aria-label="${escapeHtml(videoAlt)}">
                         <source src="/assets/media/casa-construccion.webm" type="video/webm">
@@ -770,6 +825,22 @@ function renderLabPage(lang, site, assets) {
                 </figure>
                 <div class="lab-stills">
 ${stills}
+                </div>
+            </section>
+            <section class="brief-section" aria-labelledby="blueprint-films-title">
+                <h2 class="brief-section-title"><span class="brief-section-num">02</span><span id="blueprint-films-title">${isEs ? "Otras casas, construidas en código" : "More houses, built in code"}</span></h2>
+                <div class="lab-films">
+${blueprintFilms}
+                </div>
+            </section>
+            <section class="brief-section" aria-labelledby="blueprint-title">
+                <h2 class="brief-section-title"><span class="brief-section-num">03</span><span id="blueprint-title">${escapeHtml(blueprintSummary.title)}</span></h2>
+                <p class="brief-summary">${escapeHtml(blueprintSummary.description)}</p>
+                <div class="lab-details">
+${blueprintDetails}
+                </div>
+                <div class="brief-actions">
+                    <a class="brief-btn brief-btn-primary" href="https://github.com/Nyxera0x/blueprint" target="_blank" rel="noopener noreferrer">${escapeHtml(blueprintSummary.link)}</a>
                 </div>
             </section>
         </main>
@@ -810,10 +881,10 @@ function render404(assets) {
 `;
 }
 
-function renderSitemapUrl(loc, esHref, enHref, priority) {
+function renderSitemapUrl(loc, esHref, enHref, priority, lastmod = SITEMAP_LASTMOD) {
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
     <xhtml:link rel="alternate" hreflang="es" href="${esHref}"/>
@@ -826,6 +897,8 @@ function renderSitemap(projectsEs) {
   const entries = [
     renderSitemapUrl(`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "1.0"),
     renderSitemapUrl(`${SITE_ORIGIN}/en/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "0.9"),
+    renderSitemapUrl(`${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-25"),
+    renderSitemapUrl(`${SITE_ORIGIN}/en/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-25"),
   ];
 
   for (const proj of projectsEs.projects) {
