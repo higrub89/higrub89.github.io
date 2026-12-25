@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -284,25 +284,32 @@ test("strict language separation and reciprocal hreflang across landing and all 
   }
 });
 
-test("bilingual Blender Lab includes the local Blueprint film gallery and architecture brief", () => {
+test("bilingual Blender Lab includes the premium GIF, interactive model, and architecture brief", () => {
   const labEs = read("dist/lab/index.html");
   const labEn = read("dist/en/lab/index.html");
-  const filmSlugs = ["hero", "courtyard", "villa", "apartment"];
-
-  for (const slug of filmSlugs) {
-    const asset = `assets/media/blueprint-${slug}.mp4`;
+  for (const asset of [
+    "assets/media/casa-construccion-premium.gif",
+    "assets/media/manuela-beltran-cali.glb",
+    "assets/css/lab-viewer.css",
+    "assets/js/model-viewer.min.js",
+    "assets/js/lab-viewer.js",
+  ]) {
     assert.ok(existsSync(resolve(ROOT, `dist/${asset}`)), `Missing ${asset}`);
-    assert.ok(labEs.includes(`src="/${asset}"`), `Spanish lab page missing ${asset}`);
-    assert.ok(labEn.includes(`src="/${asset}"`), `English lab page missing ${asset}`);
   }
-  for (const file of ["casa-construccion-orbita.webm", "casa-construccion-orbita.mp4"]) {
-    const asset = `assets/media/${file}`;
-    assert.ok(existsSync(resolve(ROOT, `dist/${asset}`)), `Missing ${asset}`);
-    assert.ok(labEs.includes(`src="/${asset}"`), `Spanish lab page missing ${asset}`);
-    assert.ok(labEn.includes(`src="/${asset}"`), `English lab page missing ${asset}`);
+  for (const [label, html] of [["ES", labEs], ["EN", labEn]]) {
+    assert.ok(html.includes('src="/assets/media/casa-construccion-premium.gif"'), `${label} missing premium GIF`);
+    assert.ok(html.includes('src="/assets/media/manuela-beltran-cali.glb"'), `${label} missing 3D model`);
+    assert.ok(html.includes('data-action="context"'), `${label} missing neighbor toggle`);
+    assert.ok(html.includes('data-action="rotate"'), `${label} missing rotation toggle`);
+    assert.ok(html.includes('data-action="info"'), `${label} missing project data control`);
+    assert.ok(html.includes("Terraza BBQ") || html.includes("BBQ terrace"), `${label} missing camera presets`);
+    assert.ok(html.includes('data-mood="night"'), `${label} missing lighting presets`);
+    assert.match(html, /slot="ar-button"/, `${label} missing AR control`);
+    assert.doesNotMatch(html, /<video\b/i, `${label} must use the supplied GIF instead of video`);
+    assert.doesNotMatch(html, /ajax\.googleapis\.com|unpkg\.com|jsdelivr\.net/i, `${label} must keep the viewer local`);
   }
-  assert.ok(labEs.includes('src="/assets/media/casa-construccion.mp4"'));
-  assert.ok(labEn.includes('src="/assets/media/casa-construccion.mp4"'));
+  assert.ok(labEs.includes("Explora el edificio"));
+  assert.ok(labEn.includes("Explore the building"));
 
   assert.ok(labEs.includes("arquitectura escrita como código"));
   assert.ok(labEs.includes("siete auditorías geométricas"));
@@ -478,7 +485,7 @@ test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal 
   }
 });
 
-test("blender lab pages are zero-JS, CSP-safe and reference existing media", () => {
+test("Blender Lab pages are CSP-safe, local-only, and reference existing assets", () => {
   for (const [label, path, lang] of [
     ["ES lab", "dist/lab/index.html", "es"],
     ["EN lab", "dist/en/lab/index.html", "en"],
@@ -489,9 +496,16 @@ test("blender lab pages are zero-JS, CSP-safe and reference existing media", () 
     assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/">'));
     assert.doesNotMatch(html, /<style[\s>]/i, `${label} must not contain inline <style>`);
     assert.doesNotMatch(html, /\sstyle=/i, `${label} must not contain inline style=""`);
-    assert.doesNotMatch(html, /<script[\s>]/i, `${label} must remain zero-JS`);
+    assert.match(html, /<model-viewer\b/, `${label} missing interactive model viewer`);
+    assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/lab-viewer\.css\?v=[a-f0-9]+">/);
+    assert.match(html, /<script type="module" src="\/assets\/js\/model-viewer\.min\.js\?v=[a-f0-9]+"><\/script>/);
+    assert.match(html, /<script type="module" src="\/assets\/js\/lab-viewer\.js\?v=[a-f0-9]+"><\/script>/);
+    assert.doesNotMatch(html, /<video\b/i, `${label} must not embed videos`);
     for (const m of html.matchAll(/(?:src|poster)="(\/assets\/media\/[^"]+)"/g)) {
       assert.ok(existsSync(resolve(ROOT, "dist", m[1].slice(1))), `${label} missing ${m[1]}`);
     }
   }
+  const mediaFiles = readdirSync(resolve(ROOT, "dist/assets/media"));
+  assert.deepEqual(mediaFiles.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)), []);
+  assert.deepEqual(mediaFiles.filter((file) => /\.gif$/i.test(file)), ["casa-construccion-premium.gif"]);
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deterministic zero-dependency site builder for rubenhiguita.dev
+ * Deterministic static site builder for rubenhiguita.dev
  * - Assembles a fail-closed, whitelist-only `dist/` directory for Cloudflare Workers Assets
  * - Computes SHA-256 content hashes for CSS & JS cache-busting and CV PDF verification
  * - Renders dist/index.html (ES), dist/en/index.html (EN), 8 bilingual Architecture Briefs, and dist/404.html
@@ -23,6 +23,8 @@ const EMAIL = "contact@rubenhiguita.dev";
 const SITEMAP_LASTMOD = "2026-12-20";
 const CV_REL_PATH = "assets/docs/cv-ruben-higuita.pdf";
 const CV_FILENAME = "cv-ruben-higuita.pdf";
+const MODEL_VIEWER_REL_PATH = "assets/js/model-viewer.min.js";
+const MODEL_VIEWER_SOURCE = resolve(ROOT, "node_modules/@google/model-viewer/dist/model-viewer.min.js");
 
 // Explicit fail-closed whitelist of static public files/directories copied into dist/
 const PUBLIC_STATIC_WHITELIST = [
@@ -32,6 +34,7 @@ const PUBLIC_STATIC_WHITELIST = [
   "llms.txt",
   "site.webmanifest",
   ".well-known/security.txt",
+  "assets/js/lab-viewer.js",
   "assets/js/telemetry.js",
   "assets/fonts",
   "assets/images",
@@ -701,12 +704,9 @@ function renderLabPage(lang, site, assets) {
   const description = isEs
     ? "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas."
     : "4-level mixed-use building modeled 100% with Python in Blender: every wall, window and stair step is a script-generated object, checked by 7 automated audits.";
-  const videoAlt = isEs
-    ? "Animación del edificio ensamblándose por niveles mientras la cámara orbita alrededor de la casa."
-    : "The building assembles floor by floor as the camera makes a cinematic orbit around the house.";
-  const videoCaption = isEs
-    ? "Ensamblaje por niveles: losas, muros, carpintería y terraza aparecen mientras la cámara recorre el modelo. Render Cycles generado por script."
-    : "Floor-by-floor assembly: slabs, walls, openings and terrace appear as the camera moves around the model. Script-generated Cycles render.";
+  const gifAlt = isEs
+    ? "Animación cinematográfica de Casa Manuela Beltrán al atardecer, con las luces encendidas."
+    : "Cinematic dusk animation of Casa Manuela Beltrán with its lights on.";
   const stills = [
     ["casa-fachada.webp", isEs ? "Fachada" : "Facade"],
     ["casa-isometrica.webp", isEs ? "Isométrica completa" : "Full isometric"],
@@ -717,67 +717,6 @@ function renderLabPage(lang, site, assets) {
       ([file, label]) => `                    <figure class="brief-diagram">
                         <img src="/assets/media/${file}" alt="${escapeHtml(label)}" width="960" height="720" loading="lazy" decoding="async">
                         <figcaption>${escapeHtml(label)}</figcaption>
-                    </figure>`
-    )
-    .join("\n");
-  const blueprintFilms = [
-    {
-      file: "blueprint-hero.mp4",
-      poster: "blueprint-hero-poster.webp",
-      width: 600,
-      height: 338,
-      label: isEs ? "Blueprint · resumen" : "Blueprint · overview",
-      caption: isEs
-        ? "Del boceto al modelo y al recorrido arquitectónico."
-        : "From sketch to model and architectural walkthrough.",
-    },
-    {
-      file: "blueprint-courtyard.mp4",
-      poster: "blueprint-courtyard-poster.webp",
-      width: 600,
-      height: 338,
-      label: isEs ? "Casa del patio" : "Courtyard house",
-      caption: isEs
-        ? "Ensamblaje de una casa de patio a partir de un dibujo."
-        : "A courtyard house assembling from a hand-drawn sketch.",
-    },
-    {
-      file: "blueprint-villa.mp4",
-      poster: "blueprint-villa-poster.webp",
-      width: 600,
-      height: 338,
-      label: isEs ? "Villa del acantilado" : "Cliff villa",
-      caption: isEs
-        ? "Pabellón de piedra y piscina infinita junto al mar."
-        : "A stone pavilion and infinity pool above the sea.",
-    },
-    {
-      file: "blueprint-apartment.mp4",
-      poster: "blueprint-apartment-poster.webp",
-      width: 600,
-      height: 338,
-      label: isEs ? "Apartamento" : "Apartment",
-      caption: isEs
-        ? "Un plano comercial convertido en una vivienda 3D."
-        : "A sales-brochure floor plan turned into a 3D home.",
-    },
-    {
-      file: "casa-construccion.mp4",
-      poster: "casa-construccion-poster.webp",
-      width: 720,
-      height: 540,
-      label: isEs ? "Casa Cali · ensamblaje" : "Casa Cali · assembly",
-      caption: isEs
-        ? "La secuencia original de construcción piso a piso."
-        : "The original floor-by-floor construction sequence.",
-    },
-  ]
-    .map(
-      ({ file, poster, width, height, label, caption }) => `                    <figure class="brief-diagram">
-                        <video controls playsinline preload="none" poster="/assets/media/${poster}" width="${width}" height="${height}" aria-label="${escapeHtml(label)}">
-                            <source src="/assets/media/${file}" type="video/mp4">
-                        </video>
-                        <figcaption><strong>${escapeHtml(label)}</strong> · ${escapeHtml(caption)}</figcaption>
                     </figure>`
     )
     .join("\n");
@@ -833,6 +772,9 @@ function renderLabPage(lang, site, assets) {
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="${assets.cssPath}">
+    <link rel="stylesheet" href="${assets.labCssPath}">
+    <script type="module" src="${assets.modelViewerPath}"></script>
+    <script type="module" src="${assets.labViewerPath}"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
@@ -855,20 +797,76 @@ function renderLabPage(lang, site, assets) {
             <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
                 <h2 class="brief-section-title"><span class="brief-section-num">01</span><span>${isEs ? "Casa Cali: de plano a edificio" : "Casa Cali: from plan to building"}</span></h2>
                 <figure class="brief-diagram">
-                    <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-orbita-poster.webp" width="960" height="540" aria-label="${escapeHtml(videoAlt)}">
-                        <source src="/assets/media/casa-construccion-orbita.webm" type="video/webm">
-                        <source src="/assets/media/casa-construccion-orbita.mp4" type="video/mp4">
-                    </video>
-                    <figcaption>${escapeHtml(videoCaption)}</figcaption>
+                    <img src="/assets/media/casa-construccion-premium.gif" alt="${escapeHtml(gifAlt)}" width="640" height="360" decoding="async">
+                    <figcaption>${isEs ? "Animación cinematográfica de la propuesta arquitectónica." : "Cinematic animation of the architectural proposal."}</figcaption>
                 </figure>
                 <div class="lab-stills">
 ${stills}
                 </div>
             </section>
-            <section class="brief-section" aria-labelledby="blueprint-films-title">
-                <h2 class="brief-section-title"><span class="brief-section-num">02</span><span id="blueprint-films-title">${isEs ? "Otras casas, construidas en código" : "More houses, built in code"}</span></h2>
-                <div class="lab-films">
-${blueprintFilms}
+            <section class="brief-section" aria-labelledby="casa-viewer-title">
+                <h2 class="brief-section-title"><span class="brief-section-num">02</span><span id="casa-viewer-title">${isEs ? "Explora el edificio" : "Explore the building"}</span></h2>
+                <div class="lab-viewer" id="casa-viewer" data-mood="dusk">
+                    <header class="lab-viewer-topbar">
+                        <div class="lab-viewer-title">
+                            <h3>${isEs ? "Proyecto Casa Manuela Beltrán" : "Manuela Beltrán House Project"}</h3>
+                            <p>${isEs ? "Cra. 26Q #108-29 · Cali · 7 × 15 m" : "Cra. 26Q #108-29 · Cali · 7 × 15 m"}</p>
+                        </div>
+                        <div class="lab-viewer-actions">
+                            <button class="lab-control" type="button" data-action="context" aria-pressed="true">${isEs ? "Vecinos" : "Context"}</button>
+                            <button class="lab-control active" type="button" data-action="rotate" aria-pressed="true" title="${isEs ? "Activar o pausar el giro automático" : "Toggle automatic rotation"}">⟳ ${isEs ? "Girar" : "Rotate"}</button>
+                            <button class="lab-control" type="button" data-action="info" aria-expanded="false" aria-controls="casa-info">ⓘ ${isEs ? "Datos" : "Details"}</button>
+                        </div>
+                    </header>
+                    <aside class="lab-info-panel" id="casa-info" hidden>
+                        <h3>${isEs ? "Áreas útiles estimadas" : "Estimated usable areas"}</h3>
+                        <dl>
+                            <div><dt>${isEs ? "Local P1 + baño y bodega" : "P1 shop + bath and storage"}</dt><dd>69.68 m²</dd></div>
+                            <div><dt>${isEs ? "Apartamento 201 · P2" : "Apartment 201 · P2"}</dt><dd>37.83 m²</dd></div>
+                            <div><dt>${isEs ? "Apartamento 202 · P2" : "Apartment 202 · P2"}</dt><dd>31.45 m²</dd></div>
+                            <div><dt>${isEs ? "Apartamento 301 · P3" : "Apartment 301 · P3"}</dt><dd>37.83 m²</dd></div>
+                            <div><dt>${isEs ? "Apartamento 302 · P3" : "Apartment 302 · P3"}</dt><dd>31.45 m²</dd></div>
+                            <div><dt>${isEs ? "Terraza BBQ y lavaderos · P4" : "BBQ terrace and laundry · P4"}</dt><dd>71.84 m²</dd></div>
+                            <div class="lab-info-total"><dt>${isEs ? "Total construido cubierto" : "Total covered area"}</dt><dd>292.89 m²</dd></div>
+                        </dl>
+                        <p>${isEs ? "Medidas provisionales pendientes de verificación en obra." : "Provisional measurements pending on-site verification."}</p>
+                    </aside>
+                    <model-viewer
+                        id="casa-model"
+                        src="/assets/media/manuela-beltran-cali.glb"
+                        alt="${isEs ? "Modelo 3D interactivo del edificio Casa Manuela Beltrán en Cali" : "Interactive 3D model of Casa Manuela Beltrán in Cali"}"
+                        camera-controls
+                        touch-action="pan-y"
+                        auto-rotate
+                        auto-rotate-delay="1800"
+                        rotation-per-second="12deg"
+                        shadow-intensity="1.15"
+                        shadow-softness="0.7"
+                        exposure="0.88"
+                        environment-image="neutral"
+                        camera-orbit="34deg 66deg 34m"
+                        camera-target="0m 4.8m 0.5m"
+                        min-camera-orbit="auto 12deg 12m"
+                        max-camera-orbit="auto 89deg 65m"
+                        field-of-view="35deg"
+                        ar
+                        ar-modes="webxr scene-viewer quick-look">
+                        <button class="lab-ar-button" slot="ar-button" type="button">${isEs ? "📱 Ver sobre tu mesa (AR)" : "📱 View in your space (AR)"}</button>
+                    </model-viewer>
+                    <div class="lab-viewer-controls">
+                        <p class="lab-viewer-hint">${isEs ? "Arrastra para girar 360° · Pellizca para acercar" : "Drag to rotate 360° · Pinch to zoom"}</p>
+                        <div class="lab-control-row" role="group" aria-label="${isEs ? "Vistas de cámara" : "Camera views"}">
+                            <button class="lab-pill active" type="button" data-orbit="34deg 66deg 34m" data-target="0m 4.8m 0.5m" aria-pressed="true">${isEs ? "Isométrica" : "Isometric"}</button>
+                            <button class="lab-pill" type="button" data-orbit="0deg 84deg 30m" data-target="0m 5m 0m" aria-pressed="false">${isEs ? "Fachada" : "Facade"}</button>
+                            <button class="lab-pill" type="button" data-orbit="28deg 44deg 19m" data-target="0.6m 9.8m 3.8m" aria-pressed="false">${isEs ? "Terraza BBQ" : "BBQ terrace"}</button>
+                            <button class="lab-pill" type="button" data-orbit="0deg 14deg 36m" data-target="0m 4.5m 0m" aria-pressed="false">${isEs ? "Desde arriba" : "Top view"}</button>
+                        </div>
+                        <div class="lab-control-row" role="group" aria-label="${isEs ? "Iluminación" : "Lighting"}">
+                            <button class="lab-pill" type="button" data-mood="day" aria-pressed="false">${isEs ? "☀ Día" : "☀ Day"}</button>
+                            <button class="lab-pill active" type="button" data-mood="dusk" aria-pressed="true">${isEs ? "🌅 Atardecer" : "🌅 Dusk"}</button>
+                            <button class="lab-pill" type="button" data-mood="night" aria-pressed="false">${isEs ? "🌙 Noche" : "🌙 Night"}</button>
+                        </div>
+                    </div>
                 </div>
             </section>
             <section class="brief-section" aria-labelledby="blueprint-title">
@@ -991,14 +989,40 @@ function writeChecked(absPath, content, drifted, label) {
   writeFileSync(absPath, content, "utf8");
 }
 
+function writeBinaryChecked(absPath, content, drifted, label) {
+  if (CHECK_ONLY) {
+    let existing;
+    try {
+      existing = readFileSync(absPath);
+    } catch {
+      drifted.push(label);
+      return;
+    }
+    if (!existing.equals(content)) {
+      drifted.push(label);
+    }
+    return;
+  }
+  mkdirSync(dirname(absPath), { recursive: true });
+  writeFileSync(absPath, content);
+}
+
 function main() {
   const minifiedCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/obsidian.css"), "utf8"));
+  const minifiedLabCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/lab-viewer.css"), "utf8"));
   const cssHash = sha256Bytes(Buffer.from(minifiedCss, "utf8")).slice(0, 8);
+  const labCssHash = sha256Bytes(Buffer.from(minifiedLabCss, "utf8")).slice(0, 8);
   const jsHash = hashFile("assets/js/telemetry.js");
+  const labViewerHash = hashFile("assets/js/lab-viewer.js");
+  const modelViewerBytes = readFileSync(MODEL_VIEWER_SOURCE);
+  const modelViewerHash = sha256Bytes(modelViewerBytes).slice(0, 8);
   const cvSha256 = sha256File(CV_REL_PATH);
   const assets = {
     cssPath: `/assets/css/obsidian.css?v=${cssHash}`,
+    labCssPath: `/assets/css/lab-viewer.css?v=${labCssHash}`,
     jsPath: `/assets/js/telemetry.js?v=${jsHash}`,
+    labViewerPath: `/assets/js/lab-viewer.js?v=${labViewerHash}`,
+    modelViewerPath: `/${MODEL_VIEWER_REL_PATH}?v=${modelViewerHash}`,
   };
 
   const siteEs = JSON.parse(readFileSync(resolve(ROOT, "content/site.es.json"), "utf8"));
@@ -1027,11 +1051,24 @@ function main() {
     }
   }
 
+  writeBinaryChecked(
+    resolve(DIST, MODEL_VIEWER_REL_PATH),
+    modelViewerBytes,
+    drifted,
+    `dist/${MODEL_VIEWER_REL_PATH}`
+  );
+
   writeChecked(
     resolve(DIST, "assets/css/obsidian.css"),
     minifiedCss,
     drifted,
     "dist/assets/css/obsidian.css"
+  );
+  writeChecked(
+    resolve(DIST, "assets/css/lab-viewer.css"),
+    minifiedLabCss,
+    drifted,
+    "dist/assets/css/lab-viewer.css"
   );
 
   writeChecked(resolve(DIST, "index.html"), renderPage(siteEs, assets), drifted, "dist/index.html");
