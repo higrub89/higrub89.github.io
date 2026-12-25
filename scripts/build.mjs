@@ -721,23 +721,61 @@ function renderLabPage(lang, site, assets) {
     )
     .join("\n");
   const blueprintFilms = [
-    ["hero", isEs ? "Blueprint · resumen" : "Blueprint · overview", isEs
-      ? "Del boceto al modelo y al recorrido arquitectónico."
-      : "From sketch to model and architectural walkthrough."],
-    ["courtyard", isEs ? "Casa del patio" : "Courtyard house", isEs
-      ? "Ensamblaje de una casa de patio a partir de un dibujo."
-      : "A courtyard house assembling from a hand-drawn sketch."],
-    ["villa", isEs ? "Villa del acantilado" : "Cliff villa", isEs
-      ? "Pabellón de piedra y piscina infinita junto al mar."
-      : "A stone pavilion and infinity pool above the sea."],
-    ["apartment", isEs ? "Apartamento" : "Apartment", isEs
-      ? "Un plano comercial convertido en una vivienda 3D."
-      : "A sales-brochure floor plan turned into a 3D home."],
+    {
+      file: "blueprint-hero.mp4",
+      poster: "blueprint-hero-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Blueprint · resumen" : "Blueprint · overview",
+      caption: isEs
+        ? "Del boceto al modelo y al recorrido arquitectónico."
+        : "From sketch to model and architectural walkthrough.",
+    },
+    {
+      file: "blueprint-courtyard.mp4",
+      poster: "blueprint-courtyard-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Casa del patio" : "Courtyard house",
+      caption: isEs
+        ? "Ensamblaje de una casa de patio a partir de un dibujo."
+        : "A courtyard house assembling from a hand-drawn sketch.",
+    },
+    {
+      file: "blueprint-villa.mp4",
+      poster: "blueprint-villa-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Villa del acantilado" : "Cliff villa",
+      caption: isEs
+        ? "Pabellón de piedra y piscina infinita junto al mar."
+        : "A stone pavilion and infinity pool above the sea.",
+    },
+    {
+      file: "blueprint-apartment.mp4",
+      poster: "blueprint-apartment-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Apartamento" : "Apartment",
+      caption: isEs
+        ? "Un plano comercial convertido en una vivienda 3D."
+        : "A sales-brochure floor plan turned into a 3D home.",
+    },
+    {
+      file: "casa-construccion.mp4",
+      poster: "casa-construccion-poster.webp",
+      width: 720,
+      height: 540,
+      label: isEs ? "Casa Cali · ensamblaje" : "Casa Cali · assembly",
+      caption: isEs
+        ? "La secuencia original de construcción piso a piso."
+        : "The original floor-by-floor construction sequence.",
+    },
   ]
     .map(
-      ([slug, label, caption]) => `                    <figure class="brief-diagram">
-                        <video controls playsinline preload="none" poster="/assets/media/blueprint-${slug}-poster.webp" width="600" height="338" aria-label="${escapeHtml(label)}">
-                            <source src="/assets/media/blueprint-${slug}.mp4" type="video/mp4">
+      ({ file, poster, width, height, label, caption }) => `                    <figure class="brief-diagram">
+                        <video controls playsinline preload="none" poster="/assets/media/${poster}" width="${width}" height="${height}" aria-label="${escapeHtml(label)}">
+                            <source src="/assets/media/${file}" type="video/mp4">
                         </video>
                         <figcaption><strong>${escapeHtml(label)}</strong> · ${escapeHtml(caption)}</figcaption>
                     </figure>`
@@ -817,9 +855,9 @@ function renderLabPage(lang, site, assets) {
             <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
                 <h2 class="brief-section-title"><span class="brief-section-num">01</span><span>${isEs ? "Casa Cali: de plano a edificio" : "Casa Cali: from plan to building"}</span></h2>
                 <figure class="brief-diagram">
-                    <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-poster.webp" width="720" height="540" aria-label="${escapeHtml(videoAlt)}">
-                        <source src="/assets/media/casa-construccion.webm" type="video/webm">
-                        <source src="/assets/media/casa-construccion.mp4" type="video/mp4">
+                    <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-orbita-poster.webp" width="960" height="540" aria-label="${escapeHtml(videoAlt)}">
+                        <source src="/assets/media/casa-construccion-orbita.webm" type="video/webm">
+                        <source src="/assets/media/casa-construccion-orbita.mp4" type="video/mp4">
                     </video>
                     <figcaption>${escapeHtml(videoCaption)}</figcaption>
                 </figure>

@@ -295,6 +295,14 @@ test("bilingual Blender Lab includes the local Blueprint film gallery and archit
     assert.ok(labEs.includes(`src="/${asset}"`), `Spanish lab page missing ${asset}`);
     assert.ok(labEn.includes(`src="/${asset}"`), `English lab page missing ${asset}`);
   }
+  for (const file of ["casa-construccion-orbita.webm", "casa-construccion-orbita.mp4"]) {
+    const asset = `assets/media/${file}`;
+    assert.ok(existsSync(resolve(ROOT, `dist/${asset}`)), `Missing ${asset}`);
+    assert.ok(labEs.includes(`src="/${asset}"`), `Spanish lab page missing ${asset}`);
+    assert.ok(labEn.includes(`src="/${asset}"`), `English lab page missing ${asset}`);
+  }
+  assert.ok(labEs.includes('src="/assets/media/casa-construccion.mp4"'));
+  assert.ok(labEn.includes('src="/assets/media/casa-construccion.mp4"'));
 
   assert.ok(labEs.includes("arquitectura escrita como código"));
   assert.ok(labEs.includes("siete auditorías geométricas"));
