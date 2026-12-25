@@ -9,6 +9,7 @@ Bilingual (ES/EN) systems engineering portfolio and edge telemetry service deplo
 - **Fail-Closed Asset Assembly**: `scripts/build.mjs` builds a strict whitelist `dist/` directory with SHA-256 content-hashed CSS/JS URLs and matching `103` Early Hints.
 - **Typed Edge Worker (`src/worker.ts`)**:
   - `GET /` & `GET /en/`: Responsive WCAG 2.1 AA HTML (strict ES/EN separation).
+  - `GET /notes/` & `GET /en/notes/`: Zero-JS, strict-CSP engineering notes index generated from `content/vault-notes.json` (synced via `make publish-site` in `~/Workspace/engineering-vault`).
   - `curl https://rubenhiguita.dev` (or `Accept: text/plain`): ANSI terminal dossier enriched with cached CI status.
   - `Accept: application/json` / `GET /api/profile`: JSON Resume machine-readable profile.
   - `GET /api/ci`: Edge-cached (`900s`) GitHub Actions telemetry with weak `ETag` (`304`) and fail-closed cache protection against degraded `403` responses.
