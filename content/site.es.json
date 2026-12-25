@@ -124,6 +124,8 @@
     "emailLabel": "Correo electrónico",
     "cvLabel": "CV (PDF)",
     "cvTitle": "Descargar currículum vitae en PDF",
+    "labLabel": "Blender Lab",
+    "labHref": "/lab/",
     "shaLabel": "SHA-256",
     "shaTitle": "Verificar suma SHA-256 del CV en PDF"
   }

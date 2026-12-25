@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -440,5 +440,23 @@ test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal 
   for (const note of manifest.notes) {
     assert.ok(notesEs.includes(note.title), `ES notes missing exported note: ${note.title}`);
     assert.ok(notesEn.includes(note.title), `EN notes missing exported note: ${note.title}`);
+  }
+});
+
+test("blender lab pages are zero-JS, CSP-safe and reference existing media", () => {
+  for (const [label, path, lang] of [
+    ["ES lab", "dist/lab/index.html", "es"],
+    ["EN lab", "dist/en/lab/index.html", "en"],
+  ]) {
+    const html = read(path);
+    assert.ok(html.includes(`<html lang="${lang}">`), `${label} wrong lang`);
+    assert.ok(html.includes('<link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/">'));
+    assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/">'));
+    assert.doesNotMatch(html, /<style[\s>]/i, `${label} must not contain inline <style>`);
+    assert.doesNotMatch(html, /\sstyle=/i, `${label} must not contain inline style=""`);
+    assert.doesNotMatch(html, /<script[\s>]/i, `${label} must remain zero-JS`);
+    for (const m of html.matchAll(/(?:src|poster)="(\/assets\/media\/[^"]+)"/g)) {
+      assert.ok(existsSync(resolve(ROOT, "dist", m[1].slice(1))), `${label} missing ${m[1]}`);
+    }
   }
 });

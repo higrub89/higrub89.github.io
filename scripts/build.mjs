@@ -35,6 +35,7 @@ const PUBLIC_STATIC_WHITELIST = [
   "assets/js/telemetry.js",
   "assets/fonts",
   "assets/images",
+  "assets/media",
   CV_REL_PATH,
 ];
 
@@ -95,7 +96,7 @@ function renderFooter(site) {
   return `        <footer>
             <div class="footer-info">
                 <div class="mono footer-credentials">
-                    MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a> &nbsp;&middot;&nbsp; <a href="/assets/docs/SHA256SUMS" class="footer-link" title="${escapeHtml(site.footer.shaTitle)}">${escapeHtml(site.footer.shaLabel)}</a>
+                    MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a> &nbsp;&middot;&nbsp; <a href="${escapeHtml(site.footer.labHref)}" class="footer-link">${escapeHtml(site.footer.labLabel)}</a> &nbsp;&middot;&nbsp; <a href="/assets/docs/SHA256SUMS" class="footer-link" title="${escapeHtml(site.footer.shaTitle)}">${escapeHtml(site.footer.shaLabel)}</a>
                 </div>
                 <div class="mono footer-copy">
                     ${escapeHtml(site.footer.copy)}
@@ -685,6 +686,100 @@ ${renderFooter(site)}
 `;
 }
 
+function renderLabPage(lang, site, assets) {
+  const isEs = lang === "es";
+  const currentPath = isEs ? "/lab/" : "/en/lab/";
+  const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
+  const esUrl = `${SITE_ORIGIN}/lab/`;
+  const enUrl = `${SITE_ORIGIN}/en/lab/`;
+  const homePath = isEs ? "/" : "/en/";
+  const homeLabel = isEs ? "Inicio" : "Home";
+  const sectionLabel = "Blender Lab";
+  const title = isEs
+    ? "Blender Lab · Edificio generado con código — Rubén Darío Higuita"
+    : "Blender Lab · Building generated from code — Rubén Darío Higuita";
+  const description = isEs
+    ? "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas."
+    : "4-level mixed-use building modeled 100% with Python in Blender: every wall, window and stair step is a script-generated object, checked by 7 automated audits.";
+  const videoAlt = isEs
+    ? "Animación de construcción del edificio piso a piso, de P1 a la terraza P4."
+    : "Floor-by-floor construction animation of the building, from P1 up to the P4 terrace.";
+  const videoCaption = isEs
+    ? "Ensamblaje piso a piso (P1 → P4): losas, muros, carpintería, escalera, contadores y tanques. Render Cycles generado por script."
+    : "Floor-by-floor assembly (P1 → P4): slabs, walls, openings, stairs, meters and tanks. Cycles render driven by a script.";
+  const stills = [
+    ["casa-fachada.webp", isEs ? "Fachada" : "Facade"],
+    ["casa-isometrica.webp", isEs ? "Isométrica completa" : "Full isometric"],
+    ["casa-explotada.webp", isEs ? "Isométrica explotada por niveles" : "Exploded isometric by level"],
+    ["casa-planta-p2.webp", isEs ? "Planta nivel 2" : "Level 2 floor plan"],
+  ]
+    .map(
+      ([file, label]) => `                    <figure class="brief-diagram">
+                        <img src="/assets/media/${file}" alt="${escapeHtml(label)}" width="960" height="720" loading="lazy" decoding="async">
+                        <figcaption>${escapeHtml(label)}</figcaption>
+                    </figure>`
+    )
+    .join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(title)}</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#070807">
+    <link rel="canonical" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="es" href="${esUrl}">
+    <link rel="alternate" hreflang="en" href="${enUrl}">
+    <link rel="alternate" hreflang="x-default" href="${esUrl}">
+    <meta name="description" content="${escapeHtml(description)}">
+    <link rel="preload" href="/assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="${assets.cssPath}">
+</head>
+<body>
+    <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
+    <div class="container">
+        <header class="brief-header">
+            <nav class="breadcrumbs mono" aria-label="${escapeHtml(sectionLabel)}">
+                <a href="${homePath}">${escapeHtml(homeLabel)}</a>
+                <span aria-hidden="true">/</span>
+                <span class="crumb-current" aria-current="page">${escapeHtml(sectionLabel)}</span>
+            </nav>
+            <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">
+                ${renderLangSwitch(lang, "/lab/", "/en/lab/")}
+            </nav>
+        </header>
+        <main id="main">
+            <section class="brief-hero" aria-labelledby="lab-title">
+                <h1 id="lab-title">${escapeHtml(sectionLabel)}</h1>
+                <p class="brief-summary">${escapeHtml(description)}</p>
+            </section>
+            <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
+                <figure class="brief-diagram">
+                    <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-poster.webp" width="720" height="540" aria-label="${escapeHtml(videoAlt)}">
+                        <source src="/assets/media/casa-construccion.webm" type="video/webm">
+                        <source src="/assets/media/casa-construccion.mp4" type="video/mp4">
+                    </video>
+                    <figcaption>${escapeHtml(videoCaption)}</figcaption>
+                </figure>
+                <div class="lab-stills">
+${stills}
+                </div>
+            </section>
+        </main>
+${renderFooter(site)}
+    </div>
+</body>
+</html>
+`;
+}
+
 function render404(assets) {
   return `<!DOCTYPE html>
 <html lang="es">
@@ -841,6 +936,18 @@ function main() {
     renderNotesIndexPage("en", vaultNotes, siteEn, assets),
     drifted,
     "dist/en/notes/index.html"
+  );
+  writeChecked(
+    resolve(DIST, "lab/index.html"),
+    renderLabPage("es", siteEs, assets),
+    drifted,
+    "dist/lab/index.html"
+  );
+  writeChecked(
+    resolve(DIST, "en/lab/index.html"),
+    renderLabPage("en", siteEn, assets),
+    drifted,
+    "dist/en/lab/index.html"
   );
   writeChecked(resolve(DIST, "404.html"), render404(assets), drifted, "dist/404.html");
 

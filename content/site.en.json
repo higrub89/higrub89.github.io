@@ -124,6 +124,8 @@
     "emailLabel": "Email",
     "cvLabel": "CV (PDF)",
     "cvTitle": "Download curriculum vitae (PDF)",
+    "labLabel": "Blender Lab",
+    "labHref": "/en/lab/",
     "shaLabel": "SHA-256",
     "shaTitle": "Verify SHA-256 checksum of the PDF CV"
   }
