@@ -1,0 +1,21 @@
+{
+  "notes": [
+    {
+      "id": "adr-0001",
+      "slug": "adr-0001",
+      "title": "ADR-0001: Vault-as-Code Architecture for Engineering Knowledge",
+      "type": "adr",
+      "domain": "architecture",
+      "tags": [
+        "adr",
+        "obsidian",
+        "knowledge-base"
+      ],
+      "summary": "Adopt a Git-versioned, schema-validated, CLI-and-AI-integrated Vault-as-Code architecture in ~/Workspace/engineering-vault.",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "repo": "engineering-vault",
+      "markdownFile": "adr-0001.md"
+    }
+  ]
+}

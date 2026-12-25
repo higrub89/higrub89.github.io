@@ -407,3 +407,38 @@ test("accessibility landmarks, structured data, manifest, and payload budget", (
     `Core Brotli payload ${coreBrotliBytes} bytes exceeded 14 KiB budget`
   );
 });
+
+test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal hreflang", () => {
+  const generatedTs = read("src/generated-assets.ts");
+  const cssMatch = generatedTs.match(/CSS_ASSET_PATH = "([^"]+)"/);
+  assert.ok(cssMatch?.[1], "Missing CSS_ASSET_PATH");
+
+  const notesEs = read("dist/notes/index.html");
+  const notesEn = read("dist/en/notes/index.html");
+  const manifest = JSON.parse(read("content/vault-notes.json"));
+  assert.ok(Array.isArray(manifest.notes), "content/vault-notes.json must expose notes array");
+
+  for (const [label, html] of [
+    ["ES notes", notesEs],
+    ["EN notes", notesEn],
+  ]) {
+    assert.ok(html.includes(`href="${cssMatch[1]}"`), `${label} missing exact CSS version`);
+    assert.ok(html.includes('<main id="main">'), `${label} missing <main id="main">`);
+    assert.ok(
+      html.includes('<link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/notes/">'),
+      `${label} missing hreflang="es"`
+    );
+    assert.ok(
+      html.includes('<link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/notes/">'),
+      `${label} missing hreflang="en"`
+    );
+    assert.doesNotMatch(html, /<style[\s>]/i, `${label} must not contain inline <style>`);
+    assert.doesNotMatch(html, /\sstyle=/i, `${label} must not contain inline style=""`);
+    assert.doesNotMatch(html, /<script[\s>]/i, `${label} must remain zero-JS`);
+  }
+
+  for (const note of manifest.notes) {
+    assert.ok(notesEs.includes(note.title), `ES notes missing exported note: ${note.title}`);
+    assert.ok(notesEn.includes(note.title), `EN notes missing exported note: ${note.title}`);
+  }
+});

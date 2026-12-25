@@ -8,7 +8,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -590,6 +590,101 @@ ${renderFooter(site)}
 `;
 }
 
+function renderNotesIndexPage(lang, notes, site, assets) {
+  const isEs = lang === "es";
+  const currentPath = isEs ? "/notes/" : "/en/notes/";
+  const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
+  const esUrl = `${SITE_ORIGIN}/notes/`;
+  const enUrl = `${SITE_ORIGIN}/en/notes/`;
+  const homePath = isEs ? "/" : "/en/";
+  const homeLabel = isEs ? "Inicio" : "Home";
+  const sectionLabel = isEs ? "Notas" : "Notes";
+  const title = isEs
+    ? "Notas de Ingeniería — Rubén Darío Higuita"
+    : "Engineering Notes — Rubén Darío Higuita";
+  const description = isEs
+    ? "ADRs, runbooks y notas técnicas seleccionadas del Vault-as-Code."
+    : "Selected ADRs, runbooks, and technical notes from the Vault-as-Code.";
+  const emptyMsg = isEs
+    ? "No hay notas públicas exportadas todavía."
+    : "No public notes exported yet.";
+
+  const cardsHtml =
+    notes.length === 0
+      ? `                <p class="brief-summary">${escapeHtml(emptyMsg)}</p>`
+      : notes
+          .map((note) => {
+            const tags = (Array.isArray(note.tags) ? note.tags : [])
+              .map((tag) => `                        <span class="spec">${escapeHtml(tag)}</span>`)
+              .join("\n");
+            const summary = note.summary
+              ? `\n                    <p>${escapeHtml(note.summary)}</p>`
+              : "";
+            return `                <article class="invariant-card">
+                    <div class="brief-meta-bar">
+                        <span class="brief-badge mono">${escapeHtml(note.type || "note")} · ${escapeHtml(note.domain || "systems")}</span>
+                        <span class="mono footer-copy">${escapeHtml(note.updated || note.created || "")}</span>
+                    </div>
+                    <h3>${escapeHtml(note.title || note.id)}</h3>${summary}
+                    <div class="project-specs">
+${tags}
+                    </div>
+                </article>`;
+          })
+          .join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(title)}</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#070807">
+    <link rel="canonical" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="es" href="${esUrl}">
+    <link rel="alternate" hreflang="en" href="${enUrl}">
+    <link rel="alternate" hreflang="x-default" href="${esUrl}">
+    <meta name="description" content="${escapeHtml(description)}">
+    <link rel="preload" href="/assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="${assets.cssPath}">
+</head>
+<body>
+    <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
+    <div class="container">
+        <header class="brief-header">
+            <nav class="breadcrumbs mono" aria-label="${escapeHtml(sectionLabel)}">
+                <a href="${homePath}">${escapeHtml(homeLabel)}</a>
+                <span aria-hidden="true">/</span>
+                <span class="crumb-current" aria-current="page">${escapeHtml(sectionLabel)}</span>
+            </nav>
+            <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">
+                ${renderLangSwitch(lang, "/notes/", "/en/notes/")}
+            </nav>
+        </header>
+        <main id="main">
+            <section class="brief-hero" aria-labelledby="notes-title">
+                <h1 id="notes-title">${escapeHtml(sectionLabel)}</h1>
+                <p class="brief-summary">${escapeHtml(description)}</p>
+            </section>
+            <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
+                <div class="invariants-grid">
+${cardsHtml}
+                </div>
+            </section>
+        </main>
+${renderFooter(site)}
+    </div>
+</body>
+</html>
+`;
+}
+
 function render404(assets) {
   return `<!DOCTYPE html>
 <html lang="es">
@@ -704,6 +799,10 @@ function main() {
   const siteEn = JSON.parse(readFileSync(resolve(ROOT, "content/site.en.json"), "utf8"));
   const projectsEs = JSON.parse(readFileSync(resolve(ROOT, "content/projects.es.json"), "utf8"));
   const projectsEn = JSON.parse(readFileSync(resolve(ROOT, "content/projects.en.json"), "utf8"));
+  const vaultNotesPath = resolve(ROOT, "content/vault-notes.json");
+  const vaultNotes = existsSync(vaultNotesPath)
+    ? JSON.parse(readFileSync(vaultNotesPath, "utf8")).notes ?? []
+    : [];
 
   const generatedAssetsContent = renderGeneratedAssetsTs(assets);
   const sitemapContent = renderSitemap(projectsEs);
@@ -731,6 +830,18 @@ function main() {
 
   writeChecked(resolve(DIST, "index.html"), renderPage(siteEs, assets), drifted, "dist/index.html");
   writeChecked(resolve(DIST, "en/index.html"), renderPage(siteEn, assets), drifted, "dist/en/index.html");
+  writeChecked(
+    resolve(DIST, "notes/index.html"),
+    renderNotesIndexPage("es", vaultNotes, siteEs, assets),
+    drifted,
+    "dist/notes/index.html"
+  );
+  writeChecked(
+    resolve(DIST, "en/notes/index.html"),
+    renderNotesIndexPage("en", vaultNotes, siteEn, assets),
+    drifted,
+    "dist/en/notes/index.html"
+  );
   writeChecked(resolve(DIST, "404.html"), render404(assets), drifted, "dist/404.html");
 
   for (const proj of projectsEs.projects) {
