@@ -95,6 +95,12 @@ export function renderCliDossier(
     `${ANSI.gold}  ${linksHeading}${ANSI.reset}`,
     "  Web (ES)   https://rubenhiguita.dev/",
     "  Web (EN)   https://rubenhiguita.dev/en/",
+    isEs
+      ? "  Lab 3D     https://rubenhiguita.dev/lab/"
+      : "  3D Lab     https://rubenhiguita.dev/en/lab/",
+    isEs
+      ? "  Notas      https://rubenhiguita.dev/notes/"
+      : "  Notes      https://rubenhiguita.dev/en/notes/",
     "  CV (PDF)   https://rubenhiguita.dev/cv",
     "  SHA-256    https://rubenhiguita.dev/assets/docs/SHA256SUMS",
     "  CI JSON    https://rubenhiguita.dev/api/ci",
@@ -240,6 +246,8 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
       endpoints: {
         ci: "https://rubenhiguita.dev/api/ci",
         health: "https://rubenhiguita.dev/api/health",
+        lab: isEs ? "https://rubenhiguita.dev/lab/" : "https://rubenhiguita.dev/en/lab/",
+        notes: isEs ? "https://rubenhiguita.dev/notes/" : "https://rubenhiguita.dev/en/notes/",
         cv: "https://rubenhiguita.dev/cv",
         cvSha256: "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
         sshKeys: "https://rubenhiguita.dev/keys",

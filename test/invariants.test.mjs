@@ -407,6 +407,10 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   for (const requiredUrl of [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
+    "https://rubenhiguita.dev/lab/",
+    "https://rubenhiguita.dev/en/lab/",
+    "https://rubenhiguita.dev/notes/",
+    "https://rubenhiguita.dev/en/notes/",
     "https://rubenhiguita.dev/cv",
     "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
@@ -416,19 +420,21 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   }
 });
 
-test("sitemap.xml contains all 12 canonical URLs with reciprocal hreflang", () => {
+test("sitemap.xml contains all 14 canonical URLs with reciprocal hreflang", () => {
   const rootSitemap = read("sitemap.xml");
   const distSitemap = read("dist/sitemap.xml");
   assert.equal(distSitemap, rootSitemap, "dist/sitemap.xml drifted from root sitemap.xml");
 
   const locMatches = [...distSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 12, `Expected 12 URLs in sitemap.xml, found ${locMatches.length}`);
+  assert.equal(locMatches.length, 14, `Expected 14 URLs in sitemap.xml, found ${locMatches.length}`);
 
   const expectedUrls = [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
     "https://rubenhiguita.dev/lab/",
     "https://rubenhiguita.dev/en/lab/",
+    "https://rubenhiguita.dev/notes/",
+    "https://rubenhiguita.dev/en/notes/",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/en/projects/${slug}/`),
   ];
@@ -447,7 +453,10 @@ test("sitemap.xml contains all 12 canonical URLs with reciprocal hreflang", () =
   assert.ok(distSitemap.includes('hreflang="es" href="https://rubenhiguita.dev/lab/"'));
   assert.ok(distSitemap.includes('hreflang="en" href="https://rubenhiguita.dev/en/lab/"'));
   assert.ok(distSitemap.includes('hreflang="x-default" href="https://rubenhiguita.dev/lab/"'));
-  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-25<\/lastmod>/);
+  assert.ok(distSitemap.includes('hreflang="es" href="https://rubenhiguita.dev/notes/"'));
+  assert.ok(distSitemap.includes('hreflang="en" href="https://rubenhiguita.dev/en/notes/"'));
+  assert.ok(distSitemap.includes('hreflang="x-default" href="https://rubenhiguita.dev/notes/"'));
+  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-26<\/lastmod>/);
 });
 
 test("accessibility landmarks, structured data, manifest, and payload budget", () => {

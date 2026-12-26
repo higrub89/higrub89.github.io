@@ -3,8 +3,8 @@
  * Deterministic static site builder for rubenhiguita.dev
  * - Assembles a fail-closed, whitelist-only `dist/` directory for Cloudflare Workers Assets
  * - Computes SHA-256 content hashes for CSS & JS cache-busting and CV PDF verification
- * - Renders dist/index.html (ES), dist/en/index.html (EN), 8 bilingual Architecture Briefs, and dist/404.html
- * - Synchronizes sitemap.xml (10 canonical URLs with reciprocal hreflang) and src/generated-assets.ts
+ * - Renders 15 static HTML pages (ES/EN landings, 8 Architecture Briefs, ES/EN Blender Lab, ES/EN Notes, and 404)
+ * - Synchronizes sitemap.xml (14 canonical URLs with reciprocal hreflang) and src/generated-assets.ts
  */
 
 import { createHash } from "node:crypto";
@@ -1057,12 +1057,22 @@ function renderSitemapUrl(loc, esHref, enHref, priority, lastmod = SITEMAP_LASTM
   </url>`;
 }
 
-function renderSitemap(projectsEs) {
+function resolveNotesLastmod(notes) {
+  const dates = notes
+    .map((n) => n.updated || n.created)
+    .filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  return dates.at(-1) || "2026-12-25";
+}
+
+function renderSitemap(projectsEs, notesLastmod) {
   const entries = [
     renderSitemapUrl(`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "1.0"),
     renderSitemapUrl(`${SITE_ORIGIN}/en/`, `${SITE_ORIGIN}/`, `${SITE_ORIGIN}/en/`, "0.9"),
-    renderSitemapUrl(`${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-25"),
-    renderSitemapUrl(`${SITE_ORIGIN}/en/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-25"),
+    renderSitemapUrl(`${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-26"),
+    renderSitemapUrl(`${SITE_ORIGIN}/en/lab/`, `${SITE_ORIGIN}/lab/`, `${SITE_ORIGIN}/en/lab/`, "0.7", "2026-12-26"),
+    renderSitemapUrl(`${SITE_ORIGIN}/notes/`, `${SITE_ORIGIN}/notes/`, `${SITE_ORIGIN}/en/notes/`, "0.7", notesLastmod),
+    renderSitemapUrl(`${SITE_ORIGIN}/en/notes/`, `${SITE_ORIGIN}/notes/`, `${SITE_ORIGIN}/en/notes/`, "0.7", notesLastmod),
   ];
 
   for (const proj of projectsEs.projects) {
@@ -1163,7 +1173,7 @@ function main() {
     : [];
 
   const generatedAssetsContent = renderGeneratedAssetsTs(assets);
-  const sitemapContent = renderSitemap(projectsEs);
+  const sitemapContent = renderSitemap(projectsEs, resolveNotesLastmod(vaultNotes));
   const sha256SumsContent = `${cvSha256}  ${CV_FILENAME}\n`;
   const drifted = [];
 
@@ -1272,8 +1282,9 @@ function main() {
     return;
   }
 
+  const pageCount = 7 + projectsEs.projects.length + projectsEn.projects.length;
   console.log(
-    `Built fail-closed dist/ (10 pages, 4 SVGs, CV+SHA256SUMS) and src/generated-assets.ts (css=${cssHash}, js=${jsHash}).`
+    `Built fail-closed dist/ (${pageCount} pages, 4 SVGs, CV+SHA256SUMS) and src/generated-assets.ts (css=${cssHash}, js=${jsHash}).`
   );
 }
 

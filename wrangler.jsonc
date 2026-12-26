@@ -33,6 +33,16 @@
       "/",
       "/en",
       "/en/",
+      "/proyectos/*",
+      "/en/projects/*",
+      "/lab",
+      "/lab/*",
+      "/en/lab",
+      "/en/lab/*",
+      "/notes",
+      "/notes/*",
+      "/en/notes",
+      "/en/notes/*",
       "/api/*"
     ]
   }

@@ -43,7 +43,7 @@ variable "email_routing_destination" {
 }
 
 variable "enable_r2_files" {
-  description = "Enable Cloudflare R2 bucket and custom domain for files.<domain>. Keep false until R2 is activated in the Cloudflare Dashboard."
+  description = "Manage the live Cloudflare R2 bucket and custom domain for files.<domain> in OpenTofu. Keep false until imported via imports.tf."
   type        = bool
   default     = false
 }

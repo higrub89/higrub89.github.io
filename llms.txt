@@ -27,6 +27,13 @@
 - [Ficha de Arquitectura de Minishell POSIX](https://rubenhiguita.dev/proyectos/minishell/): Intérprete UNIX en C99 con canalización de 4 etapas, árbol AST, señales seguras y auditoría Valgrind.
 - [Ficha de Arquitectura de Philosophers](https://rubenhiguita.dev/proyectos/philosophers/): Motor concurrente en C99 con `pthreads`, prevención de bloqueos mutuos, temporización en microsegundos y verificación TSan/Helgrind.
 
+## Blender Lab & Engineering Notes
+
+- [Blender Lab (Spanish)](https://rubenhiguita.dev/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
+- [Blender Lab (English)](https://rubenhiguita.dev/en/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
+- [Notas de Ingeniería (Spanish)](https://rubenhiguita.dev/notes/): ADRs, runbooks y notas técnicas seleccionadas del Vault-as-Code.
+- [Engineering Notes (English)](https://rubenhiguita.dev/en/notes/): Selected ADRs, runbooks, and technical notes from the Vault-as-Code.
+
 ## Source Repositories
 
 - [Webserv Repository](https://github.com/higrub89/webserv): C++98 HTTP/1.1 server (42 Madrid 125/100 Bonus).

@@ -1,11 +1,11 @@
-# Cloudflare R2 Object Storage & Custom Domain (Phase B — opt-in).
+# Cloudflare R2 Object Storage & Custom Domain (Phase B — live, brownfield opt-in).
 #
-# Prerequisite: R2 requires one-time activation in the Cloudflare Dashboard
-# (free tier: 10 GB/month storage, 0 EUR egress). Keep var.enable_r2_files = false
-# until activation is complete. Until then, /cv and SHA256SUMS are served directly
-# from the Worker's static edge bundle.
+# Status: rubenhiguita-files and files.rubenhiguita.dev are already active in
+# production (free tier: 10 GB-month/month Standard storage, 0 EUR egress, r2.dev
+# disabled). Keep var.enable_r2_files = false until the live bucket is imported
+# into OpenTofu state via imports.tf, then set TF_VAR_enable_r2_files=true.
 #
-# Once enabled:
+# Live resources:
 #   - Bucket:        rubenhiguita-files (location = "WEUR", Standard class)
 #   - Custom Domain: files.rubenhiguita.dev (TLS >= 1.3)
 

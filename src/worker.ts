@@ -391,7 +391,10 @@ export default {
       }
 
       const assetResponse = await env.ASSETS.fetch(request);
-      const extraHeaders: Record<string, string> = { Vary: "Accept, User-Agent" };
+      const extraHeaders: Record<string, string> = {};
+      if (isLandingPath) {
+        extraHeaders.Vary = "Accept, User-Agent";
+      }
       if (isLabPath(pathname)) {
         extraHeaders["Content-Security-Policy"] = LAB_CONTENT_SECURITY_POLICY;
       }
