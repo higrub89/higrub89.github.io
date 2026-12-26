@@ -1,4 +1,4 @@
-.PHONY: all build check types typecheck test test-invariants test-worker verify dev clean
+.PHONY: all build check types typecheck test test-invariants test-worker verify dev clean media-audit media-help
 
 all: build test
 
@@ -30,3 +30,9 @@ dev:
 
 clean:
 	rm -rf /tmp/cf-dist-check
+
+media-audit:
+	node scripts/media-publish.mjs --audit
+
+media-help:
+	node scripts/media-publish.mjs --help

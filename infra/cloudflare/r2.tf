@@ -28,3 +28,40 @@ resource "cloudflare_r2_custom_domain" "files" {
   min_tls     = "1.3"
   zone_id     = var.cloudflare_zone_id
 }
+
+resource "cloudflare_r2_bucket_cors" "files" {
+  count = var.enable_r2_files ? 1 : 0
+
+  account_id  = var.cloudflare_account_id
+  bucket_name = cloudflare_r2_bucket.files[0].name
+
+  rules = [
+    {
+      id = "allow-portfolio-read"
+
+      allowed = {
+        origins = [
+          "https://${var.domain}",
+          "http://127.0.0.1:8787",
+          "http://localhost:8787",
+        ]
+        methods = ["GET", "HEAD"]
+        headers = [
+          "Range",
+          "If-None-Match",
+          "If-Modified-Since",
+          "Origin",
+        ]
+      }
+
+      expose_headers = [
+        "Content-Length",
+        "Content-Type",
+        "ETag",
+        "Accept-Ranges",
+        "Content-Range",
+      ]
+      max_age_seconds = 86400
+    }
+  ]
+}

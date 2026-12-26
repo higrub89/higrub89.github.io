@@ -31,6 +31,10 @@
 
 - [Blender Lab (Spanish)](https://rubenhiguita.dev/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
 - [Blender Lab (English)](https://rubenhiguita.dev/en/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
+- [Casa Cali 3D Studio (Spanish)](https://rubenhiguita.dev/lab/casa-cali/): Interactive WebGL studio with 4 hotspots, day/blue-hour lighting study, and curated Cycles renders.
+- [Casa Cali 3D Studio (English)](https://rubenhiguita.dev/en/lab/casa-cali/): Interactive WebGL studio with 4 hotspots, day/blue-hour lighting study, and curated Cycles renders.
+- [Blueprint Procedural Engine (Spanish)](https://rubenhiguita.dev/lab/blueprint/): Python/Blender architecture-as-code pipeline with 7 automated geometry audits and 6 assembly films.
+- [Blueprint Procedural Engine (English)](https://rubenhiguita.dev/en/lab/blueprint/): Python/Blender architecture-as-code pipeline with 7 automated geometry audits and 6 assembly films.
 - [Notas de Ingeniería (Spanish)](https://rubenhiguita.dev/notes/): ADRs, runbooks y notas técnicas seleccionadas del Vault-as-Code.
 - [Engineering Notes (English)](https://rubenhiguita.dev/en/notes/): Selected ADRs, runbooks, and technical notes from the Vault-as-Code.
 

@@ -14,6 +14,29 @@
   },
   "statusBadge": "MADRID · SISTEMAS DE DEFENSA Y EMBEBIDOS",
   "langSwitchLabel": "Selector de idioma",
+  "nav": {
+    "ariaLabel": "Navegación principal",
+    "items": [
+      { "id": "systems", "label": "Sistemas", "href": "/" },
+      { "id": "lab", "label": "Espacios 3D", "href": "/lab/" },
+      { "id": "notes", "label": "Notas", "href": "/notes/" },
+      { "id": "cv", "label": "CV", "href": "/cv" }
+    ]
+  },
+  "showcase": {
+    "badge": "ESPACIOS 3D · BLENDER & PYTHON",
+    "title": "Casa Cali: arquitectura como código",
+    "description": "Edificio mixto de 4 niveles generado 100% con Python en Blender. Cada muro, losa y peldaño es un objeto independiente validado por 7 auditorías geométricas y explorado en WebGL.",
+    "videoPoster": "casa-construccion-orbita-poster.webp",
+    "videoWebm": "casa-construccion-orbita.webm",
+    "videoMp4": "casa-construccion-orbita.mp4",
+    "videoAlt": "Órbita del edificio Casa Cali ensamblándose piso a piso antes de pasar a iluminación nocturna.",
+    "metrics": ["4 niveles", "292.89 m²", "7 auditorías", "3D WebGL"],
+    "primaryCta": "Explorar Casa Cali 3D",
+    "primaryHref": "/lab/casa-cali/",
+    "secondaryCta": "Ver todos los espacios",
+    "secondaryHref": "/lab/"
+  },
   "statement": [
     "Ingeniería que combina una década de experiencia electromecánica de alto rendimiento con desarrollo de software de bajo nivel en <span>C/C++</span> y <span>POSIX</span>.",
     "Formado en el diagnóstico de fallos mecánicos bajo tolerancias extremas, aplico la misma disciplina al software: <span>gestión de memoria determinista</span>, cero condiciones de carrera y código auditable de principio a fin."

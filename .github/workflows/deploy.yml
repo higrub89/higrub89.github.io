@@ -38,6 +38,9 @@ jobs:
       - name: Run build drift check, TypeScript check, invariants & Workers runtime tests
         run: npm test
 
+      - name: Audit R2 media manifest budgets
+        run: node scripts/media-publish.mjs --audit
+
       - name: Dry-run Wrangler bundle
         run: npm run deploy:dry
 
@@ -68,7 +71,7 @@ jobs:
           }
 
           # Public whitelisted routes must return 200
-          for p in / /en/ /lab/ /en/lab/ /notes/ /en/notes/ /proyectos/webserv/ /en/projects/webserv/ /proyectos/inception/ /proyectos/minishell/ /proyectos/philosophers/ /api/health /api/profile /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/css/lab-viewer.css /assets/js/telemetry.js /assets/js/lab-viewer.js /assets/js/model-viewer.min.js /assets/docs/SHA256SUMS /assets/images/icons.svg /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png /assets/fonts/cinzel-latin.woff2 /assets/fonts/inter-latin.woff2 /assets/fonts/jetbrains-mono-latin.woff2; do
+          for p in / /en/ /lab/ /en/lab/ /lab/casa-cali/ /en/lab/casa-cali/ /lab/blueprint/ /en/lab/blueprint/ /notes/ /en/notes/ /proyectos/webserv/ /en/projects/webserv/ /proyectos/inception/ /proyectos/minishell/ /proyectos/philosophers/ /api/health /api/profile /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/css/lab-viewer.css /assets/js/telemetry.js /assets/js/lab-viewer.js /assets/js/model-viewer.min.js /assets/docs/SHA256SUMS /assets/images/icons.svg /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png /assets/fonts/cinzel-latin.woff2 /assets/fonts/inter-latin.woff2 /assets/fonts/jetbrains-mono-latin.woff2; do
             check_code "$p" "200"
           done
 
@@ -77,12 +80,23 @@ jobs:
           echo "$cv_headers" | grep -qi "^HTTP/.* 302"
           echo "$cv_headers" | grep -qi "^location: https://files\.rubenhiguita\.dev/cv-ruben-higuita\.pdf"
 
-          # Scoped CSP on /lab/ and strict CSP on /notes/
+          # Scoped CSP on /lab/ and /lab/casa-cali/, strict CSP on /notes/
           lab_headers=$(curl -sI -A "Mozilla/5.0" http://127.0.0.1:8787/lab/)
           echo "$lab_headers" | grep -qi "content-security-policy:.*wasm-unsafe-eval"
+          echo "$lab_headers" | grep -qi "content-security-policy:.*https://files\.rubenhiguita\.dev"
           echo "$lab_headers" | grep -qi "^link:.*obsidian\.css?v="
           if echo "$lab_headers" | grep -qi "unsafe-inline"; then
             echo "Unexpected unsafe-inline in /lab/ CSP"
+            exit 1
+          fi
+
+          casa_headers=$(curl -sI -A "Mozilla/5.0" http://127.0.0.1:8787/lab/casa-cali/)
+          echo "$casa_headers" | grep -qi "^HTTP/.* 200"
+          echo "$casa_headers" | grep -qi "content-security-policy:.*wasm-unsafe-eval"
+          echo "$casa_headers" | grep -qi "content-security-policy:.*https://files\.rubenhiguita\.dev"
+          echo "$casa_headers" | grep -qi "^link:.*obsidian\.css?v="
+          if echo "$casa_headers" | grep -qi "unsafe-inline"; then
+            echo "Unexpected unsafe-inline in /lab/casa-cali/ CSP"
             exit 1
           fi
 
@@ -283,6 +297,17 @@ jobs:
             echo "Production /lab/ CSP regression detected"
             exit 1
           fi
+
+          for space_path in /lab/casa-cali/ /lab/blueprint/; do
+            prod_space_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" "https://rubenhiguita.dev${space_path}")
+            echo "$prod_space_headers" | grep -qi "^HTTP/.* 200"
+            echo "$prod_space_headers" | grep -qi "content-security-policy:.*wasm-unsafe-eval"
+            echo "$prod_space_headers" | grep -qi "content-security-policy:.*https://files\.rubenhiguita\.dev"
+            if echo "$prod_space_headers" | grep -qi "unsafe-inline"; then
+              echo "Production ${space_path} CSP regression detected"
+              exit 1
+            fi
+          done
 
           prod_notes_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" https://rubenhiguita.dev/notes/)
           echo "$prod_notes_headers" | grep -qi "^HTTP/.* 200"

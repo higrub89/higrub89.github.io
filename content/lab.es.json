@@ -1,0 +1,320 @@
+{
+  "lang": "es",
+  "locale": "es_ES",
+  "altLocale": "en_US",
+  "lastmod": "2026-12-26",
+  "homePath": "/",
+  "homeLabel": "Inicio",
+  "sectionLabel": "Blender Lab",
+  "labPath": "/lab/",
+  "esLabPath": "/lab/",
+  "enLabPath": "/en/lab/",
+  "index": {
+    "title": "Blender Lab · Edificio generado con código — Rubén Darío Higuita",
+    "description": "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas.",
+    "heroHeading": "Blender Lab",
+    "catalogHeading": "Espacios 3D",
+    "catalogIntro": "Dos recorridos independientes: el estudio interactivo WebGL de Casa Cali y el motor procedural Blueprint.",
+    "spaces": [
+      {
+        "id": "casa-cali",
+        "badge": "WEBGL · AR · CYCLES",
+        "title": "Casa Cali · Manuela Beltrán",
+        "summary": "Visor 3D interactivo con 4 puntos de interés, estudio lumínico día / hora azul y galería de renders Cycles.",
+        "poster": "casa-isometrica.webp",
+        "posterAlt": "Vista isométrica de Casa Cali generada por código en Blender",
+        "metrics": ["4 niveles", "292.89 m²", "7 × 15 m"],
+        "cta": "Abrir estudio 3D",
+        "href": "/lab/casa-cali/"
+      },
+      {
+        "id": "blueprint",
+        "badge": "PYTHON · PROCEDURAL",
+        "title": "Blueprint · Arquitectura como código",
+        "summary": "Pipeline que convierte bocetos y planos en escenas de Blender auditadas, con 7 comprobaciones geométricas y películas de ensamblaje.",
+        "poster": "blueprint-hero-poster.webp",
+        "posterAlt": "Resumen visual del motor procedural Blueprint en Blender",
+        "metrics": ["7 auditorías", "6 películas", "Python"],
+        "cta": "Explorar Blueprint",
+        "href": "/lab/blueprint/"
+      }
+    ],
+    "sections": {
+      "overview": "Casa Cali: de plano a edificio",
+      "viewer": "Explora el edificio",
+      "beforeAfter": "Estudio lumínico · Día y Hora Azul",
+      "blueprint": "Blueprint: arquitectura escrita como código"
+    }
+  },
+  "casaCali": {
+    "slug": "casa-cali",
+    "esPath": "/lab/casa-cali/",
+    "enPath": "/en/lab/casa-cali/",
+    "breadcrumb": "Casa Cali",
+    "title": "Casa Cali 3D · Visor WebGL y Renders Cycles — Rubén Darío Higuita",
+    "description": "Estudio interactivo 3D de Casa Manuela Beltrán en Cali (7 × 15 m, 4 niveles, 292.89 m²): visor GLB con hotspots, estudio lumínico día/hora azul y renders Cycles.",
+    "badge": "WEBGL · CYCLES · 7 × 15 M",
+    "heading": "Casa Cali: de plano a edificio",
+    "orbitVideo": {
+      "webm": "casa-construccion-orbita.webm",
+      "mp4": "casa-construccion-orbita.mp4",
+      "poster": "casa-construccion-orbita-poster.webp",
+      "width": 960,
+      "height": 540,
+      "alt": "Animación del edificio ensamblándose por niveles mientras la cámara orbita alrededor de la casa.",
+      "caption": "Ensamblaje piso a piso (24 fps): losas, muros, carpintería y terraza aparecen antes de la transición a iluminación nocturna cálida."
+    },
+    "stills": [
+      {
+        "file": "casa-fachada.webp",
+        "label": "Fachada",
+        "meta": "Cycles · Día · 960×720",
+        "caption": "Alzado principal del lote de 7 × 15 m con iluminación diurna natural."
+      },
+      {
+        "file": "casa-isometrica.webp",
+        "label": "Isométrica completa",
+        "meta": "Cycles · Día · 960×720",
+        "caption": "Volumetría integral de los 4 niveles y la cubierta habitable."
+      },
+      {
+        "file": "casa-explotada.webp",
+        "label": "Isométrica explotada por niveles",
+        "meta": "Cycles · Diagrama · 960×720",
+        "caption": "Despiece por plantas: local P1, apartamentos P2/P3 y terraza BBQ."
+      },
+      {
+        "file": "casa-planta-p2.webp",
+        "label": "Planta nivel 2",
+        "meta": "Ortogonal · P2 · 960×720",
+        "caption": "Distribución interior de los apartamentos 201 y 202."
+      }
+    ],
+    "viewer": {
+      "heading": "Explora el edificio",
+      "title": "Proyecto Casa Manuela Beltrán",
+      "subtitle": "Cra. 26Q #108-29 · Cali · 7 × 15 m",
+      "modelSrc": "manuela-beltran-cali.glb",
+      "posterSrc": "casa-isometrica.webp",
+      "modelAlt": "Modelo 3D interactivo del edificio Casa Manuela Beltrán en Cali",
+      "controls": {
+        "context": "Vecinos",
+        "rotate": "Girar",
+        "rotateTitle": "Activar o pausar el giro automático",
+        "hotspots": "Puntos",
+        "hotspotsTitle": "Mostrar u ocultar puntos de interés 3D",
+        "fullscreen": "Pantalla completa",
+        "fullscreenTitle": "Expandir visor a pantalla completa",
+        "info": "Datos"
+      },
+      "infoPanel": {
+        "title": "Áreas útiles estimadas",
+        "note": "Medidas provisionales pendientes de verificación en obra.",
+        "rows": [
+          { "label": "Local P1 + baño y bodega", "value": "69.68 m²" },
+          { "label": "Apartamento 201 · P2", "value": "37.83 m²" },
+          { "label": "Apartamento 202 · P2", "value": "31.45 m²" },
+          { "label": "Apartamento 301 · P3", "value": "37.83 m²" },
+          { "label": "Apartamento 302 · P3", "value": "31.45 m²" },
+          { "label": "Terraza BBQ y lavaderos · P4", "value": "71.84 m²" }
+        ],
+        "totalLabel": "Total construido cubierto",
+        "totalValue": "292.89 m²"
+      },
+      "hotspots": [
+        {
+          "slot": "hotspot-p1",
+          "position": "0m 1.6m 6.2m",
+          "normal": "0m 0m 1m",
+          "orbit": "0deg 84deg 24m",
+          "target": "0m 1.8m 3m",
+          "label": "Local P1 · 69.68 m²"
+        },
+        {
+          "slot": "hotspot-201",
+          "position": "-1.6m 4.4m 4.8m",
+          "normal": "-0.3m 0.2m 0.9m",
+          "orbit": "-22deg 74deg 24m",
+          "target": "-1m 4.4m 2m",
+          "label": "Apto 201 · 37.83 m²"
+        },
+        {
+          "slot": "hotspot-bbq",
+          "position": "0.6m 9.8m 3.8m",
+          "normal": "0m 1m 0.2m",
+          "orbit": "28deg 44deg 19m",
+          "target": "0.6m 9.8m 3.8m",
+          "label": "Terraza BBQ · 71.84 m²"
+        },
+        {
+          "slot": "hotspot-facade",
+          "position": "1.8m 6.8m 6.4m",
+          "normal": "0m 0m 1m",
+          "orbit": "12deg 80deg 28m",
+          "target": "0m 5.2m 0.5m",
+          "label": "Fachada · 7 × 15 m"
+        }
+      ],
+      "arLabel": "📱 Ver sobre tu mesa (AR)",
+      "fallback": "El visor 3D no pudo iniciarse en este navegador (WebGL no disponible). Puedes ver las vistas estáticas arriba.",
+      "hint": "Arrastra para girar 360° · Pellizca para acercar",
+      "cameraGroupLabel": "Vistas de cámara",
+      "cameras": [
+        { "label": "Isométrica", "orbit": "34deg 66deg 34m", "target": "0m 4.8m 0.5m", "active": true },
+        { "label": "Fachada", "orbit": "0deg 84deg 30m", "target": "0m 5m 0m", "active": false },
+        { "label": "Terraza BBQ", "orbit": "28deg 44deg 19m", "target": "0.6m 9.8m 3.8m", "active": false },
+        { "label": "Desde arriba", "orbit": "0deg 14deg 36m", "target": "0m 4.5m 0m", "active": false }
+      ],
+      "moodGroupLabel": "Iluminación",
+      "moods": [
+        { "id": "day", "label": "☀ Día", "active": false },
+        { "id": "dusk", "label": "🌅 Atardecer", "active": true },
+        { "id": "night", "label": "🌙 Noche", "active": false }
+      ]
+    },
+    "beforeAfter": {
+      "heading": "Estudio lumínico · Día y Hora Azul",
+      "intro": "Estudio fotométrico en Cycles sobre el volumen de 7 × 15 m: desliza para comparar la materialidad diurna frente a la atmósfera arquitectónica en hora azul.",
+      "compareAriaLabel": "Comparador interactivo entre iluminación diurna y hora azul",
+      "rangeAriaLabel": "Deslizar entre vista diurna y vista nocturna",
+      "labelLeft": "Día",
+      "labelRight": "Hora azul",
+      "pairs": [
+        {
+          "id": "facade",
+          "label": "Fachada",
+          "day": "casa-fachada.webp",
+          "night": "casa-noche-fachada.webp",
+          "dayAlt": "Fachada de Casa Cali en iluminación diurna",
+          "nightAlt": "Fachada de Casa Cali en iluminación nocturna hora azul"
+        },
+        {
+          "id": "isometric",
+          "label": "Isométrica",
+          "day": "casa-isometrica.webp",
+          "night": "casa-noche-isometrica.webp",
+          "dayAlt": "Vista isométrica diurna de Casa Cali",
+          "nightAlt": "Vista isométrica nocturna hora azul de Casa Cali"
+        }
+      ],
+      "nightStills": [
+        {
+          "file": "casa-noche-fachada.webp",
+          "label": "Fachada nocturna",
+          "meta": "Cycles · Hora azul · 960×720",
+          "caption": "Iluminación cálida interior contrastada con cielo en hora azul."
+        },
+        {
+          "file": "casa-noche-isometrica.webp",
+          "label": "Isométrica blue-hour",
+          "meta": "Cycles · Hora azul · 960×720",
+          "caption": "Lectura volumétrica nocturna con luminarias integradas por nivel."
+        },
+        {
+          "file": "casa-noche-terraza.webp",
+          "label": "Terraza BBQ nocturna",
+          "meta": "Cycles · Hora azul · 960×720",
+          "caption": "Ambiente social de cubierta con pérgola iluminada y zona BBQ."
+        }
+      ]
+    },
+    "otherSpace": {
+      "label": "Siguiente espacio",
+      "title": "Blueprint · Arquitectura como código",
+      "href": "/lab/blueprint/"
+    }
+  },
+  "blueprint": {
+    "slug": "blueprint",
+    "esPath": "/lab/blueprint/",
+    "enPath": "/en/lab/blueprint/",
+    "breadcrumb": "Blueprint",
+    "title": "Blueprint · Arquitectura escrita como código — Rubén Darío Higuita",
+    "description": "Skill y pipeline en Python/Blender que transforma bocetos y planos en escenas 3D auditadas, renders Cycles y películas de ensamblaje con sonido.",
+    "badge": "PYTHON · BLENDER · 7 AUDITORÍAS",
+    "heading": "Blueprint: arquitectura escrita como código",
+    "descriptionLong": "Una skill que transforma bocetos, planos o referencias en escenas arquitectónicas de Blender, renders y películas de construcción. La geometría se genera con Python: cada pieza se mantiene como objeto independiente y puede animarse por etapas.",
+    "detailsHeading": "Metodología",
+    "details": [
+      { "label": "Entrada", "text": "Bocetos, planos y referencias se traducen primero a medidas, estancias y aberturas." },
+      { "label": "Construcción", "text": "Scripts de Python generan la escena por componentes y niveles; no se modela la casa a mano." },
+      { "label": "Salida", "text": "Renders, recorridos y animaciones de ensamblaje, con efectos de sonido sincronizados." },
+      { "label": "Ejemplo", "text": "Casa Cali: lote de 7 × 15 m, cuatro niveles y siete auditorías geométricas." }
+    ],
+    "auditsHeading": "Siete auditorías geométricas",
+    "auditsIntro": "Cada escena compilada supera siete comprobaciones automáticas antes de pasar a render Cycles o exportación GLB.",
+    "audits": [
+      { "id": "AUD-01", "title": "Escala y cotas reales", "text": "Verificación de lote, alturas libres y espesores de losa frente al plano base." },
+      { "id": "AUD-02", "title": "Normales consistentes", "text": "Comprobación de caras invertidas para evitar artefactos en iluminación y GLB." },
+      { "id": "AUD-03", "title": "Colisiones de muros", "text": "Detección de solapamientos o huecos entre tabiques, columnas y cerramientos." },
+      { "id": "AUD-04", "title": "Vanos y carpintería", "text": "Alineación exacta de puertas y ventanas respecto a los cortes booleanos." },
+      { "id": "AUD-05", "title": "Escaleras y circulación", "text": "Continuidad de contrahuellas, descansos y alturas de paso entre niveles." },
+      { "id": "AUD-06", "title": "Colecciones por etapa", "text": "Agrupación limpia por nivel y sistema para animar el ensamblaje piso a piso." },
+      { "id": "AUD-07", "title": "Presupuesto WebGL", "text": "Límite estricto de primitivas y texturas para asegurar carga fluida en navegador." }
+    ],
+    "filmsHeading": "Películas y pruebas de ensamblaje",
+    "films": [
+      {
+        "file": "blueprint-hero.mp4",
+        "poster": "blueprint-hero-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Blueprint · resumen",
+        "caption": "Del boceto al modelo y al recorrido arquitectónico."
+      },
+      {
+        "file": "blueprint-courtyard.mp4",
+        "poster": "blueprint-courtyard-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Casa del patio",
+        "caption": "Ensamblaje de una casa de patio a partir de un dibujo."
+      },
+      {
+        "file": "blueprint-villa.mp4",
+        "poster": "blueprint-villa-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Villa del acantilado",
+        "caption": "Pabellón de piedra y piscina infinita junto al mar."
+      },
+      {
+        "file": "blueprint-apartment.mp4",
+        "poster": "blueprint-apartment-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Apartamento",
+        "caption": "Un plano comercial convertido en una vivienda 3D."
+      },
+      {
+        "file": "casa-construccion.mp4",
+        "poster": "casa-construccion-poster.webp",
+        "width": 720,
+        "height": 540,
+        "label": "Casa Cali · ensamblaje",
+        "caption": "La secuencia original de construcción piso a piso."
+      },
+      {
+        "file": "casa-cali-film.mp4",
+        "poster": "casa-cali-film-poster.webp",
+        "width": 960,
+        "height": 540,
+        "label": "Casa Cali · película con sonido",
+        "caption": "Ensamblaje piso a piso (12 s, 24 fps) con transición nocturna y audio sincronizado."
+      }
+    ],
+    "repoUrl": "https://github.com/Nyxera0x/blueprint",
+    "repoLabel": "Ver Blueprint en GitHub",
+    "otherSpace": {
+      "label": "Siguiente espacio",
+      "title": "Casa Cali · Visor 3D interactivo",
+      "href": "/lab/casa-cali/"
+    }
+  },
+  "lightbox": {
+    "closeLabel": "Cerrar visor",
+    "prevLabel": "Imagen anterior",
+    "nextLabel": "Imagen siguiente",
+    "zoomHint": "Ampliar"
+  }
+}

@@ -11,7 +11,7 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 };
 
 export const LAB_CONTENT_SECURITY_POLICY =
-  "default-src 'none'; style-src 'self' 'sha256-PXtZZkJMMyc18o/DN1ZEFOJ2qEGq95IQbVaJFMOXOb0='; font-src 'self'; img-src 'self' blob: data:; media-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+  "default-src 'none'; style-src 'self' 'sha256-PXtZZkJMMyc18o/DN1ZEFOJ2qEGq95IQbVaJFMOXOb0='; font-src 'self'; img-src 'self' https://files.rubenhiguita.dev blob: data:; media-src 'self' https://files.rubenhiguita.dev; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://files.rubenhiguita.dev blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 
 export function isLabPath(pathname: string): boolean {
   return (

@@ -38,6 +38,42 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/"/>
   </url>
   <url>
+    <loc>https://rubenhiguita.dev/lab/casa-cali/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/casa-cali/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/casa-cali/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/casa-cali/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/lab/casa-cali/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/casa-cali/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/casa-cali/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/casa-cali/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/lab/blueprint/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/blueprint/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/blueprint/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/blueprint/"/>
+  </url>
+  <url>
+    <loc>https://rubenhiguita.dev/en/lab/blueprint/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/lab/blueprint/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rubenhiguita.dev/en/lab/blueprint/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rubenhiguita.dev/lab/blueprint/"/>
+  </url>
+  <url>
     <loc>https://rubenhiguita.dev/notes/</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>

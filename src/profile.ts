@@ -99,6 +99,12 @@ export function renderCliDossier(
       ? "  Lab 3D     https://rubenhiguita.dev/lab/"
       : "  3D Lab     https://rubenhiguita.dev/en/lab/",
     isEs
+      ? "  Casa Cali  https://rubenhiguita.dev/lab/casa-cali/"
+      : "  Casa Cali  https://rubenhiguita.dev/en/lab/casa-cali/",
+    isEs
+      ? "  Blueprint  https://rubenhiguita.dev/lab/blueprint/"
+      : "  Blueprint  https://rubenhiguita.dev/en/lab/blueprint/",
+    isEs
       ? "  Notas      https://rubenhiguita.dev/notes/"
       : "  Notes      https://rubenhiguita.dev/en/notes/",
     "  CV (PDF)   https://rubenhiguita.dev/cv",
@@ -247,6 +253,8 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
         ci: "https://rubenhiguita.dev/api/ci",
         health: "https://rubenhiguita.dev/api/health",
         lab: isEs ? "https://rubenhiguita.dev/lab/" : "https://rubenhiguita.dev/en/lab/",
+        casaCali: isEs ? "https://rubenhiguita.dev/lab/casa-cali/" : "https://rubenhiguita.dev/en/lab/casa-cali/",
+        blueprint: isEs ? "https://rubenhiguita.dev/lab/blueprint/" : "https://rubenhiguita.dev/en/lab/blueprint/",
         notes: isEs ? "https://rubenhiguita.dev/notes/" : "https://rubenhiguita.dev/en/notes/",
         cv: "https://rubenhiguita.dev/cv",
         cvSha256: "https://rubenhiguita.dev/assets/docs/SHA256SUMS",

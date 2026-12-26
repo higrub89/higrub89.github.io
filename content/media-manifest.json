@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "r2Origin": "https://files.rubenhiguita.dev",
+  "bucket": "rubenhiguita-files",
+  "maxBucketBytes": 9126805504,
+  "maxFileBytes": 536870912,
+  "assets": {
+    "blueprint-apartment-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-apartment-poster.webp",
+      "sha256": "0919b7ed",
+      "bytes": 11328
+    },
+    "blueprint-apartment.mp4": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-apartment.mp4",
+      "sha256": "8bac6e5a",
+      "bytes": 282416
+    },
+    "blueprint-courtyard-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-courtyard-poster.webp",
+      "sha256": "256a5a06",
+      "bytes": 24384
+    },
+    "blueprint-courtyard.mp4": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-courtyard.mp4",
+      "sha256": "7ab7a44f",
+      "bytes": 505623
+    },
+    "blueprint-hero-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-hero-poster.webp",
+      "sha256": "1191d2ce",
+      "bytes": 28174
+    },
+    "blueprint-hero.mp4": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-hero.mp4",
+      "sha256": "ac1ad520",
+      "bytes": 550784
+    },
+    "blueprint-villa-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-villa-poster.webp",
+      "sha256": "ed45085f",
+      "bytes": 19614
+    },
+    "blueprint-villa.mp4": {
+      "storage": "local",
+      "url": "/assets/media/blueprint-villa.mp4",
+      "sha256": "72bfaa5c",
+      "bytes": 239488
+    },
+    "casa-cali-film-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-cali-film-poster.webp",
+      "sha256": "92e2732e",
+      "bytes": 24668
+    },
+    "casa-cali-film.mp4": {
+      "storage": "local",
+      "url": "/assets/media/casa-cali-film.mp4",
+      "sha256": "1b07c313",
+      "bytes": 1202679
+    },
+    "casa-construccion-orbita-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion-orbita-poster.webp",
+      "sha256": "92e2732e",
+      "bytes": 24668
+    },
+    "casa-construccion-orbita.mp4": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion-orbita.mp4",
+      "sha256": "de00cbf4",
+      "bytes": 1026520
+    },
+    "casa-construccion-orbita.webm": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion-orbita.webm",
+      "sha256": "5a30cc3e",
+      "bytes": 634826
+    },
+    "casa-construccion-poster.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion-poster.webp",
+      "sha256": "01e32ccc",
+      "bytes": 34116
+    },
+    "casa-construccion.mp4": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion.mp4",
+      "sha256": "ed217350",
+      "bytes": 846432
+    },
+    "casa-construccion.webm": {
+      "storage": "local",
+      "url": "/assets/media/casa-construccion.webm",
+      "sha256": "db3a2111",
+      "bytes": 528749
+    },
+    "casa-explotada.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-explotada.webp",
+      "sha256": "e96bb4bd",
+      "bytes": 27436
+    },
+    "casa-fachada.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-fachada.webp",
+      "sha256": "ea87f668",
+      "bytes": 7284
+    },
+    "casa-isometrica.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-isometrica.webp",
+      "sha256": "7bd06784",
+      "bytes": 29516
+    },
+    "casa-noche-fachada.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-noche-fachada.webp",
+      "sha256": "bc2f897e",
+      "bytes": 12990
+    },
+    "casa-noche-isometrica.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-noche-isometrica.webp",
+      "sha256": "c98aae29",
+      "bytes": 20394
+    },
+    "casa-noche-terraza.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-noche-terraza.webp",
+      "sha256": "01865251",
+      "bytes": 15082
+    },
+    "casa-planta-p2.webp": {
+      "storage": "local",
+      "url": "/assets/media/casa-planta-p2.webp",
+      "sha256": "1ca5ebe3",
+      "bytes": 8472
+    },
+    "manuela-beltran-cali.glb": {
+      "storage": "local",
+      "url": "/assets/media/manuela-beltran-cali.glb",
+      "sha256": "51a63956",
+      "bytes": 718360
+    }
+  }
+}

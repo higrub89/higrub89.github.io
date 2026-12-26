@@ -14,6 +14,29 @@
   },
   "statusBadge": "MADRID · DEFENSE & EMBEDDED SYSTEMS",
   "langSwitchLabel": "Language selector",
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "items": [
+      { "id": "systems", "label": "Systems", "href": "/en/" },
+      { "id": "lab", "label": "3D Spaces", "href": "/en/lab/" },
+      { "id": "notes", "label": "Notes", "href": "/en/notes/" },
+      { "id": "cv", "label": "CV", "href": "/cv" }
+    ]
+  },
+  "showcase": {
+    "badge": "3D SPACES · BLENDER & PYTHON",
+    "title": "Casa Cali: architecture as code",
+    "description": "4-level mixed-use building generated 100% with Python in Blender. Every wall, slab, and stair step is an independent object checked by 7 geometry audits and explored in WebGL.",
+    "videoPoster": "casa-construccion-orbita-poster.webp",
+    "videoWebm": "casa-construccion-orbita.webm",
+    "videoMp4": "casa-construccion-orbita.mp4",
+    "videoAlt": "Orbit of Casa Cali assembling floor by floor before transitioning to blue-hour lighting.",
+    "metrics": ["4 levels", "292.89 m²", "7 audits", "3D WebGL"],
+    "primaryCta": "Explore Casa Cali 3D",
+    "primaryHref": "/en/lab/casa-cali/",
+    "secondaryCta": "View all spaces",
+    "secondaryHref": "/en/lab/"
+  },
   "statement": [
     "Engineering shaped by a decade of high-performance electromechanical diagnostics combined with low-level software development in <span>C/C++</span> and <span>POSIX</span>.",
     "Trained in fault isolation under extreme tolerances, I bring the same discipline to software: <span>deterministic memory management</span>, zero race conditions, and end-to-end auditable code."

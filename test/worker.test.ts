@@ -96,7 +96,16 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(preview404.status).toBe(404);
     expect(preview404.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
 
-    for (const subpath of ["/lab/", "/en/lab/", "/notes/", "/proyectos/webserv/"]) {
+    for (const subpath of [
+      "/lab/",
+      "/en/lab/",
+      "/lab/casa-cali/",
+      "/en/lab/casa-cali/",
+      "/lab/blueprint/",
+      "/en/lab/blueprint/",
+      "/notes/",
+      "/proyectos/webserv/",
+    ]) {
       const previewSub = await exports.default.fetch(
         `https://pr-42-rubenhiguita-dev.example.workers.dev${subpath}`,
         { headers: { "User-Agent": "Mozilla/5.0" } }
@@ -119,6 +128,8 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(bodyEs).toContain("[ARSENAL OPERATIVO]");
     expect(bodyEs).toContain("https://rubenhiguita.dev/cv");
     expect(bodyEs).toContain("https://rubenhiguita.dev/lab/");
+    expect(bodyEs).toContain("https://rubenhiguita.dev/lab/casa-cali/");
+    expect(bodyEs).toContain("https://rubenhiguita.dev/lab/blueprint/");
     expect(bodyEs).toContain("https://rubenhiguita.dev/notes/");
     expect(bodyEs).toContain("https://rubenhiguita.dev/proyectos/webserv/");
 
@@ -131,6 +142,8 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(bodyEn).toContain("[OPERATIONAL ARSENAL]");
     expect(bodyEn).toContain("https://rubenhiguita.dev/cv");
     expect(bodyEn).toContain("https://rubenhiguita.dev/en/lab/");
+    expect(bodyEn).toContain("https://rubenhiguita.dev/en/lab/casa-cali/");
+    expect(bodyEn).toContain("https://rubenhiguita.dev/en/lab/blueprint/");
     expect(bodyEn).toContain("https://rubenhiguita.dev/en/notes/");
     expect(bodyEn).toContain("https://rubenhiguita.dev/en/projects/webserv/");
   });
@@ -143,12 +156,24 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     expect(resNegotiated.headers.get("Content-Type")).toContain("application/json");
     const jsonEs = (await resNegotiated.json()) as {
       basics: { profiles: Array<{ network: string; url: string }> };
-      meta: { language: string; endpoints: { cv: string; cvSha256: string; lab: string; notes: string } };
+      meta: {
+        language: string;
+        endpoints: {
+          cv: string;
+          cvSha256: string;
+          lab: string;
+          casaCali: string;
+          blueprint: string;
+          notes: string;
+        };
+      };
     };
     expect(jsonEs.meta.language).toBe("es");
     expect(jsonEs.meta.endpoints.cv).toBe("https://rubenhiguita.dev/cv");
     expect(jsonEs.meta.endpoints.cvSha256).toBe("https://rubenhiguita.dev/assets/docs/SHA256SUMS");
     expect(jsonEs.meta.endpoints.lab).toBe("https://rubenhiguita.dev/lab/");
+    expect(jsonEs.meta.endpoints.casaCali).toBe("https://rubenhiguita.dev/lab/casa-cali/");
+    expect(jsonEs.meta.endpoints.blueprint).toBe("https://rubenhiguita.dev/lab/blueprint/");
     expect(jsonEs.meta.endpoints.notes).toBe("https://rubenhiguita.dev/notes/");
     const linkedin = jsonEs.basics.profiles.find((p) => p.network === "LinkedIn");
     expect(linkedin?.url).toBe("https://www.linkedin.com/in/rubenhiguita");
@@ -156,10 +181,15 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     const resEn = await exports.default.fetch("https://rubenhiguita.dev/api/profile?lang=en");
     expect(resEn.status).toBe(200);
     const jsonEn = (await resEn.json()) as {
-      meta: { language: string; endpoints: { lab: string; notes: string } };
+      meta: {
+        language: string;
+        endpoints: { lab: string; casaCali: string; blueprint: string; notes: string };
+      };
     };
     expect(jsonEn.meta.language).toBe("en");
     expect(jsonEn.meta.endpoints.lab).toBe("https://rubenhiguita.dev/en/lab/");
+    expect(jsonEn.meta.endpoints.casaCali).toBe("https://rubenhiguita.dev/en/lab/casa-cali/");
+    expect(jsonEn.meta.endpoints.blueprint).toBe("https://rubenhiguita.dev/en/lab/blueprint/");
     expect(jsonEn.meta.endpoints.notes).toBe("https://rubenhiguita.dev/en/notes/");
   });
 
@@ -307,14 +337,22 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
     }
   });
 
-  it("serves scoped LAB_CONTENT_SECURITY_POLICY on /lab/ and /en/lab/ while keeping / and /notes/ strict", async () => {
-    for (const path of ["/lab/", "/en/lab/"]) {
+  it("serves scoped LAB_CONTENT_SECURITY_POLICY on /lab/ and space routes while keeping / and /notes/ strict", async () => {
+    for (const path of [
+      "/lab/",
+      "/en/lab/",
+      "/lab/casa-cali/",
+      "/en/lab/casa-cali/",
+      "/lab/blueprint/",
+      "/en/lab/blueprint/",
+    ]) {
       const res = await exports.default.fetch(`https://rubenhiguita.dev${path}`, {
         headers: { "User-Agent": "Mozilla/5.0" },
       });
       expect(res.status, path).toBe(200);
       const csp = res.headers.get("Content-Security-Policy") || "";
       expect(csp, path).toBe(LAB_CONTENT_SECURITY_POLICY);
+      expect(csp, path).toContain("https://files.rubenhiguita.dev");
       expect(csp, path).toContain("'wasm-unsafe-eval'");
       expect(csp, path).not.toContain("'unsafe-inline'");
       expect(res.headers.get("Link"), path).toMatch(/obsidian\.css\?v=[0-9a-f]{8}>; rel=preload; as=style/);

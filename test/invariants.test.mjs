@@ -12,14 +12,22 @@ const read = (relPath) => readFileSync(resolve(ROOT, relPath), "utf8");
 const PROJECT_SLUGS = ["webserv", "inception", "minishell", "philosophers"];
 const ES_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/proyectos/${slug}/index.html`);
 const EN_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/en/projects/${slug}/index.html`);
-const LAB_HTML = ["dist/lab/index.html", "dist/en/lab/index.html"];
+const NOTES_HTML = ["dist/notes/index.html", "dist/en/notes/index.html"];
+const LAB_HTML = [
+  "dist/lab/index.html",
+  "dist/en/lab/index.html",
+  "dist/lab/casa-cali/index.html",
+  "dist/en/lab/casa-cali/index.html",
+  "dist/lab/blueprint/index.html",
+  "dist/en/lab/blueprint/index.html",
+];
 const ALL_CONTENT_HTML = [
   "dist/index.html",
   "dist/en/index.html",
   ...ES_BRIEF_FILES,
   ...EN_BRIEF_FILES,
 ];
-const ALL_HTML = [...ALL_CONTENT_HTML, ...LAB_HTML, "dist/404.html"];
+const ALL_HTML = [...ALL_CONTENT_HTML, ...NOTES_HTML, ...LAB_HTML, "dist/404.html"];
 
 function parseHeadersBlock(headersFile, pathPattern) {
   const lines = headersFile.split(/\r?\n/);
@@ -68,6 +76,7 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
 
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("unsafe-inline"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("wasm-unsafe-eval"));
+  assert.ok(!fileHeaders["Content-Security-Policy"].includes("files.rubenhiguita.dev"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("googleapis"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("cdnjs"));
 
@@ -86,6 +95,9 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
       `CSP mismatch for ${labPath} between _headers and LAB_CONTENT_SECURITY_POLICY`
     );
   }
+  assert.match(labCsp, /img-src[^;]*https:\/\/files\.rubenhiguita\.dev/, "LAB CSP img-src must allow files.rubenhiguita.dev");
+  assert.match(labCsp, /media-src[^;]*https:\/\/files\.rubenhiguita\.dev/, "LAB CSP media-src must allow files.rubenhiguita.dev");
+  assert.match(labCsp, /connect-src[^;]*https:\/\/files\.rubenhiguita\.dev/, "LAB CSP connect-src must allow files.rubenhiguita.dev");
   assert.ok(labCsp.includes("'wasm-unsafe-eval'"), "LAB CSP must include 'wasm-unsafe-eval'");
   assert.match(labCsp, /'sha256-[A-Za-z0-9+/=]+'/, "LAB CSP must include SHA-256 style hash");
   assert.ok(!labCsp.includes("'unsafe-inline'"), "LAB CSP must not include 'unsafe-inline'");
@@ -161,6 +173,9 @@ test("zero third-party runtime origins, zero inline styles, clean static SVGs, a
 
   const telemetryJs = read("assets/js/telemetry.js");
   assert.doesNotMatch(telemetryJs, /\.style\./, "telemetry.js must not mutate inline styles");
+
+  const labViewerJs = read("assets/js/lab-viewer.js");
+  assert.doesNotMatch(labViewerJs, /\.style\./, "lab-viewer.js must not mutate inline styles");
 });
 
 test("strict language separation and reciprocal hreflang across landing and all 8 architecture briefs", () => {
@@ -322,9 +337,6 @@ test("bilingual Blender Lab includes restored videos, optimized GLB, interactive
     "assets/media/casa-noche-fachada.webp",
     "assets/media/casa-noche-isometrica.webp",
     "assets/media/casa-noche-terraza.webp",
-    "assets/media/casa-before-after.webp",
-    "assets/media/casa-before-after-wipe.mp4",
-    "assets/media/casa-before-after-wipe-poster.webp",
     "assets/media/blueprint-hero.mp4",
     "assets/media/blueprint-hero-poster.webp",
     "assets/media/blueprint-courtyard.mp4",
@@ -352,6 +364,14 @@ test("bilingual Blender Lab includes restored videos, optimized GLB, interactive
     !existsSync(resolve(ROOT, "dist/assets/media/casa-construccion-premium.gif")),
     "casa-construccion-premium.gif must not exist in dist/assets/media/"
   );
+  for (const removed of [
+    "assets/media/casa-before-after.webp",
+    "assets/media/casa-before-after-wipe.mp4",
+    "assets/media/casa-before-after-wipe-poster.webp",
+  ]) {
+    assert.ok(!existsSync(resolve(ROOT, removed)), `${removed} must remain removed`);
+    assert.ok(!existsSync(resolve(ROOT, `dist/${removed}`)), `dist/${removed} must remain removed`);
+  }
   for (const [label, html] of [["ES", labEs], ["EN", labEn]]) {
     for (const media of restoredMedia) {
       assert.ok(html.includes(`/${media}`), `${label} missing reference to /${media}`);
@@ -365,6 +385,7 @@ test("bilingual Blender Lab includes restored videos, optimized GLB, interactive
     assert.ok(html.includes('data-mood="night"'), `${label} missing lighting presets`);
     assert.match(html, /slot="ar-button"/, `${label} missing AR control`);
     assert.doesNotMatch(html, /casa-construccion-premium\.gif/i, `${label} must not reference legacy GIF`);
+    assert.doesNotMatch(html, /casa-before-after|street\s+view/i, `${label} must not reference Street View comparison assets`);
     assert.doesNotMatch(html, /ajax\.googleapis\.com|unpkg\.com|jsdelivr\.net/i, `${label} must keep the viewer local`);
   }
   assert.ok(labEs.includes("Explora el edificio"));
@@ -409,6 +430,10 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
     "https://rubenhiguita.dev/en/",
     "https://rubenhiguita.dev/lab/",
     "https://rubenhiguita.dev/en/lab/",
+    "https://rubenhiguita.dev/lab/casa-cali/",
+    "https://rubenhiguita.dev/en/lab/casa-cali/",
+    "https://rubenhiguita.dev/lab/blueprint/",
+    "https://rubenhiguita.dev/en/lab/blueprint/",
     "https://rubenhiguita.dev/notes/",
     "https://rubenhiguita.dev/en/notes/",
     "https://rubenhiguita.dev/cv",
@@ -420,19 +445,23 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   }
 });
 
-test("sitemap.xml contains all 14 canonical URLs with reciprocal hreflang", () => {
+test("sitemap.xml contains all 18 canonical URLs with reciprocal hreflang", () => {
   const rootSitemap = read("sitemap.xml");
   const distSitemap = read("dist/sitemap.xml");
   assert.equal(distSitemap, rootSitemap, "dist/sitemap.xml drifted from root sitemap.xml");
 
   const locMatches = [...distSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 14, `Expected 14 URLs in sitemap.xml, found ${locMatches.length}`);
+  assert.equal(locMatches.length, 18, `Expected 18 URLs in sitemap.xml, found ${locMatches.length}`);
 
   const expectedUrls = [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
     "https://rubenhiguita.dev/lab/",
     "https://rubenhiguita.dev/en/lab/",
+    "https://rubenhiguita.dev/lab/casa-cali/",
+    "https://rubenhiguita.dev/en/lab/casa-cali/",
+    "https://rubenhiguita.dev/lab/blueprint/",
+    "https://rubenhiguita.dev/en/lab/blueprint/",
     "https://rubenhiguita.dev/notes/",
     "https://rubenhiguita.dev/en/notes/",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
@@ -450,13 +479,18 @@ test("sitemap.xml contains all 14 canonical URLs with reciprocal hreflang", () =
     assert.ok(distSitemap.includes(`hreflang="en" href="${enUrl}"`));
     assert.ok(distSitemap.includes(`hreflang="x-default" href="${esUrl}"`));
   }
-  assert.ok(distSitemap.includes('hreflang="es" href="https://rubenhiguita.dev/lab/"'));
-  assert.ok(distSitemap.includes('hreflang="en" href="https://rubenhiguita.dev/en/lab/"'));
-  assert.ok(distSitemap.includes('hreflang="x-default" href="https://rubenhiguita.dev/lab/"'));
-  assert.ok(distSitemap.includes('hreflang="es" href="https://rubenhiguita.dev/notes/"'));
-  assert.ok(distSitemap.includes('hreflang="en" href="https://rubenhiguita.dev/en/notes/"'));
-  assert.ok(distSitemap.includes('hreflang="x-default" href="https://rubenhiguita.dev/notes/"'));
+  for (const [esPath, enPath] of [
+    ["/lab/", "/en/lab/"],
+    ["/lab/casa-cali/", "/en/lab/casa-cali/"],
+    ["/lab/blueprint/", "/en/lab/blueprint/"],
+    ["/notes/", "/en/notes/"],
+  ]) {
+    assert.ok(distSitemap.includes(`hreflang="es" href="https://rubenhiguita.dev${esPath}"`));
+    assert.ok(distSitemap.includes(`hreflang="en" href="https://rubenhiguita.dev${enPath}"`));
+    assert.ok(distSitemap.includes(`hreflang="x-default" href="https://rubenhiguita.dev${esPath}"`));
+  }
   assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-26<\/lastmod>/);
+  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/casa-cali\/<\/loc>\s*<lastmod>2026-12-26<\/lastmod>/);
 });
 
 test("accessibility landmarks, structured data, manifest, and payload budget", () => {
@@ -589,5 +623,77 @@ test("Blender Lab pages are CSP-safe, local-only, and reference optimized GLB an
   assert.ok(
     (glbJson.nodes ?? []).some((node) => node.name === "Entorno_Vecinos"),
     "GLB missing Entorno_Vecinos node"
+  );
+});
+
+test("premium visual showcase, dedicated 3D space pages, interactive controls, and media manifest", () => {
+  for (const [label, path, casaHref] of [
+    ["ES home", "dist/index.html", "/lab/casa-cali/"],
+    ["EN home", "dist/en/index.html", "/en/lab/casa-cali/"],
+  ]) {
+    const html = read(path);
+    assert.ok(html.includes('class="site-nav'), `${label} missing .site-nav`);
+    assert.ok(html.includes('class="visual-showcase'), `${label} missing .visual-showcase`);
+    assert.ok(html.includes(`href="${casaHref}"`), `${label} missing link to ${casaHref}`);
+  }
+
+  for (const [label, path, casaHref, bpHref] of [
+    ["ES lab index", "dist/lab/index.html", "/lab/casa-cali/", "/lab/blueprint/"],
+    ["EN lab index", "dist/en/lab/index.html", "/en/lab/casa-cali/", "/en/lab/blueprint/"],
+  ]) {
+    const html = read(path);
+    assert.ok(html.includes('class="lab-catalog"'), `${label} missing .lab-catalog`);
+    assert.ok(html.includes(`href="${casaHref}"`), `${label} missing link to ${casaHref}`);
+    assert.ok(html.includes(`href="${bpHref}"`), `${label} missing link to ${bpHref}`);
+  }
+
+  for (const [label, path] of [
+    ["ES Casa Cali", "dist/lab/casa-cali/index.html"],
+    ["EN Casa Cali", "dist/en/lab/casa-cali/index.html"],
+  ]) {
+    const html = read(path);
+    const hotspots = [...html.matchAll(/slot="hotspot-/g)];
+    assert.equal(hotspots.length, 4, `${label} expected 4 declarative hotspots, found ${hotspots.length}`);
+    assert.ok(html.includes('data-action="hotspots"'), `${label} missing hotspots toggle`);
+    assert.ok(html.includes('data-action="fullscreen"'), `${label} missing fullscreen toggle`);
+    assert.ok(html.includes('class="ba-compare"'), `${label} missing .ba-compare slider`);
+    assert.ok(html.includes('class="ba-range"'), `${label} missing .ba-range input`);
+    assert.ok(html.includes('class="lab-zoom-trigger"'), `${label} missing .lab-zoom-trigger`);
+    assert.match(html, /<dialog[^>]*id="lab-lightbox"/, `${label} missing <dialog id="lab-lightbox">`);
+  }
+
+  const blueprintFilms = [
+    "blueprint-hero.mp4",
+    "blueprint-courtyard.mp4",
+    "blueprint-villa.mp4",
+    "blueprint-apartment.mp4",
+    "casa-construccion.mp4",
+    "casa-cali-film.mp4",
+  ];
+  for (const [label, path] of [
+    ["ES Blueprint", "dist/lab/blueprint/index.html"],
+    ["EN Blueprint", "dist/en/lab/blueprint/index.html"],
+  ]) {
+    const html = read(path);
+    for (const film of blueprintFilms) {
+      assert.ok(html.includes(film), `${label} missing Blueprint film ${film}`);
+    }
+    assert.ok(html.includes("https://github.com/Nyxera0x/blueprint"), `${label} missing Blueprint GitHub link`);
+  }
+
+  const manifest = JSON.parse(read("content/media-manifest.json"));
+  assert.equal(manifest.version, 1, "media-manifest version must be 1");
+  assert.equal(manifest.bucket, "rubenhiguita-files", "media-manifest bucket mismatch");
+  assert.ok(
+    typeof manifest.maxBucketBytes === "number" && manifest.maxBucketBytes <= 9126805504,
+    `media-manifest maxBucketBytes exceeds 9126805504: ${manifest.maxBucketBytes}`
+  );
+  assert.ok(
+    typeof manifest.maxFileBytes === "number" && manifest.maxFileBytes <= 536870912,
+    `media-manifest maxFileBytes exceeds 536870912: ${manifest.maxFileBytes}`
+  );
+  assert.ok(
+    manifest.assets && typeof manifest.assets === "object" && Object.keys(manifest.assets).length > 0,
+    "media-manifest assets must be a non-empty object"
   );
 });

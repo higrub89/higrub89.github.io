@@ -1,0 +1,320 @@
+{
+  "lang": "en",
+  "locale": "en_US",
+  "altLocale": "es_ES",
+  "lastmod": "2026-12-26",
+  "homePath": "/en/",
+  "homeLabel": "Home",
+  "sectionLabel": "Blender Lab",
+  "labPath": "/en/lab/",
+  "esLabPath": "/lab/",
+  "enLabPath": "/en/lab/",
+  "index": {
+    "title": "Blender Lab · Building generated from code — Rubén Darío Higuita",
+    "description": "4-level mixed-use building modeled 100% with Python in Blender: every wall, window and stair step is a script-generated object, checked by 7 automated audits.",
+    "heroHeading": "Blender Lab",
+    "catalogHeading": "3D Spaces",
+    "catalogIntro": "Two dedicated showcases: the interactive Casa Cali WebGL studio and the Blueprint procedural engine.",
+    "spaces": [
+      {
+        "id": "casa-cali",
+        "badge": "WEBGL · AR · CYCLES",
+        "title": "Casa Cali · Manuela Beltrán",
+        "summary": "Interactive 3D viewer with 4 hotspots, day / blue-hour lighting study, and curated Cycles renders.",
+        "poster": "casa-isometrica.webp",
+        "posterAlt": "Isometric view of Casa Cali generated from code in Blender",
+        "metrics": ["4 levels", "292.89 m²", "7 × 15 m"],
+        "cta": "Open 3D studio",
+        "href": "/en/lab/casa-cali/"
+      },
+      {
+        "id": "blueprint",
+        "badge": "PYTHON · PROCEDURAL",
+        "title": "Blueprint · Architecture as code",
+        "summary": "Pipeline turning sketches and floor plans into audited Blender scenes, complete with 7 geometry audits and construction films.",
+        "poster": "blueprint-hero-poster.webp",
+        "posterAlt": "Visual overview of the Blueprint procedural Blender engine",
+        "metrics": ["7 audits", "6 films", "Python"],
+        "cta": "Explore Blueprint",
+        "href": "/en/lab/blueprint/"
+      }
+    ],
+    "sections": {
+      "overview": "Casa Cali: from plan to building",
+      "viewer": "Explore the building",
+      "beforeAfter": "Lighting study · Day & Blue Hour",
+      "blueprint": "Blueprint: architecture as code"
+    }
+  },
+  "casaCali": {
+    "slug": "casa-cali",
+    "esPath": "/lab/casa-cali/",
+    "enPath": "/en/lab/casa-cali/",
+    "breadcrumb": "Casa Cali",
+    "title": "Casa Cali 3D · WebGL Viewer & Cycles Renders — Rubén Darío Higuita",
+    "description": "Interactive 3D study of Casa Manuela Beltrán in Cali (7 × 15 m, 4 levels, 292.89 m²): GLB viewer with hotspots, day / blue-hour lighting study, and Cycles renders.",
+    "badge": "WEBGL · CYCLES · 7 × 15 M",
+    "heading": "Casa Cali: from plan to building",
+    "orbitVideo": {
+      "webm": "casa-construccion-orbita.webm",
+      "mp4": "casa-construccion-orbita.mp4",
+      "poster": "casa-construccion-orbita-poster.webp",
+      "width": 960,
+      "height": 540,
+      "alt": "The building assembles floor by floor as the camera makes a cinematic orbit around the house.",
+      "caption": "Floor-by-floor assembly (24 fps): slabs, walls, openings, and BBQ terrace assemble before transitioning to warm blue-hour lighting."
+    },
+    "stills": [
+      {
+        "file": "casa-fachada.webp",
+        "label": "Facade",
+        "meta": "Cycles · Day · 960×720",
+        "caption": "Main elevation of the 7 × 15 m lot under natural daytime lighting."
+      },
+      {
+        "file": "casa-isometrica.webp",
+        "label": "Full isometric",
+        "meta": "Cycles · Day · 960×720",
+        "caption": "Complete massing of all 4 levels and the rooftop terrace."
+      },
+      {
+        "file": "casa-explotada.webp",
+        "label": "Exploded isometric by level",
+        "meta": "Cycles · Diagram · 960×720",
+        "caption": "Floor-by-floor breakdown: P1 shop, P2/P3 apartments, and BBQ terrace."
+      },
+      {
+        "file": "casa-planta-p2.webp",
+        "label": "Level 2 floor plan",
+        "meta": "Orthographic · P2 · 960×720",
+        "caption": "Interior layout for apartments 201 and 202."
+      }
+    ],
+    "viewer": {
+      "heading": "Explore the building",
+      "title": "Manuela Beltrán House Project",
+      "subtitle": "Cra. 26Q #108-29 · Cali · 7 × 15 m",
+      "modelSrc": "manuela-beltran-cali.glb",
+      "posterSrc": "casa-isometrica.webp",
+      "modelAlt": "Interactive 3D model of Casa Manuela Beltrán in Cali",
+      "controls": {
+        "context": "Context",
+        "rotate": "Rotate",
+        "rotateTitle": "Toggle automatic rotation",
+        "hotspots": "Hotspots",
+        "hotspotsTitle": "Show or hide 3D hotspots",
+        "fullscreen": "Fullscreen",
+        "fullscreenTitle": "Expand viewer to fullscreen",
+        "info": "Details"
+      },
+      "infoPanel": {
+        "title": "Estimated usable areas",
+        "note": "Provisional measurements pending on-site verification.",
+        "rows": [
+          { "label": "P1 shop + bath and storage", "value": "69.68 m²" },
+          { "label": "Apartment 201 · P2", "value": "37.83 m²" },
+          { "label": "Apartment 202 · P2", "value": "31.45 m²" },
+          { "label": "Apartment 301 · P3", "value": "37.83 m²" },
+          { "label": "Apartment 302 · P3", "value": "31.45 m²" },
+          { "label": "BBQ terrace and laundry · P4", "value": "71.84 m²" }
+        ],
+        "totalLabel": "Total covered area",
+        "totalValue": "292.89 m²"
+      },
+      "hotspots": [
+        {
+          "slot": "hotspot-p1",
+          "position": "0m 1.6m 6.2m",
+          "normal": "0m 0m 1m",
+          "orbit": "0deg 84deg 24m",
+          "target": "0m 1.8m 3m",
+          "label": "P1 Shop · 69.68 m²"
+        },
+        {
+          "slot": "hotspot-201",
+          "position": "-1.6m 4.4m 4.8m",
+          "normal": "-0.3m 0.2m 0.9m",
+          "orbit": "-22deg 74deg 24m",
+          "target": "-1m 4.4m 2m",
+          "label": "Apt 201 · 37.83 m²"
+        },
+        {
+          "slot": "hotspot-bbq",
+          "position": "0.6m 9.8m 3.8m",
+          "normal": "0m 1m 0.2m",
+          "orbit": "28deg 44deg 19m",
+          "target": "0.6m 9.8m 3.8m",
+          "label": "BBQ terrace · 71.84 m²"
+        },
+        {
+          "slot": "hotspot-facade",
+          "position": "1.8m 6.8m 6.4m",
+          "normal": "0m 0m 1m",
+          "orbit": "12deg 80deg 28m",
+          "target": "0m 5.2m 0.5m",
+          "label": "Facade · 7 × 15 m"
+        }
+      ],
+      "arLabel": "📱 View in your space (AR)",
+      "fallback": "The 3D viewer could not initialize in this browser (WebGL unavailable). You can review the static renders above.",
+      "hint": "Drag to rotate 360° · Pinch to zoom",
+      "cameraGroupLabel": "Camera views",
+      "cameras": [
+        { "label": "Isometric", "orbit": "34deg 66deg 34m", "target": "0m 4.8m 0.5m", "active": true },
+        { "label": "Facade", "orbit": "0deg 84deg 30m", "target": "0m 5m 0m", "active": false },
+        { "label": "BBQ terrace", "orbit": "28deg 44deg 19m", "target": "0.6m 9.8m 3.8m", "active": false },
+        { "label": "Top view", "orbit": "0deg 14deg 36m", "target": "0m 4.5m 0m", "active": false }
+      ],
+      "moodGroupLabel": "Lighting",
+      "moods": [
+        { "id": "day", "label": "☀ Day", "active": false },
+        { "id": "dusk", "label": "🌅 Dusk", "active": true },
+        { "id": "night", "label": "🌙 Night", "active": false }
+      ]
+    },
+    "beforeAfter": {
+      "heading": "Lighting study · Day & Blue Hour",
+      "intro": "Cycles lighting study of the 7 × 15 m volume: slide to compare daylight materiality against blue-hour architectural lighting across facade and isometric views.",
+      "compareAriaLabel": "Interactive comparison between daytime and blue-hour lighting",
+      "rangeAriaLabel": "Slide between daytime and night view",
+      "labelLeft": "Day",
+      "labelRight": "Blue hour",
+      "pairs": [
+        {
+          "id": "facade",
+          "label": "Facade",
+          "day": "casa-fachada.webp",
+          "night": "casa-noche-fachada.webp",
+          "dayAlt": "Casa Cali facade in daytime lighting",
+          "nightAlt": "Casa Cali facade in blue-hour night lighting"
+        },
+        {
+          "id": "isometric",
+          "label": "Isometric",
+          "day": "casa-isometrica.webp",
+          "night": "casa-noche-isometrica.webp",
+          "dayAlt": "Casa Cali daytime isometric view",
+          "nightAlt": "Casa Cali blue-hour night isometric view"
+        }
+      ],
+      "nightStills": [
+        {
+          "file": "casa-noche-fachada.webp",
+          "label": "Night facade",
+          "meta": "Cycles · Blue hour · 960×720",
+          "caption": "Warm interior lighting balanced against a blue-hour sky."
+        },
+        {
+          "file": "casa-noche-isometrica.webp",
+          "label": "Blue-hour isometric",
+          "meta": "Cycles · Blue hour · 960×720",
+          "caption": "Nighttime massing study with per-floor integrated lighting."
+        },
+        {
+          "file": "casa-noche-terraza.webp",
+          "label": "Night BBQ terrace",
+          "meta": "Cycles · Blue hour · 960×720",
+          "caption": "Rooftop social deck with illuminated pergola and BBQ counter."
+        }
+      ]
+    },
+    "otherSpace": {
+      "label": "Next space",
+      "title": "Blueprint · Architecture as code",
+      "href": "/en/lab/blueprint/"
+    }
+  },
+  "blueprint": {
+    "slug": "blueprint",
+    "esPath": "/lab/blueprint/",
+    "enPath": "/en/lab/blueprint/",
+    "breadcrumb": "Blueprint",
+    "title": "Blueprint · Architecture as code — Rubén Darío Higuita",
+    "description": "Python/Blender skill and pipeline turning sketches and floor plans into audited 3D scenes, Cycles renders, and construction films with sound.",
+    "badge": "PYTHON · BLENDER · 7 AUDITS",
+    "heading": "Blueprint: architecture as code",
+    "descriptionLong": "An agent skill that turns sketches, floor plans, or references into Blender architecture scenes, renders, and construction films. Python generates the geometry; each component remains an independent object and can be animated by build stage.",
+    "detailsHeading": "Methodology",
+    "details": [
+      { "label": "Input", "text": "Sketches, plans, and references are first translated into dimensions, rooms, and openings." },
+      { "label": "Build", "text": "Python scripts generate the scene component by component and floor by floor—no hand-modeled house." },
+      { "label": "Output", "text": "Renders, walkthroughs, and assembly animations with synchronized sound effects." },
+      { "label": "Example", "text": "Casa Cali: a 7 × 15 m lot, four levels, and seven geometry audits." }
+    ],
+    "auditsHeading": "Seven geometry audits",
+    "auditsIntro": "Every compiled scene passes seven automated checks before entering Cycles rendering or GLB export.",
+    "audits": [
+      { "id": "AUD-01", "title": "True scale & dimensions", "text": "Validates lot bounds, clear ceiling heights, and slab thicknesses against the plan." },
+      { "id": "AUD-02", "title": "Consistent normals", "text": "Flags inverted faces to prevent lighting and GLB shading artifacts." },
+      { "id": "AUD-03", "title": "Wall collisions", "text": "Detects overlaps or gaps between partitions, columns, and exterior walls." },
+      { "id": "AUD-04", "title": "Openings & frames", "text": "Checks exact door and window alignment against boolean wall cuts." },
+      { "id": "AUD-05", "title": "Stairs & circulation", "text": "Verifies riser continuity, landings, and headroom between levels." },
+      { "id": "AUD-06", "title": "Stage collections", "text": "Clean per-level and per-system grouping to drive floor-by-floor assembly animation." },
+      { "id": "AUD-07", "title": "WebGL budget", "text": "Enforces primitive and texture ceilings for responsive browser loading." }
+    ],
+    "filmsHeading": "Assembly films & studies",
+    "films": [
+      {
+        "file": "blueprint-hero.mp4",
+        "poster": "blueprint-hero-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Blueprint · overview",
+        "caption": "From sketch to model and architectural walkthrough."
+      },
+      {
+        "file": "blueprint-courtyard.mp4",
+        "poster": "blueprint-courtyard-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Courtyard house",
+        "caption": "A courtyard house assembling from a hand-drawn sketch."
+      },
+      {
+        "file": "blueprint-villa.mp4",
+        "poster": "blueprint-villa-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Cliff villa",
+        "caption": "A stone pavilion and infinity pool above the sea."
+      },
+      {
+        "file": "blueprint-apartment.mp4",
+        "poster": "blueprint-apartment-poster.webp",
+        "width": 600,
+        "height": 338,
+        "label": "Apartment",
+        "caption": "A sales-brochure floor plan turned into a 3D home."
+      },
+      {
+        "file": "casa-construccion.mp4",
+        "poster": "casa-construccion-poster.webp",
+        "width": 720,
+        "height": 540,
+        "label": "Casa Cali · assembly",
+        "caption": "The original floor-by-floor construction sequence."
+      },
+      {
+        "file": "casa-cali-film.mp4",
+        "poster": "casa-cali-film-poster.webp",
+        "width": 960,
+        "height": 540,
+        "label": "Casa Cali · assembly film with audio",
+        "caption": "Floor-by-floor assembly (12 s, 24 fps) with blue-hour transition and synchronized audio."
+      }
+    ],
+    "repoUrl": "https://github.com/Nyxera0x/blueprint",
+    "repoLabel": "View Blueprint on GitHub",
+    "otherSpace": {
+      "label": "Next space",
+      "title": "Casa Cali · Interactive 3D viewer",
+      "href": "/en/lab/casa-cali/"
+    }
+  },
+  "lightbox": {
+    "closeLabel": "Close viewer",
+    "prevLabel": "Previous image",
+    "nextLabel": "Next image",
+    "zoomHint": "Expand"
+  }
+}
