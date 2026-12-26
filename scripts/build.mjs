@@ -704,9 +704,12 @@ function renderLabPage(lang, site, assets) {
   const description = isEs
     ? "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas."
     : "4-level mixed-use building modeled 100% with Python in Blender: every wall, window and stair step is a script-generated object, checked by 7 automated audits.";
-  const gifAlt = isEs
-    ? "Animación cinematográfica de Casa Manuela Beltrán al atardecer, con las luces encendidas."
-    : "Cinematic dusk animation of Casa Manuela Beltrán with its lights on.";
+  const videoAlt = isEs
+    ? "Animación del edificio ensamblándose por niveles mientras la cámara orbita alrededor de la casa."
+    : "The building assembles floor by floor as the camera makes a cinematic orbit around the house.";
+  const videoCaption = isEs
+    ? "Ensamblaje por niveles: losas, muros, carpintería y terraza aparecen mientras la cámara recorre el modelo. Render Cycles generado por script."
+    : "Floor-by-floor assembly: slabs, walls, openings and terrace appear as the camera moves around the model. Script-generated Cycles render.";
   const stills = [
     ["casa-fachada.webp", isEs ? "Fachada" : "Facade"],
     ["casa-isometrica.webp", isEs ? "Isométrica completa" : "Full isometric"],
@@ -717,6 +720,67 @@ function renderLabPage(lang, site, assets) {
       ([file, label]) => `                    <figure class="brief-diagram">
                         <img src="/assets/media/${file}" alt="${escapeHtml(label)}" width="960" height="720" loading="lazy" decoding="async">
                         <figcaption>${escapeHtml(label)}</figcaption>
+                    </figure>`
+    )
+    .join("\n");
+  const blueprintFilms = [
+    {
+      file: "blueprint-hero.mp4",
+      poster: "blueprint-hero-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Blueprint · resumen" : "Blueprint · overview",
+      caption: isEs
+        ? "Del boceto al modelo y al recorrido arquitectónico."
+        : "From sketch to model and architectural walkthrough.",
+    },
+    {
+      file: "blueprint-courtyard.mp4",
+      poster: "blueprint-courtyard-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Casa del patio" : "Courtyard house",
+      caption: isEs
+        ? "Ensamblaje de una casa de patio a partir de un dibujo."
+        : "A courtyard house assembling from a hand-drawn sketch.",
+    },
+    {
+      file: "blueprint-villa.mp4",
+      poster: "blueprint-villa-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Villa del acantilado" : "Cliff villa",
+      caption: isEs
+        ? "Pabellón de piedra y piscina infinita junto al mar."
+        : "A stone pavilion and infinity pool above the sea.",
+    },
+    {
+      file: "blueprint-apartment.mp4",
+      poster: "blueprint-apartment-poster.webp",
+      width: 600,
+      height: 338,
+      label: isEs ? "Apartamento" : "Apartment",
+      caption: isEs
+        ? "Un plano comercial convertido en una vivienda 3D."
+        : "A sales-brochure floor plan turned into a 3D home.",
+    },
+    {
+      file: "casa-construccion.mp4",
+      poster: "casa-construccion-poster.webp",
+      width: 720,
+      height: 540,
+      label: isEs ? "Casa Cali · ensamblaje" : "Casa Cali · assembly",
+      caption: isEs
+        ? "La secuencia original de construcción piso a piso."
+        : "The original floor-by-floor construction sequence.",
+    },
+  ]
+    .map(
+      ({ file, poster, width, height, label, caption }) => `                    <figure class="brief-diagram">
+                        <video controls playsinline preload="none" poster="/assets/media/${poster}" width="${width}" height="${height}" aria-label="${escapeHtml(label)}">
+                            <source src="/assets/media/${file}" type="video/mp4">
+                        </video>
+                        <figcaption><strong>${escapeHtml(label)}</strong> · ${escapeHtml(caption)}</figcaption>
                     </figure>`
     )
     .join("\n");
@@ -797,8 +861,11 @@ function renderLabPage(lang, site, assets) {
             <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
                 <h2 class="brief-section-title"><span class="brief-section-num">01</span><span>${isEs ? "Casa Cali: de plano a edificio" : "Casa Cali: from plan to building"}</span></h2>
                 <figure class="brief-diagram">
-                    <img src="/assets/media/casa-construccion-premium.gif" alt="${escapeHtml(gifAlt)}" width="640" height="360" decoding="async">
-                    <figcaption>${isEs ? "Animación cinematográfica de la propuesta arquitectónica." : "Cinematic animation of the architectural proposal."}</figcaption>
+                    <video autoplay loop muted playsinline preload="metadata" poster="/assets/media/casa-construccion-orbita-poster.webp" width="960" height="540" aria-label="${escapeHtml(videoAlt)}">
+                        <source src="/assets/media/casa-construccion-orbita.webm" type="video/webm">
+                        <source src="/assets/media/casa-construccion-orbita.mp4" type="video/mp4">
+                    </video>
+                    <figcaption>${escapeHtml(videoCaption)}</figcaption>
                 </figure>
                 <div class="lab-stills">
 ${stills}
@@ -813,7 +880,7 @@ ${stills}
                             <p>${isEs ? "Cra. 26Q #108-29 · Cali · 7 × 15 m" : "Cra. 26Q #108-29 · Cali · 7 × 15 m"}</p>
                         </div>
                         <div class="lab-viewer-actions">
-                            <button class="lab-control" type="button" data-action="context" aria-pressed="true">${isEs ? "Vecinos" : "Context"}</button>
+                            <button class="lab-control active" type="button" data-action="context" aria-pressed="true">${isEs ? "Vecinos" : "Context"}</button>
                             <button class="lab-control active" type="button" data-action="rotate" aria-pressed="true" title="${isEs ? "Activar o pausar el giro automático" : "Toggle automatic rotation"}">⟳ ${isEs ? "Girar" : "Rotate"}</button>
                             <button class="lab-control" type="button" data-action="info" aria-expanded="false" aria-controls="casa-info">ⓘ ${isEs ? "Datos" : "Details"}</button>
                         </div>
@@ -834,14 +901,17 @@ ${stills}
                     <model-viewer
                         id="casa-model"
                         src="/assets/media/manuela-beltran-cali.glb"
+                        poster="/assets/media/casa-isometrica.webp"
+                        reveal="auto"
+                        interaction-prompt="none"
                         alt="${isEs ? "Modelo 3D interactivo del edificio Casa Manuela Beltrán en Cali" : "Interactive 3D model of Casa Manuela Beltrán in Cali"}"
                         camera-controls
                         touch-action="pan-y"
                         auto-rotate
                         auto-rotate-delay="1800"
                         rotation-per-second="12deg"
-                        shadow-intensity="1.15"
-                        shadow-softness="0.7"
+                        shadow-intensity="0.85"
+                        shadow-softness="0.5"
                         exposure="0.88"
                         environment-image="neutral"
                         camera-orbit="34deg 66deg 34m"
@@ -853,6 +923,7 @@ ${stills}
                         ar-modes="webxr scene-viewer quick-look">
                         <button class="lab-ar-button" slot="ar-button" type="button">${isEs ? "📱 Ver sobre tu mesa (AR)" : "📱 View in your space (AR)"}</button>
                     </model-viewer>
+                    <p class="lab-viewer-fallback" id="casa-fallback" hidden>${isEs ? "El visor 3D no pudo iniciarse en este navegador (WebGL no disponible). Puedes ver las vistas estáticas arriba." : "The 3D viewer could not initialize in this browser (WebGL unavailable). You can review the static renders above."}</p>
                     <div class="lab-viewer-controls">
                         <p class="lab-viewer-hint">${isEs ? "Arrastra para girar 360° · Pellizca para acercar" : "Drag to rotate 360° · Pinch to zoom"}</p>
                         <div class="lab-control-row" role="group" aria-label="${isEs ? "Vistas de cámara" : "Camera views"}">
@@ -874,6 +945,9 @@ ${stills}
                 <p class="brief-summary">${escapeHtml(blueprintSummary.description)}</p>
                 <div class="lab-details">
 ${blueprintDetails}
+                </div>
+                <div class="lab-films">
+${blueprintFilms}
                 </div>
                 <div class="brief-actions">
                     <a class="brief-btn brief-btn-primary" href="https://github.com/Nyxera0x/blueprint" target="_blank" rel="noopener noreferrer">${escapeHtml(blueprintSummary.link)}</a>

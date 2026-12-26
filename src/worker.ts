@@ -7,7 +7,13 @@
  */
 
 import { EARLY_HINTS_LINK } from "./generated-assets";
-import { applySecurityHeaders, SECURITY_HEADERS, withHostPolicy } from "./headers";
+import {
+  applySecurityHeaders,
+  isLabPath,
+  LAB_CONTENT_SECURITY_POLICY,
+  SECURITY_HEADERS,
+  withHostPolicy,
+} from "./headers";
 import { buildJsonProfile, type Lang, renderCliDossier, type RepoCiStatus } from "./profile";
 
 interface RepoTarget {
@@ -386,6 +392,9 @@ export default {
 
       const assetResponse = await env.ASSETS.fetch(request);
       const extraHeaders: Record<string, string> = { Vary: "Accept, User-Agent" };
+      if (isLabPath(pathname)) {
+        extraHeaders["Content-Security-Policy"] = LAB_CONTENT_SECURITY_POLICY;
+      }
       const contentType = (assetResponse.headers.get("Content-Type") || "").toLowerCase();
       if (contentType.includes("text/html")) {
         extraHeaders.Link = EARLY_HINTS_LINK;

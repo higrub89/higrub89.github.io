@@ -21,21 +21,24 @@ const ALL_CONTENT_HTML = [
 ];
 const ALL_HTML = [...ALL_CONTENT_HTML, ...LAB_HTML, "dist/404.html"];
 
-function parseGlobalHeadersBlock(headersFile) {
+function parseHeadersBlock(headersFile, pathPattern) {
   const lines = headersFile.split(/\r?\n/);
   const result = {};
-  let inGlobal = false;
+  let inBlock = false;
   for (const line of lines) {
-    if (line.trim() === "/*") {
-      inGlobal = true;
+    if (line.trim() === pathPattern) {
+      inBlock = true;
       continue;
     }
-    if (inGlobal) {
+    if (inBlock) {
       if (!line.trim()) {
         break;
       }
       if (/^\S/.test(line)) {
         break;
+      }
+      if (line.trim().startsWith("! ")) {
+        continue;
       }
       const idx = line.indexOf(":");
       assert.ok(idx > 0, `Malformed header line: ${line}`);
@@ -49,7 +52,7 @@ function parseGlobalHeadersBlock(headersFile) {
 
 test("security headers parity between _headers and src/headers.ts, plus CV headers and redirect", () => {
   const headersRaw = read("_headers");
-  const fileHeaders = parseGlobalHeadersBlock(headersRaw);
+  const fileHeaders = parseHeadersBlock(headersRaw, "/*");
   const workerHeadersSrc = read("src/headers.ts");
 
   for (const [key, value] of Object.entries(fileHeaders)) {
@@ -64,8 +67,29 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
   }
 
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("unsafe-inline"));
+  assert.ok(!fileHeaders["Content-Security-Policy"].includes("wasm-unsafe-eval"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("googleapis"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("cdnjs"));
+
+  const labCspMatch = workerHeadersSrc.match(/export const LAB_CONTENT_SECURITY_POLICY =\s*"([^"]+)"/);
+  assert.ok(labCspMatch?.[1], "Missing LAB_CONTENT_SECURITY_POLICY in src/headers.ts");
+  const labCsp = labCspMatch[1];
+  for (const labPath of ["/lab/*", "/en/lab/*"]) {
+    const labHeaders = parseHeadersBlock(headersRaw, labPath);
+    assert.ok(
+      new RegExp(`${labPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\r?\\n\\s+! Content-Security-Policy`).test(headersRaw),
+      `${labPath} must detach inherited Content-Security-Policy before overriding`
+    );
+    assert.equal(
+      labHeaders["Content-Security-Policy"],
+      labCsp,
+      `CSP mismatch for ${labPath} between _headers and LAB_CONTENT_SECURITY_POLICY`
+    );
+  }
+  assert.ok(labCsp.includes("'wasm-unsafe-eval'"), "LAB CSP must include 'wasm-unsafe-eval'");
+  assert.match(labCsp, /'sha256-[A-Za-z0-9+/=]+'/, "LAB CSP must include SHA-256 style hash");
+  assert.ok(!labCsp.includes("'unsafe-inline'"), "LAB CSP must not include 'unsafe-inline'");
+  assert.ok(!labCsp.includes("'unsafe-eval'"), "LAB CSP must not include 'unsafe-eval'");
 
   assert.ok(headersRaw.includes("/assets/docs/*.pdf"), "_headers missing PDF block");
   assert.ok(headersRaw.includes("Content-Type: application/pdf"), "_headers missing PDF Content-Type");
@@ -284,11 +308,27 @@ test("strict language separation and reciprocal hreflang across landing and all 
   }
 });
 
-test("bilingual Blender Lab includes the premium GIF, interactive model, and architecture brief", () => {
+test("bilingual Blender Lab includes restored videos, optimized GLB, interactive viewer, and architecture brief", () => {
   const labEs = read("dist/lab/index.html");
   const labEn = read("dist/en/lab/index.html");
+  const restoredMedia = [
+    "assets/media/casa-construccion-orbita.webm",
+    "assets/media/casa-construccion-orbita.mp4",
+    "assets/media/casa-construccion-orbita-poster.webp",
+    "assets/media/casa-construccion.mp4",
+    "assets/media/casa-construccion-poster.webp",
+    "assets/media/blueprint-hero.mp4",
+    "assets/media/blueprint-hero-poster.webp",
+    "assets/media/blueprint-courtyard.mp4",
+    "assets/media/blueprint-courtyard-poster.webp",
+    "assets/media/blueprint-villa.mp4",
+    "assets/media/blueprint-villa-poster.webp",
+    "assets/media/blueprint-apartment.mp4",
+    "assets/media/blueprint-apartment-poster.webp",
+  ];
   for (const asset of [
-    "assets/media/casa-construccion-premium.gif",
+    ...restoredMedia,
+    "assets/media/casa-isometrica.webp",
     "assets/media/manuela-beltran-cali.glb",
     "assets/css/lab-viewer.css",
     "assets/js/model-viewer.min.js",
@@ -296,16 +336,27 @@ test("bilingual Blender Lab includes the premium GIF, interactive model, and arc
   ]) {
     assert.ok(existsSync(resolve(ROOT, `dist/${asset}`)), `Missing ${asset}`);
   }
+  assert.ok(
+    !existsSync(resolve(ROOT, "assets/media/casa-construccion-premium.gif")),
+    "casa-construccion-premium.gif must not exist in assets/media/"
+  );
+  assert.ok(
+    !existsSync(resolve(ROOT, "dist/assets/media/casa-construccion-premium.gif")),
+    "casa-construccion-premium.gif must not exist in dist/assets/media/"
+  );
   for (const [label, html] of [["ES", labEs], ["EN", labEn]]) {
-    assert.ok(html.includes('src="/assets/media/casa-construccion-premium.gif"'), `${label} missing premium GIF`);
+    for (const media of restoredMedia) {
+      assert.ok(html.includes(`/${media}`), `${label} missing reference to /${media}`);
+    }
     assert.ok(html.includes('src="/assets/media/manuela-beltran-cali.glb"'), `${label} missing 3D model`);
+    assert.ok(html.includes('poster="/assets/media/casa-isometrica.webp"'), `${label} missing model-viewer poster`);
     assert.ok(html.includes('data-action="context"'), `${label} missing neighbor toggle`);
     assert.ok(html.includes('data-action="rotate"'), `${label} missing rotation toggle`);
     assert.ok(html.includes('data-action="info"'), `${label} missing project data control`);
     assert.ok(html.includes("Terraza BBQ") || html.includes("BBQ terrace"), `${label} missing camera presets`);
     assert.ok(html.includes('data-mood="night"'), `${label} missing lighting presets`);
     assert.match(html, /slot="ar-button"/, `${label} missing AR control`);
-    assert.doesNotMatch(html, /<video\b/i, `${label} must use the supplied GIF instead of video`);
+    assert.doesNotMatch(html, /casa-construccion-premium\.gif/i, `${label} must not reference legacy GIF`);
     assert.doesNotMatch(html, /ajax\.googleapis\.com|unpkg\.com|jsdelivr\.net/i, `${label} must keep the viewer local`);
   }
   assert.ok(labEs.includes("Explora el edificio"));
@@ -485,7 +536,7 @@ test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal 
   }
 });
 
-test("Blender Lab pages are CSP-safe, local-only, and reference existing assets", () => {
+test("Blender Lab pages are CSP-safe, local-only, and reference optimized GLB and existing assets", () => {
   for (const [label, path, lang] of [
     ["ES lab", "dist/lab/index.html", "es"],
     ["EN lab", "dist/en/lab/index.html", "en"],
@@ -497,15 +548,29 @@ test("Blender Lab pages are CSP-safe, local-only, and reference existing assets"
     assert.doesNotMatch(html, /<style[\s>]/i, `${label} must not contain inline <style>`);
     assert.doesNotMatch(html, /\sstyle=/i, `${label} must not contain inline style=""`);
     assert.match(html, /<model-viewer\b/, `${label} missing interactive model viewer`);
+    assert.ok(html.includes('poster="/assets/media/casa-isometrica.webp"'), `${label} missing poster`);
     assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/lab-viewer\.css\?v=[a-f0-9]+">/);
     assert.match(html, /<script type="module" src="\/assets\/js\/model-viewer\.min\.js\?v=[a-f0-9]+"><\/script>/);
     assert.match(html, /<script type="module" src="\/assets\/js\/lab-viewer\.js\?v=[a-f0-9]+"><\/script>/);
-    assert.doesNotMatch(html, /<video\b/i, `${label} must not embed videos`);
+    assert.doesNotMatch(html, /https?:\/\/(?:ajax\.googleapis\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)/i, `${label} must not reference external CDNs`);
     for (const m of html.matchAll(/(?:src|poster)="(\/assets\/media\/[^"]+)"/g)) {
       assert.ok(existsSync(resolve(ROOT, "dist", m[1].slice(1))), `${label} missing ${m[1]}`);
     }
   }
   const mediaFiles = readdirSync(resolve(ROOT, "dist/assets/media"));
-  assert.deepEqual(mediaFiles.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)), []);
-  assert.deepEqual(mediaFiles.filter((file) => /\.gif$/i.test(file)), ["casa-construccion-premium.gif"]);
+  assert.deepEqual(mediaFiles.filter((file) => /\.gif$/i.test(file)), []);
+
+  const glbBytes = readFileSync(resolve(ROOT, "dist/assets/media/manuela-beltran-cali.glb"));
+  assert.equal(glbBytes.readUInt32LE(0), 0x46546c67, "GLB magic header mismatch");
+  const jsonChunkLen = glbBytes.readUInt32LE(12);
+  const glbJson = JSON.parse(glbBytes.subarray(20, 20 + jsonChunkLen).toString("utf8"));
+  const primitives = (glbJson.meshes ?? []).reduce(
+    (sum, mesh) => sum + (mesh.primitives?.length ?? 0),
+    0
+  );
+  assert.ok(primitives <= 35, `Expected GLB primitives <= 35, got ${primitives}`);
+  assert.ok(
+    (glbJson.nodes ?? []).some((node) => node.name === "Entorno_Vecinos"),
+    "GLB missing Entorno_Vecinos node"
+  );
 });

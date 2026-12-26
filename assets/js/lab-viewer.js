@@ -6,11 +6,48 @@ if (stage && model) {
   const infoButton = stage.querySelector("[data-action='info']");
   const contextButton = stage.querySelector("[data-action='context']");
   const infoPanel = stage.querySelector("#casa-info");
+  const fallbackEl = stage.querySelector("#casa-fallback");
   const glassMaterial = (material) => material.name === "Mat_Vidrio";
+  const NEIGHBOR_NODE_NAME = "Entorno_Vecinos";
+  const NEIGHBOR_MATERIAL_NAME = "Mat_Vecino_Contexto";
   let contextVisible = true;
 
   const setPressed = (button, pressed) => {
     button.setAttribute("aria-pressed", String(pressed));
+  };
+
+  const setNeighborsVisible = (visible) => {
+    // 1) Toggle real Three.js object visibility on Entorno_Vecinos if scene symbol is accessible
+    try {
+      const sceneSymbol = Object.getOwnPropertySymbols(model).find(
+        (sym) => sym.description === "scene"
+      );
+      const scene = sceneSymbol ? model[sceneSymbol] : null;
+      if (scene && typeof scene.traverse === "function") {
+        scene.traverse((obj) => {
+          if (obj.name === NEIGHBOR_NODE_NAME) {
+            obj.visible = visible;
+          }
+        });
+      }
+    } catch {
+      // Ignore private API access failures and rely on material alpha fallback below
+    }
+
+    // 2) Public-API material alpha fallback
+    const materials = model.model?.materials;
+    if (!materials) {
+      return;
+    }
+    for (const material of materials) {
+      if (material.name === NEIGHBOR_MATERIAL_NAME) {
+        material.pbrMetallicRoughness.setBaseColorFactor(
+          visible
+            ? [0.62396, 0.5972, 0.54572, 0.3]
+            : [0.62396, 0.5972, 0.54572, 0.0]
+        );
+      }
+    }
   };
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -53,6 +90,7 @@ if (stage && model) {
       setGroupSelection(cameraButtons, button);
       model.cameraOrbit = button.dataset.orbit;
       model.cameraTarget = button.dataset.target;
+      model.jumpCameraToGoal?.();
     });
   }
 
@@ -60,9 +98,14 @@ if (stage && model) {
   const applyMood = (mood) => {
     stage.dataset.mood = mood;
     model.exposure = mood === "day" ? 1.15 : mood === "dusk" ? 0.88 : 0.42;
-    model.shadowIntensity = mood === "night" ? 1.35 : mood === "dusk" ? 1.25 : 1.05;
+    model.shadowIntensity = mood === "night" ? 1.25 : mood === "dusk" ? 1.05 : 0.85;
 
-    for (const material of model.model?.materials ?? []) {
+    const materials = model.model?.materials;
+    if (!materials) {
+      return;
+    }
+
+    for (const material of materials) {
       if (glassMaterial(material)) {
         const emissive = mood === "night"
           ? [1.0, 0.56, 0.20]
@@ -84,28 +127,14 @@ if (stage && model) {
             : [0.0, 0.0, 0.0];
         material.setEmissiveFactor(emissive);
       }
-
-      if (material.name === "Mat_Vecino_Contexto") {
-        material.pbrMetallicRoughness.setBaseColorFactor(
-          contextVisible
-            ? [0.62396, 0.5972, 0.54572, 0.3]
-            : [0.62396, 0.5972, 0.54572, 0.0],
-        );
-      }
     }
+
+    setNeighborsVisible(contextVisible);
   };
 
   contextButton?.addEventListener("click", () => {
     contextVisible = !contextVisible;
-    for (const material of model.model?.materials ?? []) {
-      if (material.name === "Mat_Vecino_Contexto") {
-        material.pbrMetallicRoughness.setBaseColorFactor(
-          contextVisible
-            ? [0.62396, 0.5972, 0.54572, 0.3]
-            : [0.62396, 0.5972, 0.54572, 0.0],
-        );
-      }
-    }
+    setNeighborsVisible(contextVisible);
     contextButton.classList.toggle("active", contextVisible);
     setPressed(contextButton, contextVisible);
   });
@@ -118,13 +147,23 @@ if (stage && model) {
   }
 
   model.addEventListener("load", () => {
+    if (fallbackEl) {
+      fallbackEl.hidden = true;
+    }
     for (const button of cameraButtons) {
       if (button.classList.contains("active")) {
         model.cameraOrbit = button.dataset.orbit;
         model.cameraTarget = button.dataset.target;
+        model.jumpCameraToGoal?.();
       }
     }
     const activeMood = stage.querySelector("[data-mood].active");
     applyMood(activeMood?.dataset.mood ?? "dusk");
+  });
+
+  model.addEventListener("error", () => {
+    if (fallbackEl) {
+      fallbackEl.hidden = false;
+    }
   });
 }

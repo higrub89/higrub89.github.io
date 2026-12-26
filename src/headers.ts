@@ -10,6 +10,20 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
     "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
 };
 
+export const LAB_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; style-src 'self' 'sha256-PXtZZkJMMyc18o/DN1ZEFOJ2qEGq95IQbVaJFMOXOb0='; font-src 'self'; img-src 'self' blob: data:; media-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+
+export function isLabPath(pathname: string): boolean {
+  return (
+    pathname === "/lab" ||
+    pathname === "/lab/" ||
+    pathname.startsWith("/lab/") ||
+    pathname === "/en/lab" ||
+    pathname === "/en/lab/" ||
+    pathname.startsWith("/en/lab/")
+  );
+}
+
 export function withHostPolicy(response: Response, hostname: string): Response {
   if (!hostname.endsWith(".workers.dev")) {
     return response;

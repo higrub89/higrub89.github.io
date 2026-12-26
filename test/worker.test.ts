@@ -1,5 +1,6 @@
 import { exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LAB_CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "../src/headers";
 
 function mockGitHubAllPassing() {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -284,6 +285,30 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
       const svgBody = await svgRes.text();
       expect(svgBody).toContain("<svg");
       expect(svgBody).not.toContain("<script");
+    }
+  });
+
+  it("serves scoped LAB_CONTENT_SECURITY_POLICY on /lab/ and /en/lab/ while keeping / strict", async () => {
+    for (const path of ["/lab/", "/en/lab/"]) {
+      const res = await exports.default.fetch(`https://rubenhiguita.dev${path}`, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+      });
+      expect(res.status, path).toBe(200);
+      const csp = res.headers.get("Content-Security-Policy") || "";
+      expect(csp, path).toBe(LAB_CONTENT_SECURITY_POLICY);
+      expect(csp, path).toContain("'wasm-unsafe-eval'");
+      expect(csp, path).not.toContain("'unsafe-inline'");
+    }
+
+    for (const path of ["/", "/en/"]) {
+      const res = await exports.default.fetch(`https://rubenhiguita.dev${path}`, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+      });
+      expect(res.status, path).toBe(200);
+      const csp = res.headers.get("Content-Security-Policy") || "";
+      expect(csp, path).toBe(SECURITY_HEADERS["Content-Security-Policy"]);
+      expect(csp, path).not.toContain("'wasm-unsafe-eval'");
+      expect(csp, path).not.toContain("'unsafe-inline'");
     }
   });
 
