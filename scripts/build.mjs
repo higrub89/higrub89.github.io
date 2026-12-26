@@ -723,6 +723,33 @@ function renderLabPage(lang, site, assets) {
                     </figure>`
     )
     .join("\n");
+  const nightStills = [
+    ["casa-noche-fachada.webp", isEs ? "Fachada nocturna" : "Night facade"],
+    ["casa-noche-isometrica.webp", isEs ? "Isométrica blue-hour" : "Blue-hour isometric"],
+    ["casa-noche-terraza.webp", isEs ? "Terraza BBQ nocturna" : "Night BBQ terrace"],
+  ]
+    .map(
+      ([file, label]) => `                    <figure class="brief-diagram">
+                        <img src="/assets/media/${file}" alt="${escapeHtml(label)}" width="960" height="720" loading="lazy" decoding="async">
+                        <figcaption>${escapeHtml(label)}</figcaption>
+                    </figure>`
+    )
+    .join("\n");
+  const beforeAfterIntro = isEs
+    ? "Transformación del lote real de 7 × 15 m: comparativa entre la fachada existente en Google Street View y la propuesta arquitectónica renderizada en Cycles de día y en hora azul."
+    : "Real-site transformation of the 7 × 15 m lot: comparing the existing Google Street View facade against the proposed architecture rendered in Cycles at daytime and blue hour.";
+  const wipeAlt = isEs
+    ? "Comparativa animada antes y después: fachada real de Street View frente a la propuesta diurna y nocturna en Cycles."
+    : "Animated before-and-after wipe: existing Street View facade versus the daytime and night Cycles proposal.";
+  const wipeCaption = isEs
+    ? "Transición animada entre el estado actual del predio y la propuesta final renderizada en Cycles."
+    : "Animated wipe between the existing lot condition and the final Cycles proposal.";
+  const stripAlt = isEs
+    ? "Tira comparativa horizontal: estado actual en Google Street View, propuesta diurna y propuesta nocturna."
+    : "Horizontal comparison strip: existing Google Street View condition, daytime proposal, and night proposal.";
+  const stripCaption = isEs
+    ? "Antes (Google Street View) · Propuesta diurna · Propuesta nocturna en hora azul."
+    : "Before (Google Street View) · Daytime proposal · Blue-hour night proposal.";
   const blueprintFilms = [
     {
       file: "blueprint-hero.mp4",
@@ -773,6 +800,16 @@ function renderLabPage(lang, site, assets) {
       caption: isEs
         ? "La secuencia original de construcción piso a piso."
         : "The original floor-by-floor construction sequence.",
+    },
+    {
+      file: "casa-cali-film.mp4",
+      poster: "casa-cali-film-poster.webp",
+      width: 640,
+      height: 360,
+      label: isEs ? "Casa Cali · película con sonido" : "Casa Cali · assembly film with audio",
+      caption: isEs
+        ? "Película Blueprint pieza por pieza (18 s) con efectos sonoros sincronizados."
+        : "Part-by-part Blueprint film (18 s) with synchronized procedural sound effects.",
     },
   ]
     .map(
@@ -940,8 +977,25 @@ ${stills}
                     </div>
                 </div>
             </section>
+            <section class="brief-section" aria-labelledby="before-after-title">
+                <h2 class="brief-section-title"><span class="brief-section-num">03</span><span id="before-after-title">${isEs ? "Antes / Después y renders nocturnos" : "Before / After &amp; night renders"}</span></h2>
+                <p class="brief-summary">${escapeHtml(beforeAfterIntro)}</p>
+                <figure class="brief-diagram">
+                    <video controls playsinline preload="none" poster="/assets/media/casa-before-after-wipe-poster.webp" width="960" height="720" aria-label="${escapeHtml(wipeAlt)}">
+                        <source src="/assets/media/casa-before-after-wipe.mp4" type="video/mp4">
+                    </video>
+                    <figcaption>${escapeHtml(wipeCaption)}</figcaption>
+                </figure>
+                <figure class="brief-diagram">
+                    <img src="/assets/media/casa-before-after.webp" alt="${escapeHtml(stripAlt)}" width="1600" height="540" loading="lazy" decoding="async">
+                    <figcaption>${escapeHtml(stripCaption)}</figcaption>
+                </figure>
+                <div class="lab-night-stills">
+${nightStills}
+                </div>
+            </section>
             <section class="brief-section" aria-labelledby="blueprint-title">
-                <h2 class="brief-section-title"><span class="brief-section-num">03</span><span id="blueprint-title">${escapeHtml(blueprintSummary.title)}</span></h2>
+                <h2 class="brief-section-title"><span class="brief-section-num">04</span><span id="blueprint-title">${escapeHtml(blueprintSummary.title)}</span></h2>
                 <p class="brief-summary">${escapeHtml(blueprintSummary.description)}</p>
                 <div class="lab-details">
 ${blueprintDetails}
