@@ -708,8 +708,8 @@ function renderLabPage(lang, site, assets) {
     ? "Animación del edificio ensamblándose por niveles mientras la cámara orbita alrededor de la casa."
     : "The building assembles floor by floor as the camera makes a cinematic orbit around the house.";
   const videoCaption = isEs
-    ? "Ensamblaje por niveles: losas, muros, carpintería y terraza aparecen mientras la cámara recorre el modelo. Render Cycles generado por script."
-    : "Floor-by-floor assembly: slabs, walls, openings and terrace appear as the camera moves around the model. Script-generated Cycles render.";
+    ? "Ensamblaje piso a piso (24 fps): losas, muros, carpintería y terraza aparecen antes de la transición a iluminación nocturna cálida."
+    : "Floor-by-floor assembly (24 fps): slabs, walls, openings, and BBQ terrace assemble before transitioning to warm blue-hour lighting.";
   const stills = [
     ["casa-fachada.webp", isEs ? "Fachada" : "Facade"],
     ["casa-isometrica.webp", isEs ? "Isométrica completa" : "Full isometric"],
@@ -804,12 +804,12 @@ function renderLabPage(lang, site, assets) {
     {
       file: "casa-cali-film.mp4",
       poster: "casa-cali-film-poster.webp",
-      width: 640,
-      height: 360,
+      width: 960,
+      height: 540,
       label: isEs ? "Casa Cali · película con sonido" : "Casa Cali · assembly film with audio",
       caption: isEs
-        ? "Película Blueprint pieza por pieza (18 s) con efectos sonoros sincronizados."
-        : "Part-by-part Blueprint film (18 s) with synchronized procedural sound effects.",
+        ? "Ensamblaje piso a piso (12 s, 24 fps) con transición nocturna y audio sincronizado."
+        : "Floor-by-floor assembly (12 s, 24 fps) with blue-hour transition and synchronized audio.",
     },
   ]
     .map(
