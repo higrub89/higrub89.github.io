@@ -182,7 +182,8 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 16px 24px;
     border-bottom: 1px solid var(--border-refined);
     padding-bottom: clamp(24px, 4vw, 40px);
     margin-bottom: clamp(40px, 6vw, 70px);
@@ -200,6 +201,7 @@ header::after {
 }
 
 .identity {
+    flex: 1 1 300px;
     min-width: 0;
 }
 
@@ -222,25 +224,29 @@ header::after {
 .header-status {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: flex-end;
+    gap: 8px 14px;
     flex-wrap: wrap;
     margin-top: 5px;
-    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
 }
 
 .site-nav {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    font-size: 0.72rem;
-    letter-spacing: 1.4px;
+    gap: 2px 14px;
+    font-size: 0.7rem;
+    letter-spacing: 1.2px;
 }
 
 .site-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    white-space: nowrap;
     color: var(--text-secondary);
     text-decoration: none;
     border-bottom: 1px solid transparent;
@@ -583,6 +589,12 @@ header::after {
     box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
 }
 
+.ci-telemetry[data-ci-state="local"] .telemetry-beacon {
+    background: var(--text-secondary);
+    box-shadow: none;
+    animation: none;
+}
+
 .telemetry-text {
     font-size: 0.68rem;
     color: var(--accent-gold);
@@ -814,7 +826,7 @@ footer {
 .social-links a.cv-pill:hover { color: #fff; }
 
 /* ARCHITECTURE BRIEF PAGES */
-.brief-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border-refined); padding-bottom: 20px; margin-bottom: clamp(28px, 4.5vw, 48px); position: relative; }
+.brief-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; border-bottom: 1px solid var(--border-refined); padding-bottom: 20px; margin-bottom: clamp(28px, 4.5vw, 48px); position: relative; }
 .brief-header::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 80px; height: 1px; background: var(--accent-gold); }
 .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; letter-spacing: 1.2px; color: var(--text-muted); min-width: 0; }
 .breadcrumbs a { color: var(--text-secondary); text-decoration: none; padding: 6px 2px; transition: color 0.25s; }
