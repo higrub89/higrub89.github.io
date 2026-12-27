@@ -59,6 +59,16 @@
     transform: scale(1.04);
 }
 
+.space-card-media img[src$=".svg"] {
+    object-fit: contain;
+    padding: 12px;
+    background: #070807;
+}
+
+.space-card:hover .space-card-media img[src$=".svg"] {
+    transform: scale(1.02);
+}
+
 .space-card-body {
     display: flex;
     flex-direction: column;

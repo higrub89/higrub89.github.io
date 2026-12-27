@@ -49,9 +49,13 @@ export function renderSiteNav(site, activeId = "") {
 }
 
 export function renderFooter(site) {
+  const resumeLink =
+    site.footer.resumeHref && site.footer.resumeLabel
+      ? `<a href="${escapeHtml(site.footer.resumeHref)}" class="footer-link">${escapeHtml(site.footer.resumeLabel)}</a> &nbsp;&middot;&nbsp; `
+      : "";
   return `<footer>
 <div class="footer-info">
-<div class="mono footer-credentials">MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a> &nbsp;&middot;&nbsp; <a href="${escapeHtml(site.footer.labHref)}" class="footer-link">${escapeHtml(site.footer.labLabel)}</a> &nbsp;&middot;&nbsp; <a href="/assets/docs/SHA256SUMS" class="footer-link" title="${escapeHtml(site.footer.shaTitle)}">${escapeHtml(site.footer.shaLabel)}</a></div>
+<div class="mono footer-credentials">MADRID &nbsp;&middot;&nbsp; <a href="https://www.42network.org/" target="_blank" rel="noopener noreferrer" class="footer-link">${escapeHtml(site.footer.networkLabel)}</a> &nbsp;&middot;&nbsp; <a href="https://www.sonovisiongroup.com/" target="_blank" rel="noopener noreferrer" class="footer-link-highlight">${escapeHtml(site.footer.companyLabel)}</a> &nbsp;&middot;&nbsp; <a href="${escapeHtml(site.footer.labHref)}" class="footer-link">${escapeHtml(site.footer.labLabel)}</a> &nbsp;&middot;&nbsp; ${resumeLink}<a href="/assets/docs/SHA256SUMS" class="footer-link" title="${escapeHtml(site.footer.shaTitle)}">${escapeHtml(site.footer.shaLabel)}</a></div>
 <div class="mono footer-copy">${escapeHtml(site.footer.copy)}</div>
 </div>
 <div class="social-links">

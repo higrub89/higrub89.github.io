@@ -362,3 +362,35 @@
         grid-template-columns: 1fr;
     }
 }
+
+input[type="search"].tool-input {
+    color-scheme: dark;
+    appearance: none;
+}
+
+#tool-posix-ref .spec-table-wrap {
+    max-height: 440px;
+    overflow-y: auto;
+}
+
+#ref-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #141913;
+}
+
+#ref-table td:first-child {
+    width: auto;
+    white-space: nowrap;
+}
+
+#ref-table td:nth-child(2),
+#ref-table td:nth-child(3) {
+    width: 1%;
+    white-space: nowrap;
+}
+
+#ref-table td:last-child {
+    width: auto;
+}
