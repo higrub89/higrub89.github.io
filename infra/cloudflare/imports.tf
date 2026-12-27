@@ -17,6 +17,7 @@
 #   - cloudflare_email_routing_rule    : "<zone_id>/<rule_identifier>"
 #   - cloudflare_email_routing_catch_all: "<zone_id>"
 #   - cloudflare_r2_bucket             : "<account_id>/<bucket_name>/<jurisdiction>"
+#   - cloudflare_workers_kv_namespace  : "<ACCOUNT_ID>/<KV_NAMESPACE_ID>"
 #   (Note: cloudflare_r2_custom_domain does not implement ImportState in provider v5;
 #    create it directly via OpenTofu when enabling var.enable_r2_files = true.)
 #
@@ -96,3 +97,11 @@
 #
 # Note: cloudflare_r2_custom_domain does not support `tofu import` in provider v5;
 # let OpenTofu create `cloudflare_r2_custom_domain.files[0]` directly.
+#
+# Workers KV (live namespace `rubenhiguita-status`, bound as `STATUS_KV` in wrangler.jsonc;
+# set var.enable_status_kv = true before importing into OpenTofu state):
+#
+# import {
+#   to = cloudflare_workers_kv_namespace.status[0]
+#   id = "<ACCOUNT_ID>/<KV_NAMESPACE_ID>"
+# }

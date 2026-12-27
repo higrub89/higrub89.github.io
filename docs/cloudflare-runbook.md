@@ -98,7 +98,7 @@ La configuración perimetral de Fase A y la plantilla opt-in de R2 (Fase B) est�
   - `rules.tf`: `cloudflare_ruleset` para redirect dinámico `www` → apex (`301`), 3 reglas WAF custom (3/5 Free Tier) y 1 regla Rate Limiting `/api/*` (`30 req / 10s`, 1/1 Free Tier).
   - `email_routing.tf`: reglas `forward` para `contact@`, `ruben@` y `security@rubenhiguita.dev` hacia `var.email_routing_destination`, más catch-all `drop` (`enabled = false`).
   - `r2.tf`: `cloudflare_r2_bucket` (`rubenhiguita-files`, `location = "WEUR"`) y `cloudflare_r2_custom_domain` (`files.rubenhiguita.dev`, `min_tls = "1.3"`), condicionados a `count = var.enable_r2_files ? 1 : 0`.
-  - `kv.tf`: `cloudflare_workers_kv_namespace` (`rubenhiguita-status`) y output `status_kv_namespace_id` para historial de `/api/status`, condicionado a `count = var.enable_status_kv ? 1 : 0`.
+  - `kv.tf`: `cloudflare_workers_kv_namespace` (`rubenhiguita-status`) y output `status_kv_namespace_id` para historial de `/api/status`, condicionado a `count = var.enable_status_kv ? 1 : 0` (namespace live activo y vinculado como `STATUS_KV` en `wrangler.jsonc`; listo para importación brownfield vía `imports.tf`).
   - `d1.tf`: `cloudflare_d1_database` (`rubenhiguita-telemetry`, `primary_location_hint = "weur"`, `read_replication.mode = "disabled"`) para el Worker aislado `telemetry.rubenhiguita.dev`, condicionado a `count = var.enable_telemetry_d1 ? 1 : 0`.
   - `imports.tf`: plantillas de importación brownfield con sintaxis v5 para adoptar los recursos vivos sin recrearlos ni introducir IDs en Git.
 - **Validación automática en CI (`.github/workflows/infra-plan.yml`)**:
@@ -120,7 +120,7 @@ Todo el stack de `rubenhiguita.dev` **debe mantenerse siempre dentro de las cuot
 | **R2 Operaciones Clase A** *(escrituras/listados)* | **`1.000.000 / mes`** | Subidas únicamente manuales/CI al actualizar el CV o artefactos; cero bucles ni listados automáticos. |
 | **R2 Operaciones Clase B** *(lecturas)* | **`10.000.000 / mes`** | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en cada objeto + dominio `r2.dev` desactivado (`enabled: false`). El Cron de estado añade `~2.880` checks `HEAD`/mes (`~0,03%`). |
 | **R2 Egress (ancho de banda saliente)** | **Gratis ilimitado** | `0 €` independientemente del volumen servido. |
-| **Workers KV (`rubenhiguita-status`, opt-in)** | **`1.000` writes/día · `100.000` reads/día · `1 GB`** | Cron `*/15 * * * *` = **`96 writes/día`** (`9,6%` del límite). **0 writes** en peticiones de usuario. |
+| **Workers KV (`rubenhiguita-status`, activo — `STATUS_KV`)** | **`1.000` writes/día · `100.000` reads/día · `1 GB`** | Vinculado como `STATUS_KV` en `wrangler.jsonc`. Cron `*/15 * * * *` = **`96 writes/día`** (`9,6%` del límite). **0 writes** en peticiones de usuario. |
 | **D1 (`rubenhiguita-telemetry`, opt-in)** | **`5 GB` storage · `5M` reads/día · `100K` writes/día** | `read_replication.mode = "disabled"`; aislado en `telemetry.rubenhiguita.dev` (`workers/telemetry/`). |
 | **WAF / Rate Limit / DNS / Email Routing** | `3/5` WAF, `1/1` Rate Limit | Sin add-ons de pago, sin Web Analytics JS, sin Queues/Hyperdrive de pago. |
 
@@ -167,7 +167,7 @@ Todo el stack de `rubenhiguita.dev` **debe mantenerse siempre dentro de las cuot
 - **Frecuencia**: `*/15 * * * *` (`96` ejecuciones/día).
 - **Consumo Workers KV**: `96 writes/día` (**`9,6%`** del límite Free Tier de `1.000 writes/día`); `0` escrituras disparadas por peticiones HTTP externas.
 - **Consumo R2 asociado**: `~2.880` comprobaciones `HEAD` (Clase B) al mes frente a `10.000.000` gratuitas (`~0,03%`).
-- **Infraestructura**: namespace `rubenhiguita-status` (`infra/cloudflare/kv.tf`, `enable_status_kv = false` por defecto).
+- **Infraestructura**: namespace `rubenhiguita-status` **activo** y vinculado como `STATUS_KV` en `wrangler.jsonc` (sin IDs de cuenta, tokens ni secretos extra en documentación; presupuesto `96 writes/día = 9.6%` del Free Tier de `1.000 writes/día`). En OpenTofu (`infra/cloudflare/kv.tf`), `enable_status_kv` permanece en `false` por defecto hasta ejecutar la importación brownfield usando la plantilla `cloudflare_workers_kv_namespace.status[0]` de `infra/cloudflare/imports.tf`.
 
 ### C. WebAssembly Systems Lab (`/lab/wasm-can/`)
 - **Módulo**: Rust `no_std` compilado a WebAssembly con huella `< 8 KiB`.

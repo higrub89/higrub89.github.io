@@ -71,7 +71,7 @@ jobs:
           }
 
           # Public whitelisted routes must return 200
-          for p in / /en/ /lab/ /en/lab/ /lab/casa-cali/ /en/lab/casa-cali/ /lab/blueprint/ /en/lab/blueprint/ /notes/ /en/notes/ /proyectos/webserv/ /en/projects/webserv/ /proyectos/inception/ /proyectos/minishell/ /proyectos/philosophers/ /api/health /api/profile /api/ci /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/css/lab-viewer.css /assets/js/telemetry.js /assets/js/lab-viewer.js /assets/js/model-viewer.min.js /assets/docs/SHA256SUMS /assets/images/icons.svg /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png /assets/fonts/cinzel-latin.woff2 /assets/fonts/inter-latin.woff2 /assets/fonts/jetbrains-mono-latin.woff2; do
+          for p in / /en/ /tools/ /resume/ /status/ /lab/ /en/lab/ /lab/casa-cali/ /en/lab/casa-cali/ /lab/blueprint/ /en/lab/blueprint/ /lab/wasm-can/ /notes/ /en/notes/ /notes/feed.xml /proyectos/webserv/ /en/projects/webserv/ /proyectos/inception/ /proyectos/minishell/ /proyectos/philosophers/ /proyectos/aegis/ /proyectos/cctg/ /ip /api/health /api/profile /api/ci /api/whoami /api/notes /api/status /robots.txt /sitemap.xml /llms.txt /.well-known/security.txt /site.webmanifest /assets/css/obsidian.css /assets/css/lab-viewer.css /assets/js/telemetry.js /assets/js/lab-viewer.js /assets/js/model-viewer.min.js /assets/wasm/aegis-can.wasm /assets/docs/SHA256SUMS /assets/images/icons.svg /assets/images/favicon.svg /assets/images/favicon-32.png /assets/images/apple-touch-icon.png /assets/images/og-image-1200x630.png /assets/fonts/cinzel-latin.woff2 /assets/fonts/inter-latin.woff2 /assets/fonts/jetbrains-mono-latin.woff2; do
             check_code "$p" "200"
           done
 
@@ -107,6 +107,35 @@ jobs:
             echo "Unexpected CSP exception on /notes/"
             exit 1
           fi
+
+          # Strict CSP on /tools/, /resume/, /status/, /proyectos/aegis/, /proyectos/cctg/
+          for strict_path in /tools/ /resume/ /status/ /proyectos/aegis/ /proyectos/cctg/; do
+            strict_headers=$(curl -sI -A "Mozilla/5.0" "http://127.0.0.1:8787${strict_path}")
+            echo "$strict_headers" | grep -qi "^HTTP/.* 200"
+            echo "$strict_headers" | grep -qi "content-security-policy:.*default-src 'none'"
+            if echo "$strict_headers" | grep -qiE "unsafe-inline|wasm-unsafe-eval"; then
+              echo "Unexpected CSP exception on ${strict_path}"
+              exit 1
+            fi
+          done
+
+          # Scoped Lab CSP on /lab/wasm-can/
+          wasm_lab_headers=$(curl -sI -A "Mozilla/5.0" http://127.0.0.1:8787/lab/wasm-can/)
+          echo "$wasm_lab_headers" | grep -qi "^HTTP/.* 200"
+          echo "$wasm_lab_headers" | grep -qi "content-security-policy:.*wasm-unsafe-eval"
+          if echo "$wasm_lab_headers" | grep -qi "unsafe-inline"; then
+            echo "Unexpected unsafe-inline in /lab/wasm-can/ CSP"
+            exit 1
+          fi
+
+          # Exact Content-Type on Atom feed and Wasm binary
+          feed_headers=$(curl -sI http://127.0.0.1:8787/notes/feed.xml)
+          echo "$feed_headers" | grep -qi "^HTTP/.* 200"
+          echo "$feed_headers" | grep -qi "^content-type:.*application/atom+xml"
+
+          wasm_headers=$(curl -sI http://127.0.0.1:8787/assets/wasm/aegis-can.wasm)
+          echo "$wasm_headers" | grep -qi "^HTTP/.* 200"
+          echo "$wasm_headers" | grep -qi "^content-type:.*application/wasm"
 
           # Private / unmapped paths must return 404 (fail-closed dist/)
           for p in /.git/HEAD /.github/workflows/deploy.yml /wrangler.jsonc /package.json /src/worker.ts /scripts/build.mjs /docs/cloudflare-runbook.md /node_modules/vitest/package.json /nonexistent-route; do
@@ -316,6 +345,41 @@ jobs:
             echo "Production /notes/ CSP regression detected"
             exit 1
           fi
+
+          for strict_path in /tools/ /resume/ /status/ /proyectos/aegis/ /proyectos/cctg/; do
+            prod_strict_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" "https://rubenhiguita.dev${strict_path}")
+            echo "$prod_strict_headers" | grep -qi "^HTTP/.* 200"
+            echo "$prod_strict_headers" | grep -qi "content-security-policy:.*default-src 'none'"
+            if echo "$prod_strict_headers" | grep -qiE "unsafe-inline|wasm-unsafe-eval"; then
+              echo "Production ${strict_path} CSP regression detected"
+              exit 1
+            fi
+          done
+
+          prod_wasm_lab_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors -A "Mozilla/5.0" https://rubenhiguita.dev/lab/wasm-can/)
+          echo "$prod_wasm_lab_headers" | grep -qi "^HTTP/.* 200"
+          echo "$prod_wasm_lab_headers" | grep -qi "content-security-policy:.*wasm-unsafe-eval"
+          if echo "$prod_wasm_lab_headers" | grep -qi "unsafe-inline"; then
+            echo "Production /lab/wasm-can/ CSP regression detected"
+            exit 1
+          fi
+
+          prod_feed_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors https://rubenhiguita.dev/notes/feed.xml)
+          echo "$prod_feed_headers" | grep -qi "^HTTP/.* 200"
+          echo "$prod_feed_headers" | grep -qi "^content-type:.*application/atom+xml"
+
+          prod_wasm_headers=$(curl -sI --retry 3 --retry-delay 2 --retry-all-errors https://rubenhiguita.dev/assets/wasm/aegis-can.wasm)
+          echo "$prod_wasm_headers" | grep -qi "^HTTP/.* 200"
+          echo "$prod_wasm_headers" | grep -qi "^content-type:.*application/wasm"
+
+          for api_path in /ip /api/whoami /api/notes /api/status; do
+            api_code=$(curl -s --retry 3 --retry-delay 2 --retry-all-errors -o /dev/null -w "%{http_code}" "https://rubenhiguita.dev${api_path}")
+            echo "${api_code} ${api_path} (expected 200)"
+            if [ "${api_code}" != "200" ]; then
+              echo "Production ${api_path} returned HTTP ${api_code}"
+              exit 1
+            fi
+          done
           echo "Production post-deploy verification passed."
 
       - name: Skip notice when secrets are not yet configured

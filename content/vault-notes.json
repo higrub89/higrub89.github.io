@@ -1,6 +1,44 @@
 {
   "notes": [
     {
+      "id": "adr-0002",
+      "slug": "adr-0002",
+      "title": "ADR-0002: Strict CSP Level 3 with Scoped WebAssembly Edge Policy",
+      "type": "adr",
+      "domain": "security",
+      "tags": [
+        "adr",
+        "csp",
+        "wasm",
+        "cloudflare-workers",
+        "security"
+      ],
+      "summary": "Enforce zero-third-party CSP Level 3 (default-src 'none') across rubenhiguita.dev while scoping 'wasm-unsafe-eval' strictly to /lab/* routes.",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "repo": "higrub89.github.io",
+      "markdownFile": "adr-0002.md"
+    },
+    {
+      "id": "adr-0003",
+      "slug": "adr-0003",
+      "title": "ADR-0003: Free-Tier KV Ring Buffer and Cron-Decoupled Edge Telemetry",
+      "type": "adr",
+      "domain": "infra",
+      "tags": [
+        "adr",
+        "cloudflare-kv",
+        "observability",
+        "cron",
+        "edge"
+      ],
+      "summary": "Decouple telemetry writes from user traffic using a 15-minute Cloudflare Cron Trigger writing a 96-sample KV ring buffer (9.6% Free Tier quota) with fail-closed live fallback.",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "repo": "higrub89.github.io",
+      "markdownFile": "adr-0003.md"
+    },
+    {
       "id": "adr-0001",
       "slug": "adr-0001",
       "title": "ADR-0001: Vault-as-Code Architecture for Engineering Knowledge",

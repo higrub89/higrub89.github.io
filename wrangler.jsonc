@@ -27,6 +27,12 @@
   "triggers": {
     "crons": ["*/15 * * * *"]
   },
+  "kv_namespaces": [
+    {
+      "binding": "STATUS_KV",
+      "id": "78932a43f70b444ab87662a35a5cceda"
+    }
+  ],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
