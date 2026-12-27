@@ -2,9 +2,9 @@
 /**
  * Deterministic static site builder for rubenhiguita.dev
  * - Assembles a fail-closed, whitelist-only `dist/` directory for Cloudflare Workers Assets
- * - Computes SHA-256 content hashes for CSS & JS cache-busting and CV PDF verification
- * - Renders 19 static HTML pages (ES/EN landings, 8 Architecture Briefs, ES/EN Lab index + 4 Space pages, ES/EN Notes, and 404)
- * - Synchronizes sitemap.xml (18 canonical URLs with reciprocal hreflang) and src/generated-assets.ts
+ * - Computes SHA-256 content hashes for CSS, JS & WASM cache-busting and CV PDF verification
+ * - Renders 31 static HTML pages (ES/EN landings, 12 Architecture Briefs, ES/EN Lab index + 6 Space/WASM pages, ES/EN Notes, Tools, Resume, Status, and 404) + 2 Atom 1.0 feeds
+ * - Synchronizes sitemap.xml (30 canonical URLs with reciprocal hreflang) and src/generated-assets.ts
  */
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
