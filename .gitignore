@@ -5,3 +5,6 @@ dist/
 .env.*
 .DS_Store
 *.log
+wasm/aegis-can/target/
+workers/telemetry/node_modules/
+workers/telemetry/.wrangler/

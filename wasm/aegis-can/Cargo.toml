@@ -1,0 +1,16 @@
+[package]
+name = "aegis-can"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic no_std CAN-FD 48-byte frame validator (CRC-32C + HMAC-SHA256 + DO-326A anti-replay) compiled to WebAssembly."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

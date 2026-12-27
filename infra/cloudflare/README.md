@@ -12,6 +12,8 @@ Declarative OpenTofu configuration targeting **Cloudflare Provider v5 (`~> 5.0`)
 | `rules.tf` | Dynamic 301 redirect (`www` -> apex), 3 WAF custom rules (Free Tier), 1 `/api/*` rate-limiting rule (30 req / 10s). |
 | `email_routing.tf` | Forwarding aliases (`contact`, `ruben`, `security`) via sensitive `var.email_routing_destination`, plus catch-all `drop` (`enabled = false`). |
 | `r2.tf` | Opt-in (`enable_r2_files = false`) R2 bucket `rubenhiguita-files` (`WEUR`) and custom domain `files.rubenhiguita.dev` (`TLS 1.3`). |
+| `kv.tf` | Opt-in (`enable_status_kv = false`) Workers KV namespace `rubenhiguita-status` backing `/api/status` history (`status_kv_namespace_id` output). |
+| `d1.tf` | Opt-in (`enable_telemetry_d1 = false`) D1 database `rubenhiguita-telemetry` (`weur`, `read_replication = disabled`) for the isolated `telemetry.rubenhiguita.dev` Worker. |
 | `imports.tf` | Brownfield v5 import ID templates for adopting the live Phase A zone into state. |
 
 ## Least-Privilege API Token Permissions
@@ -20,6 +22,8 @@ Create a scoped Cloudflare API Token restricted to account + zone `rubenhiguita.
 
 - **Zone**: `DNS:Edit`, `Dynamic Redirect:Edit`, `Firewall Services:Edit`, `Zone WAF:Edit`, `Email Routing Rules:Edit`
 - **Account** *(only when `enable_r2_files = true`)*: `Workers R2 Storage:Edit`
+- **Account** *(only when `enable_status_kv = true`)*: `Workers KV Storage:Edit`
+- **Account** *(only when `enable_telemetry_d1 = true`)*: `D1:Edit`
 
 ## Local Validation (No Credentials Required)
 
@@ -86,8 +90,13 @@ tofu -chdir=infra/cloudflare plan
 
 - **Storage**: `<= 10 GB-month / month` — keep `storage_class = "Standard"` only (never use `InfrequentAccess`, which charges retrieval fees and a 30-day minimum).
 - **Class A ops** (writes/lists): `<= 1,000,000 / month` — upload only on explicit CV/artifact updates.
-- **Class B ops** (reads): `<= 10,000,000 / month` — always set `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on uploaded objects.
+- **Class B ops** (reads): `<= 10,000,000 / month` — always set `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on uploaded objects. The status Cron performs `~2,880` R2 `HEAD` checks/month (`~0.03%` of quota).
 - **Egress**: always free (`0 EUR`).
+
+Additional opt-in storage modules follow the same Free Tier (`0 EUR / month`) policy:
+
+- **Workers KV (`rubenhiguita-status`, `kv.tf`)**: `1,000 writes/day`, `100,000 reads/day`, `1 GB` storage. The Cron trigger (`*/15 * * * *`) performs `96 writes/day` (`~9.6%` of daily write quota) and `0` writes on user requests.
+- **D1 (`rubenhiguita-telemetry`, `d1.tf`)**: `5 GB` storage, `5,000,000 rows read/day`, `100,000 rows written/day`, `read_replication.mode = "disabled"`. Isolated under `telemetry.rubenhiguita.dev` (`workers/telemetry/`) so the apex `rubenhiguita.dev` stays read-only.
 
 ## Adopting / Managing R2 (`files.rubenhiguita.dev`)
 
@@ -97,6 +106,22 @@ tofu -chdir=infra/cloudflare plan
 export TF_VAR_enable_r2_files=true
 tofu -chdir=infra/cloudflare plan
 ```
+
+## Enabling Opt-In KV (`kv.tf`) & D1 (`d1.tf`) Modules
+
+Both modules default to `false`. Enable them independently only when ready to provision or import:
+
+```bash
+# Status history Workers KV namespace (outputs status_kv_namespace_id)
+export TF_VAR_enable_status_kv=true
+tofu -chdir=infra/cloudflare plan
+
+# Isolated telemetry D1 database (bind the created UUID in workers/telemetry/wrangler.jsonc)
+export TF_VAR_enable_telemetry_d1=true
+tofu -chdir=infra/cloudflare plan
+```
+
+Apply only after reviewing the plan output, and never commit generated IDs, `.tfvars` files, or HMAC secrets (`AEGIS_INGEST_SECRET` is set via `wrangler secret put`).
 
 ## CI Validation
 

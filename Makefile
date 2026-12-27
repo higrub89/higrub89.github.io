@@ -15,7 +15,7 @@ typecheck:
 	npx tsc --noEmit
 
 test-invariants:
-	node --test test/invariants.test.mjs
+	node --test test/invariants.test.mjs test/tools.test.mjs
 
 test-worker:
 	npx vitest run

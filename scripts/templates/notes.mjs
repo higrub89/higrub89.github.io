@@ -15,6 +15,11 @@ export function renderNotesIndexPage(lang, notes, site, assets) {
   const esUrl = `${SITE_ORIGIN}/notes/`;
   const enUrl = `${SITE_ORIGIN}/en/notes/`;
   const homePath = isEs ? "/" : "/en/";
+  const feedPath = isEs ? "/notes/feed.xml" : "/en/notes/feed.xml";
+  const feedLabel = isEs ? "Feed Atom" : "Atom Feed";
+  const feedTitle = isEs
+    ? "Feed Atom de Notas de Ingeniería"
+    : "Atom Feed for Engineering Notes";
   const homeLabel = isEs ? "Inicio" : "Home";
   const sectionLabel = isEs ? "Notas" : "Notes";
   const title = isEs
@@ -60,6 +65,7 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="es" href="${esUrl}">
 <link rel="alternate" hreflang="en" href="${enUrl}">
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
+<link rel="alternate" type="application/atom+xml" title="${escapeHtml(feedTitle)}" href="${feedPath}">
 <meta name="description" content="${escapeHtml(description)}">
 ${renderFontPreloads()}
 <link rel="stylesheet" href="${assets.cssPath}">
@@ -82,6 +88,9 @@ ${renderSiteNav(site, "notes")}
 <section class="brief-hero" aria-labelledby="notes-title">
 <h1 id="notes-title">${escapeHtml(sectionLabel)}</h1>
 <p class="brief-summary">${escapeHtml(description)}</p>
+<div class="brief-actions">
+<a class="brief-btn mono" href="${feedPath}" type="application/atom+xml">${escapeHtml(feedLabel)}</a>
+</div>
 </section>
 <section class="brief-section" aria-label="${escapeHtml(sectionLabel)}">
 <div class="invariants-grid">

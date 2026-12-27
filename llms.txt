@@ -6,6 +6,8 @@
 
 - [Portfolio (Spanish)](https://rubenhiguita.dev/): Primary Spanish engineering portfolio and live CI telemetry.
 - [Portfolio (English)](https://rubenhiguita.dev/en/): Full English engineering portfolio and technical matrix.
+- [Interactive Resume (Spanish)](https://rubenhiguita.dev/resume/): Zero-JS printable A4 verifiable resume with links to PDF and SHA-256 checksum.
+- [Interactive Resume (English)](https://rubenhiguita.dev/en/resume/): Zero-JS printable A4 verifiable resume in English.
 - [Curriculum Vitae (PDF)](https://rubenhiguita.dev/cv): Redirects to the PDF resume served from Cloudflare R2 (`files.rubenhiguita.dev`).
 - [CV SHA-256 Checksum](https://rubenhiguita.dev/assets/docs/SHA256SUMS): Cryptographic SHA-256 digest verifying `cv-ruben-higuita.pdf`.
 - [CV SHA-256 Checksum (R2 Mirror)](https://files.rubenhiguita.dev/SHA256SUMS): R2-hosted mirror of the CV SHA-256 digest.
@@ -19,6 +21,8 @@
 - [Inception Architecture Brief](https://rubenhiguita.dev/en/projects/inception/): Docker Compose v2 stack on Debian Bookworm with NGINX TLSv1.2/TLSv1.3 (`:443`), WordPress PHP-FPM 8.2, MariaDB 10.11, and `/run/secrets/`.
 - [Minishell POSIX Architecture Brief](https://rubenhiguita.dev/en/projects/minishell/): C99 POSIX command interpreter with a 4-stage REPL pipeline (Lexer, AST Parser, Expander, Executor), signal-safe traps, and Valgrind zero-leak CI.
 - [Philosophers Architecture Brief](https://rubenhiguita.dev/en/projects/philosophers/): C99 POSIX threads synchronization engine breaking Coffman circular wait with resource hierarchy, `gettimeofday` polling, TSan, and Helgrind CI.
+- [AEGIS Critical Systems Architecture Brief](https://rubenhiguita.dev/en/projects/aegis/): Deterministic mixed-language aerospace platform (C17, C++23, Rust `no_std`, Java 21 LTS) for CAN-FD telemetry, HIL fault injection, and DO-178C / S1000D traceability.
+- [CCTG Architecture Brief](https://rubenhiguita.dev/en/projects/cctg/): Automotive-grade telemetry gateway in restricted C++17 bridging SocketCAN networks to MQTT v3.1.1 via a lock-free bounded queue.
 
 ## Fichas de Arquitectura (Español)
 
@@ -26,17 +30,30 @@
 - [Ficha de Arquitectura de Inception](https://rubenhiguita.dev/proyectos/inception/): Infraestructura Docker Compose v2 sobre Debian Bookworm con NGINX TLSv1.2/TLSv1.3, WordPress PHP-FPM 8.2, MariaDB 10.11 y Docker Secrets.
 - [Ficha de Arquitectura de Minishell POSIX](https://rubenhiguita.dev/proyectos/minishell/): Intérprete UNIX en C99 con canalización de 4 etapas, árbol AST, señales seguras y auditoría Valgrind.
 - [Ficha de Arquitectura de Philosophers](https://rubenhiguita.dev/proyectos/philosophers/): Motor concurrente en C99 con `pthreads`, prevención de bloqueos mutuos, temporización en microsegundos y verificación TSan/Helgrind.
+- [Ficha de Arquitectura de AEGIS Critical Systems](https://rubenhiguita.dev/proyectos/aegis/): Plataforma aeroespacial determinista (C17, C++23, Rust `no_std`, Java 21 LTS) para telemetría CAN-FD, inyección HIL y trazabilidad DO-178C / S1000D.
+- [Ficha de Arquitectura de CCTG](https://rubenhiguita.dev/proyectos/cctg/): Pasarela de telemetría automotriz en C++17 restringido entre redes SocketCAN y MQTT v3.1.1 con cola acotada sin bloqueos.
 
-## Blender Lab & Engineering Notes
+## Interactive Tools, Labs & Status
 
+- [Systems Tools (Spanish)](https://rubenhiguita.dev/tools/): 100% client-side utilities (IPv4 CIDR, POSIX `chmod`, IEEE-754, endianness, `errno`/`open(2)` reference).
+- [Systems Tools (English)](https://rubenhiguita.dev/en/tools/): 100% client-side utilities for low-level systems engineering.
+- [Edge Status & Telemetry (Spanish)](https://rubenhiguita.dev/status/): Live health dashboard for Cloudflare Edge Worker, R2 CDN, and GitHub Actions CI.
+- [Edge Status & Telemetry (English)](https://rubenhiguita.dev/en/status/): Real-time operational health and 24h uptime strip (Free KV budget: 96 writes/day).
 - [Blender Lab (Spanish)](https://rubenhiguita.dev/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
 - [Blender Lab (English)](https://rubenhiguita.dev/en/lab/): Procedural 3D architecture generated in Python/Blender, interactive GLB viewer, Cycles renders, and Blueprint build films.
 - [Casa Cali 3D Studio (Spanish)](https://rubenhiguita.dev/lab/casa-cali/): Interactive WebGL studio with 4 hotspots, day/blue-hour lighting study, and curated Cycles renders.
 - [Casa Cali 3D Studio (English)](https://rubenhiguita.dev/en/lab/casa-cali/): Interactive WebGL studio with 4 hotspots, day/blue-hour lighting study, and curated Cycles renders.
 - [Blueprint Procedural Engine (Spanish)](https://rubenhiguita.dev/lab/blueprint/): Python/Blender architecture-as-code pipeline with 7 automated geometry audits and 6 assembly films.
 - [Blueprint Procedural Engine (English)](https://rubenhiguita.dev/en/lab/blueprint/): Python/Blender architecture-as-code pipeline with 7 automated geometry audits and 6 assembly films.
+- [AEGIS CAN-FD Wasm Lab (Spanish)](https://rubenhiguita.dev/lab/wasm-can/): Rust `no_std` WebAssembly validator for 48-byte CAN-FD frames (CRC-32C, HMAC-SHA256, DO-326A anti-replay, `SAFE_STATE`).
+- [AEGIS CAN-FD Wasm Lab (English)](https://rubenhiguita.dev/en/lab/wasm-can/): Interactive Rust `no_std` WebAssembly CAN-FD frame validator running locally in the browser.
+
+## Engineering Notes & Feeds
+
 - [Notas de Ingeniería (Spanish)](https://rubenhiguita.dev/notes/): ADRs, runbooks y notas técnicas seleccionadas del Vault-as-Code.
 - [Engineering Notes (English)](https://rubenhiguita.dev/en/notes/): Selected ADRs, runbooks, and technical notes from the Vault-as-Code.
+- [Atom Feed (Spanish)](https://rubenhiguita.dev/notes/feed.xml): Atom 1.0 feed for Spanish engineering notes.
+- [Atom Feed (English)](https://rubenhiguita.dev/en/notes/feed.xml): Atom 1.0 feed for English engineering notes.
 
 ## Source Repositories
 
@@ -44,12 +61,17 @@
 - [Inception Repository](https://github.com/higrub89/inception): Multi-container Docker Compose v2 infrastructure (42 Madrid 100/100).
 - [Minishell Repository](https://github.com/higrub89/minishell): C99 POSIX shell with AST parser and IPC pipes.
 - [Philosophers Repository](https://github.com/higrub89/philosophers): C99 `pthreads` concurrency engine verified with TSan and Helgrind.
+- [AEGIS Critical Systems Repository](https://github.com/higrub89/aegis-critical-systems): Mixed-language aerospace telemetry and DO-178C / S1000D verification platform.
+- [CCTG Repository](https://github.com/higrub89/vehicle-can-telemetry-gateway): Restricted C++17 SocketCAN to MQTT telemetry gateway.
 
 ## Machine-Readable Endpoints
 
-- [Live CI Telemetry JSON](https://rubenhiguita.dev/api/ci): Edge-cached GitHub Actions status across core repositories.
+- [Live CI Telemetry JSON](https://rubenhiguita.dev/api/ci): Edge-cached GitHub Actions status across 5 CI-tracked repositories.
 - [Edge Health JSON](https://rubenhiguita.dev/api/health): Worker edge status, datacenter colo, and TLS metadata.
+- [Edge Status Snapshot JSON](https://rubenhiguita.dev/api/status): KV-backed or live-fallback 24h uptime snapshot with R2 latency probe and CI table.
+- [Whoami Diagnostic JSON](https://rubenhiguita.dev/api/whoami): Client IP, Cloudflare PoP colo, ASN, HTTP protocol, and TLS cipher diagnostic (`no-store`).
+- [Notes Query API JSON](https://rubenhiguita.dev/api/notes): Filterable Vault-as-Code metadata endpoint (`?q=`, `?tag=`, `?domain=`, `?type=`).
 - [JSON Resume Profile (ES)](https://rubenhiguita.dev/api/profile?lang=es): Structured JSON Resume profile in Spanish.
 - [JSON Resume Profile (EN)](https://rubenhiguita.dev/api/profile?lang=en): Structured JSON Resume profile in English.
 - [Public SSH Keys](https://rubenhiguita.dev/keys): Redirect to verified GitHub public SSH keys.
-- [XML Sitemap](https://rubenhiguita.dev/sitemap.xml): Canonical bilingual sitemap with reciprocal `hreflang` annotations.
+- [XML Sitemap](https://rubenhiguita.dev/sitemap.xml): Canonical bilingual sitemap with 30 URLs and reciprocal `hreflang` annotations.

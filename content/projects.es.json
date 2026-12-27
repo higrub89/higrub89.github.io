@@ -340,6 +340,166 @@
         ],
         "commands": "make\nvalgrind --tool=helgrind --error-exitcode=42 ./philo 4 410 200 200 7\nvalgrind --leak-check=full --error-exitcode=42 ./philo 4 410 200 200 7"
       }
+    },
+    {
+      "id": "aegis",
+      "slug": "aegis",
+      "esPath": "/proyectos/aegis/",
+      "enPath": "/en/projects/aegis/",
+      "name": "AEGIS Critical Systems",
+      "repo": "higrub89/aegis-critical-systems",
+      "workflow": "ci.yml",
+      "hasCi": true,
+      "badge": "DO-178C · MIL-STD-882E · S1000D",
+      "title": "AEGIS Critical Systems · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de AEGIS Critical Systems: plataforma determinista multilenguaje (C17, C++23, Rust no_std, Java 21) para telemetría aeroespacial, HIL HV-BMS, HUMS sin bloqueos y trazabilidad DO-178C/S1000D.",
+      "subtitle": "Plataforma Aeroespacial Determinista en C17, C++23, Rust no_std y Java 21 LTS",
+      "summary": "Plataforma integrada de cinco subsistemas para telemetría de propulsión de alta integridad, simulación Hardware-in-the-Loop (HIL) de baterías de alta tensión y trazabilidad bidireccional DO-178C hacia S1000D Issue 5.0. Combina un ejecutivo cíclico PREEMPT_RT a 1 kHz con autenticación HMAC-SHA256 en Rust no_std sin memoria dinámica, un bus de memoria compartida POSIX de 192 bytes en tres líneas de caché, inferencia Q15 EKF con latencia p99 de 59 ns y consola táctica Java 21 con persistencia SQLite ACID.",
+      "diagram": {
+        "src": "/assets/images/arch-aegis.svg",
+        "alt": "Diagrama de arquitectura de AEGIS Critical Systems mostrando los cinco subsistemas: 02 HIL HV-BMS en C++23, 01 Pasarela CAN-FD híbrida en C17 y Rust no_std, bus POSIX SHM de 192 bytes, 03 HUMS sin bloqueos con filtro EKF Q15, 04 consola táctica GCS en C17 y Java 21 con SQLite y 05 compilador de trazabilidad S1000D en Rust.",
+        "caption": "Flujo en lazo cerrado a 1 kHz entre simulación HIL, pasarela autenticada PREEMPT_RT, inferencia Q15 sin asignación dinámica, estación de control en tierra y verificación estática DO-178C/S1000D."
+      },
+      "tags": ["C17 / C++23", "RUST no_std", "JAVA 21 LTS", "DO-178C / S1000D", "VALGRIND 0 FUGAS"],
+      "specs": [
+        { "label": "01 · Pasarela CAN-FD", "value": "Ejecutivo cíclico C17 a 1 kHz (PREEMPT_RT, SCHED_FIFO, mlockall) con CAN_RAW_FILTER en núcleo Linux y Rust no_std RFC 4231 HMAC-SHA256 (#![forbid(unsafe_code)])" },
+        { "label": "02 · Simulador HIL HV-BMS", "value": "Gemelo digital en C++23 (-fno-exceptions -fno-rtti) con modelo de caída de tensión, fuga térmica, inyección MIL-STD-882E y FSM 2D constexpr O(1) con disparo a estado seguro en < 500 µs" },
+        { "label": "03 · HUMS sin bloqueos", "value": "Cola circular SPSC sin esperas (alignas(64), acquire/release) y filtro de Kalman extendido Q15 en aritmética entera con trampa SIGABRT ante llamadas a malloc/calloc/realloc (DTC-0x302)" },
+        { "label": "04 · Estación táctica GCS", "value": "Demonio epoll en C17 con CRC-32C SSE4.2 sobre tramas binarias de 32 bytes y consola Java 21 LTS (hilos virtuales, Record DTO/DAO, SQLite ACID) con disparo automático TC_SAFE_STATE y recuperación TC_RESET" },
+        { "label": "05 · Trazabilidad S1000D", "value": "Herramienta CLI en Rust sin dependencias externas que calcula SHA-256 FIPS 180-4 sobre anotaciones AST (@req, @fault, @hazard), bloquea deriva en trace.lock y compila módulos XML S1000D Issue 5.0" },
+        { "label": "Contratos de memoria", "value": "ABI FFI de 128 bytes (2 líneas de caché) entre C17 y Rust, bus POSIX SHM de 192 bytes (3 líneas de caché sin falso compartido) y datagrama TM/TC little-endian de 32 bytes" },
+        { "label": "Latencia y huella ELF", "value": "EKF Q15 en p50 = 49 ns y p99 = 59 ns (N = 10 000); libaegis_parser.a con 4626 B de .text, 0 B de .data/.bss y 0 símbolos de pánico o heap" }
+      ],
+      "invariants": [
+        {
+          "title": "Determinismo sin memoria dinámica en la ruta crítica",
+          "detail": "La biblioteca Rust no_std carece de símbolos de asignación o pánico (verificado por nm -u) y tanto aegis_hums_daemon como aegis_hums_bench interceptan malloc, calloc y realloc con -Wl,--wrap para abortar con SIGABRT ante cualquier reserva posterior al arranque."
+        },
+        {
+          "title": "Aislamiento de líneas de caché sin falso compartido",
+          "detail": "El bus POSIX SHM de 192 bytes separa con alignas(64) el escritor único de la pasarela (línea 0), los contadores seqlock de HUMS (línea 1) y los pestillos de mando en tierra TC_SAFE_STATE y TC_RESET (línea 2)."
+        },
+        {
+          "title": "Seguridad criptográfica en tiempo constante (DO-326A)",
+          "detail": "La verificación HMAC-SHA256 compara los 32 bytes mediante acumulación XOR sin ramificaciones dependientes de datos, mientras el contador monótono de secuencia bloquea ataques de repetición (DTC-0x106) y el aprovisionamiento externo exige O_NOFOLLOW y permisos 0600."
+        },
+        {
+          "title": "Trazabilidad criptográfica verificada en cada cambio",
+          "detail": "El compilador aegis-trace vincula 21 requisitos de bajo nivel con 27 símbolos mediante huellas SHA-256 en trace.lock, impidiendo deriva silenciosa en la lógica crítica de seguridad."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "Frontera ABI de 128 bytes entre C17 y Rust no_std",
+          "context": "Aislar la autenticación criptográfica de tramas CAN-FD sin introducir excepciones, asignaciones en heap ni sobrecarga de serialización.",
+          "decision": "Definir t_aegis_frame_ctx con #[repr(C, align(64))] y tamaño exacto de 128 bytes verificado en compilación, compilando libaegis_parser.a con #![forbid(unsafe_code)].",
+          "consequence": "Auditable de forma estática con nm -u (4626 B .text, 0 B .data/.bss) y reutilizable directamente en el ejecutivo cíclico de 1 kHz."
+        },
+        {
+          "id": "DA-02",
+          "title": "Filtro EKF en punto fijo Q15 frente a coma flotante",
+          "context": "La aritmética en coma flotante introduce divergencias de redondeo entre arquitecturas y latencia no determinista en la FPU.",
+          "decision": "Implementar el estimador de anomalías en enteros de 16 bits con escala Q15 (1,0 = 32767) y saturación de 64 bits antes de acotar el resultado.",
+          "consequence": "Comportamiento bit-exacto en todas las plataformas con latencia p50 de 49 ns y p99 de 59 ns."
+        },
+        {
+          "id": "DA-03",
+          "title": "FSM de seguridad 2D constexpr en lugar de polimorfismo",
+          "context": "Las tablas virtuales, punteros a función o std::visit añaden indirección difícil de acotar para el peor tiempo de ejecución (WCET).",
+          "decision": "Codificar la transición de contactores HV-BMS como una matriz bidimensional [Estado][Evento] en tiempo de compilación bajo -fno-exceptions -fno-rtti.",
+          "consequence": "Garantiza disparo determinista a SAFE_STATE en menos de 500 µs con verificación exhaustiva mediante -Wswitch-enum."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "7/7 pruebas CTest en C17/C++23 y 12/12 pruebas del espacio de trabajo Rust (RFC 4231, FIPS 180-4, analizador AST y puertas BREX).",
+          "Auditoría de memoria y descriptores con Valgrind (0 errores, 0 bytes y 0 descriptores fugados), además de ASan, UBSan y TSan sin violaciones.",
+          "Puerta de cobertura DO-178C con gcov: 80,39 % de líneas (1722/2142) y 87,56 % de ramas (1098/1254) sobre umbral del 80 %.",
+          "Validación de 5/5 módulos XML S1000D Issue 5.0 con xmllint --nonet --schema, 21/21 requisitos en trace.lock y prueba de integración en vcan0."
+        ],
+        "commands": "make audit\nmake sanitizers\nmake coverage\nmake test-vcan"
+      }
+    },
+    {
+      "id": "cctg",
+      "slug": "cctg",
+      "esPath": "/proyectos/cctg/",
+      "enPath": "/en/projects/cctg/",
+      "name": "CCTG",
+      "repo": "higrub89/vehicle-can-telemetry-gateway",
+      "workflow": null,
+      "hasCi": false,
+      "badge": "C++17 · SOCKETCAN · MQTT v3.1.1",
+      "title": "CCTG · Ficha de Arquitectura — Rubén Darío Higuita",
+      "metaDescription": "Ficha de arquitectura de CCTG (CFMoto Critical Telemetry Gateway): pasarela de telemetría automotriz en C++17 restringido con SocketCAN, cola sin bloqueos sin memoria dinámica y cliente MQTT v3.1.1.",
+      "subtitle": "Pasarela de Telemetría Automotriz en C++17 Restringido con SocketCAN y MQTT v3.1.1",
+      "summary": "Pasarela de telemetría embebida diseñada para conectar redes de bus CAN de vehículo (Bosch MSE 6.0 a 500 kbps) con infraestructura en la nube mediante MQTT v3.1.1 (ISO/IEC 20922). Aplica metodología orientada a seguridad automotriz (MISRA C++ y ASPICE) con adquisición en modo solo escucha bajo SCHED_FIFO, cola circular sin bloqueos libre de asignación dinámica y estrategia de almacenamiento y reenvío ante cortes de red.",
+      "diagram": {
+        "src": "/assets/images/arch-cctg.svg",
+        "alt": "Diagrama de arquitectura de CCTG mostrando el bus CAN Bosch MSE 6.0 a 500 kbps, el módulo de adquisición HAL SocketCAN con SCHED_FIFO, la cola circular sin bloqueos SafeQueue sin memoria dinámica, el enlace MQTT v3.1.1 con reconexión y las garantías transversales de perro guardián y plausibilidad.",
+        "caption": "Canalización de adquisición y envío en modo solo escucha: desde tramas CAN de 8 bytes hasta publicación MQTT v3.1.1 con retención circular sin asignación dinámica."
+      },
+      "tags": ["C++17 RESTRINGIDO", "SOCKETCAN", "COLA SIN BLOQUEOS", "MQTT v3.1.1", "MISRA C++"],
+      "specs": [
+        { "label": "Lenguaje y perfil", "value": "C++17 restringido alineado con pautas MISRA C++ y proceso ASPICE" },
+        { "label": "Sistema operativo destino", "value": "Linux embebido (Ubuntu 22.04 LTS / Raspberry Pi 4) con controlador nativo SocketCAN" },
+        { "label": "Capa de bus de vehículo", "value": "Bus CAN Bosch MSE 6.0 a 500 kbps en modo solo escucha (can0 físico y vcan0 simulado)" },
+        { "label": "Adquisición HAL", "value": "src/hal/can_driver.cpp ejecutado bajo planificación SCHED_FIFO con comprobaciones de plausibilidad y supervisión watchdog" },
+        { "label": "Búfer central", "value": "src/core/safe_queue.h: cola circular thread-safe sin bloqueos y cero asignación dinámica (sin new/delete en ruta crítica)" },
+        { "label": "Conectividad en nube", "value": "src/cloud/mqtt_client.cpp sobre MQTT v3.1.1 (ISO/IEC 20922) con reconexión automática y vaciado de almacén y reenvío" },
+        { "label": "Objetivos de diseño", "value": "Latencia CAN a cola < 1 ms, extremo a extremo < 100 ms, arranque en frío < 5 s y uso de CPU en RPi4 < 15 % (prototipo en curso)" }
+      ],
+      "invariants": [
+        {
+          "title": "Aislamiento eléctrico y lógico en modo solo escucha",
+          "detail": "La capa HAL opera pasivamente sobre el bus CAN Bosch MSE 6.0 a 500 kbps sin inyectar tramas ni interferir con el arbitraje de la ECU del vehículo."
+        },
+        {
+          "title": "Cero asignación dinámica en la ruta crítica",
+          "detail": "La estructura SafeQueue emplea almacenamiento circular preasignado sin operadores new ni delete durante la captura y el encolado de telemetría."
+        },
+        {
+          "title": "Resiliencia de red mediante almacenamiento y reenvío",
+          "detail": "Ante pérdida de enlace con el bróker MQTT v3.1.1, las muestras validadas permanecen retenidas en el búfer circular y se reenvían ordenadamente tras la reconexión."
+        },
+        {
+          "title": "Validación de plausibilidad y protección watchdog",
+          "detail": "Las tramas recibidas superan filtros de rango antes de exponerse a la nube y el hilo de adquisición opera vigilado para detectar bloqueos o pérdida prolongada de señal."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "DA-01",
+          "title": "SocketCAN nativo del núcleo Linux frente a bibliotecas propietarias",
+          "context": "Integrar adquisición CAN de baja latencia sobre Linux embebido y facilitar la simulación en banco sin hardware dedicado.",
+          "decision": "Construir src/hal/can_driver.cpp directamente sobre la pila AF_CAN del núcleo Linux, compatible de forma transparente con can0 y vcan0.",
+          "consequence": "Permite probar toda la canalización con cangen y reducir dependencias de controladores externos."
+        },
+        {
+          "id": "DA-02",
+          "title": "Cola circular sin bloqueos para desacoplar adquisición y red",
+          "context": "Las pausas de TCP o las reconexiones del cliente MQTT no deben bloquear ni introducir jitter en la lectura del bus CAN.",
+          "decision": "Interponer SafeQueue sin memoria dinámica ni mutexes entre el hilo SCHED_FIFO de adquisición y el hilo de publicación MQTT.",
+          "consequence": "Mantiene acotado el tiempo de inserción en el productor y habilita retención temporal ante cortes de conectividad."
+        },
+        {
+          "id": "DA-03",
+          "title": "Subconjunto C++17 restringido con análisis estático",
+          "context": "Prototipo orientado a plataformas de investigación automotriz (CTAG / Stellantis) con requisitos de predictibilidad y mantenibilidad.",
+          "decision": "Restringir características de alto riesgo del lenguaje y apoyar la revisión con cppcheck, clang-tidy y pruebas unitarias en GoogleTest.",
+          "consequence": "Alinea el código con criterios MISRA C++ y facilita su posterior endurecimiento para pruebas en vehículo."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Compilación reproducible con CMake (>= 3.10) sobre Linux embebido Ubuntu 22.04 LTS.",
+          "Pruebas unitarias previstas con GoogleTest cubriendo operaciones de SafeQueue y decodificación de tramas.",
+          "Simulación de integración local mediante interfaz virtual vcan0 y generador de tráfico cangen.",
+          "Análisis estático con cppcheck y clang-tidy orientado a reglas MISRA C++."
+        ],
+        "commands": "mkdir -p build && cd build && cmake .. && make\nsudo modprobe vcan && sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0\ncangen vcan0 -I 0x100 -L 8 -D r -g 100"
+      }
     }
   ]
 }

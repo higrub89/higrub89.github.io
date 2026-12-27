@@ -340,6 +340,166 @@
         ],
         "commands": "make\nvalgrind --tool=helgrind --error-exitcode=42 ./philo 4 410 200 200 7\nvalgrind --leak-check=full --error-exitcode=42 ./philo 4 410 200 200 7"
       }
+    },
+    {
+      "id": "aegis",
+      "slug": "aegis",
+      "esPath": "/proyectos/aegis/",
+      "enPath": "/en/projects/aegis/",
+      "name": "AEGIS Critical Systems",
+      "repo": "higrub89/aegis-critical-systems",
+      "workflow": "ci.yml",
+      "hasCi": true,
+      "badge": "DO-178C · MIL-STD-882E · S1000D",
+      "title": "AEGIS Critical Systems · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "AEGIS Critical Systems architecture brief: deterministic mixed-language platform (C17, C++23, Rust no_std, Java 21) for aerospace propulsion telemetry, HIL HV-BMS, lock-free HUMS, and DO-178C/S1000D traceability.",
+      "subtitle": "Deterministic Aerospace Platform in C17, C++23, Rust no_std & Java 21 LTS",
+      "summary": "Vertically integrated five-subsystem platform for high-integrity propulsion telemetry, High-Voltage BMS Hardware-in-the-Loop (HIL) fault injection, and bidirectional DO-178C to S1000D Issue 5.0 traceability. Pairs a 1 kHz PREEMPT_RT cyclic executive with zero-heap Rust no_std HMAC-SHA256 authentication, a 192-byte three-cache-line POSIX shared memory bus, p99 59 ns Q15 EKF inference, and a Java 21 Tactical GCS with ACID SQLite persistence.",
+      "diagram": {
+        "src": "/assets/images/arch-aegis.svg",
+        "alt": "AEGIS Critical Systems architecture diagram showing the five subsystems: 02 HIL HV-BMS in C++23, 01 hybrid CAN-FD gateway in C17 and Rust no_std, 192-byte POSIX SHM bus, 03 lock-free HUMS with Q15 EKF, 04 Tactical GCS in C17 and Java 21 with SQLite, and 05 Trace S1000D Rust CLI.",
+        "caption": "Closed-loop 1 kHz pipeline spanning HIL simulation, PREEMPT_RT authenticated gateway, zero-heap Q15 inference, ground control station, and static DO-178C/S1000D verification."
+      },
+      "tags": ["C17 / C++23", "RUST no_std", "JAVA 21 LTS", "DO-178C / S1000D", "VALGRIND 0 LEAKS"],
+      "specs": [
+        { "label": "01 · CAN-FD Gateway", "value": "1 kHz C17 cyclic executive (PREEMPT_RT, SCHED_FIFO, mlockall) with kernel CAN_RAW_FILTER and Rust no_std RFC 4231 HMAC-SHA256 (#![forbid(unsafe_code)])" },
+        { "label": "02 · HIL HV-BMS Simulator", "value": "C++23 digital twin (-fno-exceptions -fno-rtti) modeling voltage sag, thermal runaway, MIL-STD-882E fault injection, and an O(1) 2D constexpr FSM tripping to SAFE_STATE in < 500 µs" },
+        { "label": "03 · Lock-Free HUMS", "value": "Wait-free SPSC ring buffer (alignas(64), acquire/release) feeding a zero-heap Q15 fixed-point EKF guarded by -Wl,--wrap=malloc SIGABRT traps (DTC-0x302)" },
+        { "label": "04 · Tactical GCS", "value": "Non-blocking C17 epoll daemon with SSE4.2 CRC-32C over 32-byte binary frames paired with a Java 21 LTS console (Virtual Threads, Record DTO/DAO, ACID SQLite) supporting auto TC_SAFE_STATE and TC_RESET" },
+        { "label": "05 · S1000D Traceability", "value": "Zero-dependency Rust CLI computing FIPS 180-4 SHA-256 over AST annotations (@req, @fault, @hazard), locking fingerprints in trace.lock, and emitting S1000D Issue 5.0 XML Data Modules" },
+        { "label": "Memory Contracts", "value": "128-byte (2 cache line) C17/Rust FFI ABI, 192-byte (3 cache line, zero false sharing) POSIX SHM bus, and 32-byte little-endian TM/TC wire datagram" },
+        { "label": "Latency & ELF Footprint", "value": "Q15 EKF measured at p50 = 49 ns, p99 = 59 ns (N = 10,000); libaegis_parser.a is 4626 B .text, 0 B .data/.bss, and 0 panic/alloc symbols" }
+      ],
+      "invariants": [
+        {
+          "title": "Zero Dynamic Allocation on the Hot Path",
+          "detail": "The Rust no_std archive exposes zero allocation or panic symbols (enforced via nm -u), and both aegis_hums_daemon and aegis_hums_bench wrap malloc, calloc, and realloc via -Wl,--wrap to raise SIGABRT on any post-init heap allocation."
+        },
+        {
+          "title": "Cache-Line Isolation Without False Sharing",
+          "detail": "The 192-byte POSIX SHM bus aligns each single-writer domain to 64 bytes: Gateway seqlock (line 0), HUMS seqlock counters (line 1), and ground TC_SAFE_STATE / TC_RESET latches (line 2)."
+        },
+        {
+          "title": "Constant-Time Airworthiness Security (DO-326A)",
+          "detail": "HMAC-SHA256 verification XOR-accumulates all 32 bytes in constant time, monotonic sequence tracking blocks replay attacks (DTC-0x106), and external key provisioning enforces O_NOFOLLOW and 0600 permissions."
+        },
+        {
+          "title": "Cryptographic Requirement Traceability",
+          "detail": "The aegis-trace verifier binds 21 low-level requirements to 27 named symbol links via SHA-256 AST fingerprints in trace.lock, preventing silent drift in safety-critical logic."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "128-Byte Cache-Aligned ABI Between C17 and Rust no_std",
+          "context": "Isolate CAN-FD frame authentication without introducing exceptions, heap allocations, or serialization overhead across the language boundary.",
+          "decision": "Define t_aegis_frame_ctx with #[repr(C, align(64))] sized to exactly 128 bytes with compile-time assertions, exporting libaegis_parser.a under #![forbid(unsafe_code)].",
+          "consequence": "Statically verifiable via nm -u (4626 B .text, 0 B .data/.bss) and safely callable inside the 1 kHz cyclic executive."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Q15 Fixed-Point EKF over Floating-Point Arithmetic",
+          "context": "Floating-point math introduces cross-architecture rounding divergence and non-deterministic FPU pipeline exceptions.",
+          "decision": "Implement the anomaly estimator in 16-bit Q15 fixed-point integers (1.0 = 32767) with 64-bit intermediate clamping.",
+          "consequence": "Guarantees bit-exact repeatability across targets with measured latency of p50 = 49 ns and p99 = 59 ns."
+        },
+        {
+          "id": "ADR-03",
+          "title": "2D constexpr Safety FSM over Runtime Polymorphism",
+          "context": "Virtual tables, function pointers, and std::visit add indirection that complicates worst-case execution time (WCET) bounds.",
+          "decision": "Model HV-BMS contactor transitions as a direct compile-time 2D [State][Event] matrix compiled with -fno-exceptions -fno-rtti.",
+          "consequence": "Delivers deterministic SAFE_STATE trips in under 500 µs with exhaustive -Wswitch-enum checking."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "7/7 C17/C++23 CTest suites and 12/12 Rust workspace tests (RFC 4231 vectors, FIPS 180-4 SHA-256, AST lexer, and per-FIP BREX gate).",
+          "Valgrind audit confirming 0 errors, 0 bytes leaked, and 0 leaked FDs alongside clean ASan, UBSan, and TSan runs.",
+          "DO-178C gcov coverage gate: 80.39% lines (1722/2142) and 87.56% branches (1098/1254), exceeding the 80% CI threshold.",
+          "5/5 S1000D Issue 5.0 XML Data Modules validated via xmllint --nonet --schema, 21/21 trace.lock links, and live SocketCAN vcan0 harness."
+        ],
+        "commands": "make audit\nmake sanitizers\nmake coverage\nmake test-vcan"
+      }
+    },
+    {
+      "id": "cctg",
+      "slug": "cctg",
+      "esPath": "/proyectos/cctg/",
+      "enPath": "/en/projects/cctg/",
+      "name": "CCTG",
+      "repo": "higrub89/vehicle-can-telemetry-gateway",
+      "workflow": null,
+      "hasCi": false,
+      "badge": "C++17 · SOCKETCAN · MQTT v3.1.1",
+      "title": "CCTG · Architecture Brief — Rubén Darío Higuita",
+      "metaDescription": "CCTG (CFMoto Critical Telemetry Gateway) architecture brief: automotive telemetry gateway in restricted C++17 featuring SocketCAN acquisition, zero-heap lock-free SafeQueue, and MQTT v3.1.1 cloud uplink.",
+      "subtitle": "Automotive Telemetry Gateway in Restricted C++17 with SocketCAN & MQTT v3.1.1",
+      "summary": "Embedded telemetry gateway engineered to bridge vehicle CAN bus networks (Bosch MSE 6.0 at 500 kbps) with cloud infrastructure over MQTT v3.1.1 (ISO/IEC 20922). Follows safety-oriented automotive engineering practices (MISRA C++ and ASPICE) with listen-only SCHED_FIFO acquisition, a zero-heap lock-free circular SafeQueue, and store-and-forward resilience across network drops.",
+      "diagram": {
+        "src": "/assets/images/arch-cctg.svg",
+        "alt": "CCTG architecture diagram showing the Bosch MSE 6.0 500 kbps CAN bus, HAL SocketCAN acquisition under SCHED_FIFO, zero-heap lock-free SafeQueue circular buffer, MQTT v3.1.1 cloud link with reconnect, and watchdog/plausibility cross-cutting guards.",
+        "caption": "Listen-only acquisition and cloud uplink pipeline: from 8-byte CAN frames to MQTT v3.1.1 delivery backed by zero-heap circular store-and-forward buffering."
+      },
+      "tags": ["RESTRICTED C++17", "SOCKETCAN", "LOCK-FREE QUEUE", "MQTT v3.1.1", "MISRA C++"],
+      "specs": [
+        { "label": "Language & Profile", "value": "Restricted C++17 aligned with MISRA C++ guidelines and ASPICE process discipline" },
+        { "label": "Target Runtime", "value": "Embedded Linux (Ubuntu 22.04 LTS / Raspberry Pi 4) with kernel-native SocketCAN" },
+        { "label": "Vehicle Bus Layer", "value": "Bosch MSE 6.0 CAN bus at 500 kbps in listen-only mode (physical can0 and simulated vcan0)" },
+        { "label": "HAL Acquisition", "value": "src/hal/can_driver.cpp scheduled with SCHED_FIFO, plausibility checks, and watchdog protection" },
+        { "label": "Core Buffer", "value": "src/core/safe_queue.h: thread-safe lock-free circular ring with zero dynamic allocation (no new/delete in critical path)" },
+        { "label": "Cloud Connectivity", "value": "src/cloud/mqtt_client.cpp implementing MQTT v3.1.1 (ISO/IEC 20922) with automatic reconnect and store-and-forward flush" },
+        { "label": "Design Targets", "value": "CAN-to-queue < 1 ms, end-to-end < 100 ms, cold boot < 5 s, and RPi4 CPU usage < 15% (prototype in progress)" }
+      ],
+      "invariants": [
+        {
+          "title": "Passive Listen-Only Bus Isolation",
+          "detail": "The HAL captures Bosch MSE 6.0 500 kbps frames passively without transmitting onto the vehicle CAN bus or disrupting ECU arbitration."
+        },
+        {
+          "title": "Zero Dynamic Allocation on the Critical Path",
+          "detail": "SafeQueue relies on pre-allocated circular storage with zero new or delete calls during frame ingestion or buffering."
+        },
+        {
+          "title": "Store-and-Forward Network Resilience",
+          "detail": "During MQTT v3.1.1 broker disconnects, validated telemetry frames remain buffered inside the circular queue and drain in order once connectivity recovers."
+        },
+        {
+          "title": "Plausibility Checks & Watchdog Supervision",
+          "detail": "Incoming frames pass range validation before uplink publication, while watchdog supervision guards against acquisition stalls or prolonged signal loss."
+        }
+      ],
+      "adrs": [
+        {
+          "id": "ADR-01",
+          "title": "Kernel-Native SocketCAN over Proprietary CAN SDKs",
+          "context": "Minimize acquisition overhead on embedded Linux while enabling deterministic bench testing without vehicle hardware.",
+          "decision": "Implement src/hal/can_driver.cpp directly on Linux AF_CAN sockets, transparently supporting both physical can0 and virtual vcan0.",
+          "consequence": "Enables full pipeline simulation with cangen while avoiding vendor driver lock-in."
+        },
+        {
+          "id": "ADR-02",
+          "title": "Lock-Free Circular SafeQueue Between Bus and Cloud Threads",
+          "context": "TCP stalls and MQTT broker reconnects must never block or inject jitter into CAN bus capture.",
+          "decision": "Place a zero-heap, lock-free SafeQueue between the SCHED_FIFO acquisition thread and the MQTT publisher thread.",
+          "consequence": "Keeps producer enqueue latency bounded while absorbing transient uplink outages."
+        },
+        {
+          "id": "ADR-03",
+          "title": "Restricted C++17 Subset with Static Analysis",
+          "context": "Research prototype targeting connected-vehicle platforms (CTAG / Stellantis) requiring predictable resource behavior.",
+          "decision": "Restrict high-risk C++ features and back code reviews with cppcheck, clang-tidy, and GoogleTest unit suites.",
+          "consequence": "Aligns the codebase with MISRA C++ expectations for future in-vehicle qualification."
+        }
+      ],
+      "verification": {
+        "pipeline": [
+          "Reproducible CMake (>= 3.10) build targeting embedded Linux Ubuntu 22.04 LTS.",
+          "GoogleTest unit suite covering SafeQueue concurrency behavior and CAN frame parsing.",
+          "Virtual CAN integration harness using vcan0 and cangen traffic simulation.",
+          "Static analysis via cppcheck and clang-tidy targeting MISRA C++ compliance."
+        ],
+        "commands": "mkdir -p build && cd build && cmake .. && make\nsudo modprobe vcan && sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0\ncangen vcan0 -I 0x100 -L 8 -D r -g 100"
+      }
     }
   ]
 }

@@ -1,0 +1,127 @@
+{
+  "title": "Herramientas de Sistemas — Rubén Darío Higuita",
+  "description": "Utilidades interactivas 100 % en cliente para ingeniería de bajo nivel: calculadora CIDR IPv4, permisos chmod POSIX, inspector IEEE-754, endianness y referencia errno/open(2).",
+  "homeLabel": "Inicio",
+  "sectionLabel": "Herramientas",
+  "badge": "100 % EN CLIENTE · CERO TELEMETRÍA",
+  "heading": "Herramientas de Sistemas",
+  "intro": "Banco de utilidades deterministas ejecutadas localmente en el navegador. Sin dependencias externas ni envío de datos: cálculos exactos para redes IPv4, permisos POSIX, punto flotante IEEE-754, orden de bytes y constantes del kernel Linux.",
+  "jumpLabel": "Saltar a herramienta",
+  "navItems": [
+    { "id": "cidr", "num": "01", "label": "CIDR IPv4" },
+    { "id": "chmod", "num": "02", "label": "chmod POSIX" },
+    { "id": "ieee754", "num": "03", "label": "IEEE-754" },
+    { "id": "endian", "num": "04", "label": "Endianness" },
+    { "id": "posix-ref", "num": "05", "label": "errno y open(2)" }
+  ],
+  "cidr": {
+    "num": "01",
+    "title": "Calculadora CIDR IPv4",
+    "lead": "Calcula máscara, wildcard, dirección de red, broadcast, rango de hosts utilizables y representación binaria. Soporta /0, /31 (RFC 3021) y /32.",
+    "inputLabel": "Bloque CIDR IPv4",
+    "inputPlaceholder": "192.168.1.10/24",
+    "defaultValue": "192.168.1.10/24",
+    "presetsLabel": "Ejemplos rápidos",
+    "presets": ["10.0.0.1/8", "192.168.1.10/24", "172.16.0.0/31", "127.0.0.1/32", "0.0.0.0/0"],
+    "fields": {
+      "network": "Dirección de red",
+      "broadcast": "Broadcast",
+      "mask": "Máscara de subred",
+      "wildcard": "Máscara wildcard",
+      "firstHost": "Primer host",
+      "lastHost": "Último host",
+      "totalAddresses": "Direcciones totales",
+      "usableHosts": "Hosts utilizables",
+      "binaryIp": "IP en binario",
+      "binaryMask": "Máscara en binario"
+    }
+  },
+  "chmod": {
+    "num": "02",
+    "title": "Conversor chmod POSIX (0000–7777)",
+    "lead": "Sincronización bidireccional entre notación octal de 4 dígitos, cadena simbólica con bits especiales (s/S/t/T) y matriz de permisos.",
+    "octalLabel": "Modo octal",
+    "octalPlaceholder": "0755",
+    "symbolicLabel": "Modo simbólico (9 caracteres)",
+    "symbolicPlaceholder": "rwxr-xr-x",
+    "defaultValue": "0755",
+    "presetsLabel": "Modos frecuentes",
+    "presets": ["0644", "0755", "0700", "4755", "2750", "1777"],
+    "matrixTitle": "Matriz de bits",
+    "specialTitle": "Bits especiales",
+    "roles": {
+      "owner": "Propietario",
+      "group": "Grupo",
+      "other": "Otros"
+    },
+    "perms": {
+      "read": "Lectura (r)",
+      "write": "Escritura (w)",
+      "execute": "Ejecución (x)",
+      "setuid": "setuid (4000)",
+      "setgid": "setgid (2000)",
+      "sticky": "sticky (1000)"
+    },
+    "umaskLabel": "umask equivalente (0777)"
+  },
+  "ieee754": {
+    "num": "03",
+    "title": "Inspector IEEE-754 (float / double)",
+    "lead": "Descompone literales decimales y valores especiales (-0, NaN, Infinity, subnormales) en bits exactos de signo, exponente y mantisa usando ArrayBuffer y DataView.",
+    "inputLabel": "Valor decimal o especial",
+    "inputPlaceholder": "-3.14159",
+    "defaultValue": "-3.14159",
+    "precisionLabel": "Precisión",
+    "f32Label": "f32 (float · 32 bits)",
+    "f64Label": "f64 (double · 64 bits)",
+    "presetsLabel": "Casos de borde",
+    "presets": ["1.0", "-0.0", "1e-40", "Infinity", "-Infinity", "NaN"],
+    "fields": {
+      "classification": "Clasificación",
+      "sign": "Signo",
+      "exponent": "Exponente",
+      "mantissa": "Mantisa",
+      "hexBigEndian": "Hex Big-Endian",
+      "hexLittleEndian": "Hex Little-Endian",
+      "unbiased": "Exponente real (sesgo)"
+    }
+  },
+  "endian": {
+    "num": "04",
+    "title": "Conversor de Endianness",
+    "lead": "Invierte el orden de bytes de enteros sin signo de 16, 32 y 64 bits con aritmética exacta BigInt (sin pérdida de precisión en uint64_t).",
+    "inputLabel": "Entero sin signo (hex o decimal)",
+    "inputPlaceholder": "0x12345678",
+    "defaultValue": "0x12345678",
+    "widthLabel": "Ancho",
+    "radixLabel": "Base de entrada",
+    "radixOptions": {
+      "auto": "Auto",
+      "hex": "Hex",
+      "dec": "Decimal"
+    },
+    "fields": {
+      "bigEndianHex": "Big-Endian (red)",
+      "littleEndianHex": "Little-Endian (host x86)",
+      "bigEndianBytes": "Bytes BE",
+      "littleEndianBytes": "Bytes LE",
+      "decimalUnsigned": "Decimal sin signo"
+    }
+  },
+  "posixRef": {
+    "num": "05",
+    "title": "Referencia rápida errno y open(2)",
+    "lead": "Constantes verificadas en Linux x86_64 (<errno.h> y <fcntl.h>) con filtrado instantáneo por símbolo, número, valor hexadecimal o descripción.",
+    "searchLabel": "Filtrar constantes POSIX",
+    "searchPlaceholder": "Ej.: EAGAIN, 11, O_CLOEXEC, red, pipe...",
+    "errnoTab": "errno (<errno.h>)",
+    "openTab": "Flags open(2) (<fcntl.h>)",
+    "emptyMsg": "Ninguna entrada coincide con el filtro.",
+    "headers": {
+      "name": "Símbolo",
+      "code": "Valor",
+      "category": "Área",
+      "description": "Descripción"
+    }
+  }
+}

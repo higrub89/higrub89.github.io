@@ -97,8 +97,17 @@ export function renderHomePage(site, assets) {
         .join("");
       const sourceLabel = `${site.arsenal.sourceLinkPrefix} ${proj.name} ${site.arsenal.sourceLinkSuffix}`;
       const briefAria = `${site.arsenal.briefAriaPrefix} ${proj.name}`;
+      const hasCi = Boolean(proj.workflow) && proj.hasCi !== false;
+      const localLabel = site.lang === "es" ? "VERIFICADO LOCAL" : "LOCAL VERIFIED";
+      const localTitle =
+        site.lang === "es"
+          ? "Verificado localmente sin workflow CI público"
+          : "Verified locally without a public CI workflow";
+      const ciBadge = hasCi
+        ? `<a href="https://github.com/${proj.repo}/actions/workflows/${proj.workflow}" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="${proj.id}" data-ci-state="pending" aria-live="polite" title="${escapeHtml(site.arsenal.pendingTitle)}"><span class="telemetry-beacon" aria-hidden="true"></span><span class="mono telemetry-text">${escapeHtml(site.arsenal.pendingLabel)}</span>${svgIcon("icon-external", "telemetry-icon")}</a>`
+        : `<span class="ci-telemetry" data-ci-state="local" title="${escapeHtml(localTitle)}"><span class="telemetry-beacon" aria-hidden="true"></span><span class="mono telemetry-text">${escapeHtml(localLabel)}</span></span>`;
       return `<article class="project-card">
-<div class="card-header"><h4>${escapeHtml(proj.name)}</h4><a href="https://github.com/${proj.repo}/actions/workflows/${proj.workflow}" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="${proj.id}" data-ci-state="pending" aria-live="polite" title="${escapeHtml(site.arsenal.pendingTitle)}"><span class="telemetry-beacon" aria-hidden="true"></span><span class="mono telemetry-text">${escapeHtml(site.arsenal.pendingLabel)}</span>${svgIcon("icon-external", "telemetry-icon")}</a></div>
+<div class="card-header"><h4>${escapeHtml(proj.name)}</h4>${ciBadge}</div>
 <p class="project-desc">${proj.description}</p>
 <div class="card-footer"><div class="project-specs">${specs}</div><div class="card-actions"><a href="${proj.briefPath}" class="brief-link" aria-label="${escapeHtml(briefAria)}">${escapeHtml(site.arsenal.briefLinkLabel)} <span aria-hidden="true">&rarr;</span></a><a href="https://github.com/${proj.repo}" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="${escapeHtml(sourceLabel)}" title="${escapeHtml(sourceLabel)}">${svgIcon("icon-github")}</a></div></div>
 </article>`;

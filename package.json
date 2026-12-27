@@ -10,7 +10,7 @@
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",
     "test:worker": "vitest run",
-    "test:invariants": "node --test test/invariants.test.mjs",
+    "test:invariants": "node --test test/invariants.test.mjs test/tools.test.mjs",
     "test": "npm run build:check && npm run typecheck && npm run test:invariants && npm run test:worker",
     "dev": "wrangler dev",
     "deploy:dry": "wrangler deploy --dry-run --outdir /tmp/cf-dist-check"

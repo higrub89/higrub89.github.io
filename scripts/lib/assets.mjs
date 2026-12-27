@@ -10,8 +10,8 @@ export const SITE_ORIGIN = "https://rubenhiguita.dev";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/rubenhiguita";
 export const GITHUB_URL = "https://github.com/higrub89";
 export const EMAIL = "contact@rubenhiguita.dev";
-export const SITEMAP_LASTMOD = "2026-12-20";
-export const LAB_LASTMOD = "2026-12-26";
+export const SITEMAP_LASTMOD = "2026-12-27";
+export const LAB_LASTMOD = "2026-12-27";
 export const CV_REL_PATH = "assets/docs/cv-ruben-higuita.pdf";
 export const CV_FILENAME = "cv-ruben-higuita.pdf";
 export const MODEL_VIEWER_REL_PATH = "assets/js/model-viewer.min.js";
@@ -29,7 +29,12 @@ export const PUBLIC_STATIC_WHITELIST = [
   "site.webmanifest",
   ".well-known/security.txt",
   "assets/js/lab-viewer.js",
+  "assets/js/lab-wasm.js",
+  "assets/js/status.js",
   "assets/js/telemetry.js",
+  "assets/js/tools-core.mjs",
+  "assets/js/tools.js",
+  "assets/wasm/aegis-can.wasm",
   "assets/fonts",
   "assets/images",
   "assets/media",

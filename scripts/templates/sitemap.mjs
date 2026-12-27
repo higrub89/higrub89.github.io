@@ -67,6 +67,62 @@ export function renderSitemap(projectsEs, labEs, notesLastmod) {
       LAB_LASTMOD
     ),
     renderSitemapUrl(
+      `${SITE_ORIGIN}/lab/wasm-can/`,
+      `${SITE_ORIGIN}/lab/wasm-can/`,
+      `${SITE_ORIGIN}/en/lab/wasm-can/`,
+      "0.7",
+      LAB_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/en/lab/wasm-can/`,
+      `${SITE_ORIGIN}/lab/wasm-can/`,
+      `${SITE_ORIGIN}/en/lab/wasm-can/`,
+      "0.7",
+      LAB_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/tools/`,
+      `${SITE_ORIGIN}/tools/`,
+      `${SITE_ORIGIN}/en/tools/`,
+      "0.7",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/en/tools/`,
+      `${SITE_ORIGIN}/tools/`,
+      `${SITE_ORIGIN}/en/tools/`,
+      "0.7",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/resume/`,
+      `${SITE_ORIGIN}/resume/`,
+      `${SITE_ORIGIN}/en/resume/`,
+      "0.8",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/en/resume/`,
+      `${SITE_ORIGIN}/resume/`,
+      `${SITE_ORIGIN}/en/resume/`,
+      "0.8",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/status/`,
+      `${SITE_ORIGIN}/status/`,
+      `${SITE_ORIGIN}/en/status/`,
+      "0.6",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
+      `${SITE_ORIGIN}/en/status/`,
+      `${SITE_ORIGIN}/status/`,
+      `${SITE_ORIGIN}/en/status/`,
+      "0.6",
+      SITEMAP_LASTMOD
+    ),
+    renderSitemapUrl(
       `${SITE_ORIGIN}/notes/`,
       `${SITE_ORIGIN}/notes/`,
       `${SITE_ORIGIN}/en/notes/`,

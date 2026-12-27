@@ -1,0 +1,317 @@
+/* AEGIS CAN-FD WebAssembly Lab — Obsidian visual system (zero inline styles) */
+
+.aegis-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.aegis-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+}
+
+.aegis-fsm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.aegis-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.aegis-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--border-refined);
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.aegis-badge[data-state="ok"] {
+    color: var(--state-passing);
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.aegis-badge[data-state="fault"] {
+    color: var(--state-warning);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+.aegis-badge[data-state="latched"] {
+    color: var(--state-failing);
+    border-color: rgba(248, 113, 113, 0.55);
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.aegis-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+}
+
+.aegis-meta strong {
+    color: var(--accent-gold);
+    font-weight: 500;
+}
+
+.aegis-note {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.aegis-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.aegis-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.aegis-btn-reset {
+    margin-left: auto;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+.aegis-btn-reset:hover:not(:disabled) {
+    border-color: var(--state-failing);
+    color: var(--state-failing);
+}
+
+.aegis-feedback {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: rgba(16, 18, 16, 0.8);
+    border-left: 2px solid var(--accent-gold);
+}
+
+.aegis-lab[data-state="ok"] .aegis-feedback {
+    border-left-color: var(--state-passing);
+    color: var(--state-passing);
+}
+
+.aegis-lab[data-state="fault"] .aegis-feedback {
+    border-left-color: var(--state-warning);
+    color: var(--state-warning);
+}
+
+.aegis-lab[data-state="latched"] .aegis-feedback {
+    border-left-color: var(--state-failing);
+    color: var(--state-failing);
+}
+
+.aegis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 18px;
+}
+
+.aegis-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+}
+
+.aegis-panel-title {
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+}
+
+.aegis-hex {
+    width: 100%;
+    padding: 12px;
+    background: #050605;
+    color: var(--text-primary);
+    border: 1px solid rgba(197, 168, 128, 0.25);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.aegis-hex:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+}
+
+.aegis-hint {
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.aegis-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.aegis-checks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.aegis-checks li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #050605;
+    border: 1px solid rgba(197, 168, 128, 0.14);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.aegis-pill {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    border: 1px solid rgba(132, 140, 132, 0.35);
+    color: var(--text-muted);
+}
+
+.aegis-pill[data-status="pass"] {
+    color: var(--state-passing);
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.aegis-pill[data-status="fail"] {
+    color: var(--state-failing);
+    border-color: rgba(248, 113, 113, 0.5);
+    background: rgba(248, 113, 113, 0.1);
+}
+
+.aegis-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.aegis-metric {
+    padding: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+}
+
+.aegis-metric dt {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.aegis-metric dd {
+    font-size: 1.05rem;
+    color: var(--text-primary);
+}
+
+.aegis-log-panel {
+    gap: 10px;
+}
+
+.aegis-log {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 0.76rem;
+}
+
+.aegis-log li {
+    padding: 7px 10px;
+    background: #050605;
+    border-left: 2px solid var(--border-refined);
+    color: var(--text-secondary);
+}
+
+.aegis-log li[data-level="ok"] {
+    border-left-color: var(--state-passing);
+}
+
+.aegis-log li[data-level="fault"] {
+    border-left-color: var(--state-warning);
+}
+
+.aegis-log li[data-level="latched"] {
+    border-left-color: var(--state-failing);
+    color: var(--state-failing);
+}
+
+.aegis-log-empty {
+    color: var(--text-muted);
+}
+
+.aegis-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-refined);
+    background: var(--bg-surface);
+}
+
+.aegis-wire-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.aegis-wire-table th,
+.aegis-wire-table td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+}
+
+.aegis-wire-table th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+}
+
+.aegis-wire-table tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 820px) {
+    .aegis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aegis-btn-reset {
+        margin-left: 0;
+    }
+}

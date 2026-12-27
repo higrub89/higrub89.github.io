@@ -1,3 +1,4 @@
+import profileData from "../content/profile.data.json";
 import { SECURITY_HEADERS } from "./headers";
 
 export type Lang = "es" | "en";
@@ -14,6 +15,11 @@ export interface RepoCiStatus {
   url: string;
 }
 
+interface LocalizedText {
+  es: string;
+  en: string;
+}
+
 const ANSI = {
   gold: "\x1b[38;2;197;168;128m",
   green: "\x1b[38;2;74;222;128m",
@@ -24,6 +30,10 @@ const ANSI = {
   bold: "\x1b[1m",
   reset: "\x1b[0m",
 } as const;
+
+function pick(text: LocalizedText, lang: Lang): string {
+  return text[lang];
+}
 
 function formatCiTag(ci: RepoCiStatus | undefined, lang: Lang): string {
   if (!ci) {
@@ -45,15 +55,47 @@ function formatCiTag(ci: RepoCiStatus | undefined, lang: Lang): string {
   return ` ${ANSI.amber}[${label}]${ANSI.reset}`;
 }
 
+function resolveEndpoints(lang: Lang): Record<string, string> {
+  const origin = profileData.origin;
+  const prefix = lang === "es" ? "" : "/en";
+  return {
+    ci: profileData.endpoints.ci,
+    health: profileData.endpoints.health,
+    lab: pick(profileData.endpoints.lab, lang),
+    casaCali: pick(profileData.endpoints.casaCali, lang),
+    blueprint: pick(profileData.endpoints.blueprint, lang),
+    wasmCan: `${origin}${prefix}/lab/wasm-can/`,
+    notes: pick(profileData.endpoints.notes, lang),
+    notesFeed: `${origin}${prefix}/notes/feed.xml`,
+    tools: `${origin}${prefix}/tools/`,
+    resume: pick(profileData.endpoints.resume, lang),
+    status: `${origin}${prefix}/status/`,
+    cv: profileData.endpoints.cv,
+    cvSha256: profileData.endpoints.cvSha256,
+    sshKeys: profileData.endpoints.sshKeys,
+    whoami: `${origin}/api/whoami`,
+    notesApi: `${origin}/api/notes`,
+    statusApi: `${origin}/api/status`,
+  };
+}
+
+const CLI_PROJECT_SUMMARY: Record<string, { label: string; spec: string }> = {
+  webserv: { label: "Webserv", spec: "C++98 · epoll" },
+  inception: { label: "Inception", spec: "Docker · TLSv1.3" },
+  minishell: { label: "Minishell", spec: "C99 · AST · IPC" },
+  philosophers: { label: "Philosophers", spec: "C99 · pthreads · TSan" },
+  aegis: { label: "AEGIS", spec: "C17 · Rust no_std · DO-178C" },
+  cctg: { label: "CCTG", spec: "C++17 · SocketCAN · MQTT" },
+};
+
 export function renderCliDossier(
   lang: Lang,
   ciMap?: ReadonlyMap<string, RepoCiStatus>
 ): Response {
   const isEs = lang === "es";
+  const endpoints = resolveEndpoints(lang);
 
-  const subtitle = isEs
-    ? "Ingeniero de Sistemas · C/C++ de Bajo Nivel, POSIX y Software Embebido"
-    : "Systems Engineer · Low-Level C/C++, POSIX & Embedded Software";
+  const subtitle = pick(profileData.basics.label, lang);
 
   const locationLine = isEs
     ? "MADRID, ES · RED 42 · GRUPO SONOVISION (ILS)"
@@ -67,63 +109,53 @@ export function renderCliDossier(
     ? "Consejo: curl -s https://rubenhiguita.dev/api/ci | jq ."
     : "Tip: curl -s https://rubenhiguita.dev/api/ci | jq .";
 
+  const projectLines = profileData.projects.map((proj) => {
+    const meta = CLI_PROJECT_SUMMARY[proj.id] ?? {
+      label: proj.name,
+      spec: proj.keywords.slice(0, 3).join(" · "),
+    };
+    const url = pick(proj.url, lang);
+    return `  • ${meta.label.padEnd(13)} ${url.padEnd(50)} (${meta.spec})${formatCiTag(ciMap?.get(proj.id), lang)}`;
+  });
+
   const lines = [
     "",
-    `${ANSI.gold}${ANSI.bold}  RUBÉN DARÍO HIGUITA RUBIO${ANSI.reset}`,
+    `${ANSI.gold}${ANSI.bold}  ${profileData.basics.name.toUpperCase()}${ANSI.reset}`,
     `${ANSI.dim}  ${subtitle}${ANSI.reset}`,
     `${ANSI.gold}  ──────────────────────────────────────────────────────────────${ANSI.reset}`,
     `  ${ANSI.green}●${ANSI.reset} ${locationLine}`,
     "",
     `${ANSI.gold}  ${stackHeading}${ANSI.reset}`,
-    "  C (C99/C11) · C++ (C++98/C++20) · POSIX.1-2017 · pthreads · epoll",
-    "  Valgrind (memcheck/helgrind) · ASan · TSan · Docker · GNU Make",
+    "  C (C99/C11/C17) · C++ (C++98/C++17/C++23) · Rust no_std · POSIX.1-2017",
+    "  pthreads · epoll · SocketCAN · Valgrind · ASan · TSan · Docker · GNU Make",
     "",
     `${ANSI.gold}  ${arsenalHeading}${ANSI.reset}`,
-    isEs
-      ? `  • Webserv        https://rubenhiguita.dev/proyectos/webserv/      (C++98 · epoll)${formatCiTag(ciMap?.get("webserv"), lang)}`
-      : `  • Webserv        https://rubenhiguita.dev/en/projects/webserv/    (C++98 · epoll)${formatCiTag(ciMap?.get("webserv"), lang)}`,
-    isEs
-      ? `  • Inception      https://rubenhiguita.dev/proyectos/inception/    (Docker · TLSv1.3)${formatCiTag(ciMap?.get("inception"), lang)}`
-      : `  • Inception      https://rubenhiguita.dev/en/projects/inception/  (Docker · TLSv1.3)${formatCiTag(ciMap?.get("inception"), lang)}`,
-    isEs
-      ? `  • Minishell      https://rubenhiguita.dev/proyectos/minishell/    (C99 · AST · IPC)${formatCiTag(ciMap?.get("minishell"), lang)}`
-      : `  • Minishell      https://rubenhiguita.dev/en/projects/minishell/  (C99 · AST · IPC)${formatCiTag(ciMap?.get("minishell"), lang)}`,
-    isEs
-      ? `  • Philosophers   https://rubenhiguita.dev/proyectos/philosophers/ (C99 · pthreads · TSan)${formatCiTag(ciMap?.get("philosophers"), lang)}`
-      : `  • Philosophers   https://rubenhiguita.dev/en/projects/philosophers/ (C99 · pthreads · TSan)${formatCiTag(ciMap?.get("philosophers"), lang)}`,
+    ...projectLines,
     "",
     `${ANSI.gold}  ${linksHeading}${ANSI.reset}`,
-    "  Web (ES)   https://rubenhiguita.dev/",
-    "  Web (EN)   https://rubenhiguita.dev/en/",
-    isEs
-      ? "  Lab 3D     https://rubenhiguita.dev/lab/"
-      : "  3D Lab     https://rubenhiguita.dev/en/lab/",
-    isEs
-      ? "  Casa Cali  https://rubenhiguita.dev/lab/casa-cali/"
-      : "  Casa Cali  https://rubenhiguita.dev/en/lab/casa-cali/",
-    isEs
-      ? "  Blueprint  https://rubenhiguita.dev/lab/blueprint/"
-      : "  Blueprint  https://rubenhiguita.dev/en/lab/blueprint/",
-    isEs
-      ? "  Notas      https://rubenhiguita.dev/notes/"
-      : "  Notes      https://rubenhiguita.dev/en/notes/",
-    "  CV (PDF)   https://rubenhiguita.dev/cv",
-    "  SHA-256    https://rubenhiguita.dev/assets/docs/SHA256SUMS",
-    "  CI JSON    https://rubenhiguita.dev/api/ci",
-    isEs
-      ? "  Perfil     https://rubenhiguita.dev/api/profile?lang=es"
-      : "  Profile    https://rubenhiguita.dev/api/profile?lang=en",
-    isEs
-      ? "  Salud Edge https://rubenhiguita.dev/api/health"
-      : "  Edge Check https://rubenhiguita.dev/api/health",
-    "  GitHub     https://rubenhiguita.dev/gh",
-    "  LinkedIn   https://rubenhiguita.dev/li",
-    isEs
-      ? "  Claves SSH https://rubenhiguita.dev/keys"
-      : "  SSH Keys   https://rubenhiguita.dev/keys",
-    isEs
-      ? "  Correo     contact@rubenhiguita.dev"
-      : "  Email      contact@rubenhiguita.dev",
+    "  Web (ES)     https://rubenhiguita.dev/",
+    "  Web (EN)     https://rubenhiguita.dev/en/",
+    `  ${(isEs ? "Herramientas" : "Tools").padEnd(12)} ${endpoints.tools}`,
+    `  ${(isEs ? "Currículum" : "Resume").padEnd(12)} ${endpoints.resume}`,
+    `  ${(isEs ? "Estado" : "Status").padEnd(12)} ${endpoints.status}`,
+    `  ${(isEs ? "Lab 3D" : "3D Lab").padEnd(12)} ${endpoints.lab}`,
+    `  Casa Cali    ${endpoints.casaCali}`,
+    `  Blueprint    ${endpoints.blueprint}`,
+    `  WASM CAN     ${endpoints.wasmCan}`,
+    `  ${(isEs ? "Notas" : "Notes").padEnd(12)} ${endpoints.notes}`,
+    `  Feed Atom    ${endpoints.notesFeed}`,
+    `  CV (PDF)     ${endpoints.cv}`,
+    `  SHA-256      ${endpoints.cvSha256}`,
+    `  CI JSON      ${endpoints.ci}`,
+    `  ${(isEs ? "Perfil" : "Profile").padEnd(12)} ${profileData.origin}/api/profile?lang=${lang}`,
+    `  ${(isEs ? "Salud Edge" : "Edge Check").padEnd(12)} ${endpoints.health}`,
+    `  Whoami       ${endpoints.whoami}`,
+    `  ${(isEs ? "Notas API" : "Notes API").padEnd(12)} ${endpoints.notesApi}`,
+    `  ${(isEs ? "Estado API" : "Status API").padEnd(12)} ${endpoints.statusApi}`,
+    `  GitHub       ${profileData.origin}/gh`,
+    `  LinkedIn     ${profileData.origin}/li`,
+    `  ${(isEs ? "Claves SSH" : "SSH Keys").padEnd(12)} ${endpoints.sshKeys}`,
+    `  ${(isEs ? "Correo" : "Email").padEnd(12)} ${profileData.basics.email}`,
     "",
     `${ANSI.dim}  ${tip}${ANSI.reset}`,
     "",
@@ -144,122 +176,53 @@ export function buildJsonProfile(lang: Lang): Record<string, unknown> {
   const isEs = lang === "es";
 
   return {
-    $schema: "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+    $schema: profileData.$schema,
     basics: {
-      name: "Rubén Darío Higuita Rubio",
-      label: isEs
-        ? "Ingeniero de Sistemas · Software de Bajo Nivel y Embebido"
-        : "Systems Engineer · Low-Level & Embedded Software",
-      email: "contact@rubenhiguita.dev",
-      url: isEs ? "https://rubenhiguita.dev/" : "https://rubenhiguita.dev/en/",
-      summary: isEs
-        ? "Ingeniero de Sistemas especializado en C/C++ de bajo nivel, primitivas del kernel POSIX, gestión determinista de memoria y software embebido."
-        : "Systems Engineer specializing in Low-Level C/C++, POSIX kernel primitives, deterministic memory management, and embedded software.",
+      name: profileData.basics.name,
+      label: pick(profileData.basics.label, lang),
+      email: profileData.basics.email,
+      url: pick(profileData.basics.url, lang),
+      resumeUrl: pick(profileData.basics.resumeUrl, lang),
+      summary: pick(profileData.basics.summary, lang),
       location: {
-        city: "Madrid",
-        countryCode: "ES",
+        city: profileData.basics.location.city,
+        countryCode: profileData.basics.location.countryCode,
+        region: pick(profileData.basics.location.display, lang),
       },
-      profiles: [
-        {
-          network: "GitHub",
-          username: "higrub89",
-          url: "https://github.com/higrub89",
-        },
-        {
-          network: "LinkedIn",
-          username: "rubenhiguita",
-          url: "https://www.linkedin.com/in/rubenhiguita",
-        },
-      ],
+      profiles: profileData.basics.profiles.map((p) => ({
+        network: p.network,
+        username: p.username,
+        url: p.url,
+      })),
     },
-    education: [
-      {
-        institution: "42 Madrid (Fundación Telefónica / 42 Network)",
-        area: isEs
-          ? "Programación de Sistemas en C/C++, UNIX, Redes e Infraestructura"
-          : "Systems Programming in C/C++, UNIX Internals, Networking & Infrastructure",
-      },
-      {
-        institution: "CIPFPD La Rioja",
-        area: isEs
-          ? "Desarrollo de Aplicaciones Multiplataforma (DAM)"
-          : "Cross-Platform Application Development (DAM)",
-      },
-    ],
-    projects: [
-      {
-        name: "Webserv",
-        url: isEs
-          ? "https://rubenhiguita.dev/proyectos/webserv/"
-          : "https://rubenhiguita.dev/en/projects/webserv/",
-        repository: "https://github.com/higrub89/webserv",
-        description: isEs
-          ? "Servidor HTTP/1.1 asíncrono y determinista en C++98 canónico con multiplexación epoll/select y cero fugas de descriptores."
-          : "Asynchronous, deterministic HTTP/1.1 server in canonical C++98 with epoll/select multiplexing and zero descriptor leaks.",
-        keywords: ["C++98", "epoll", "POSIX", "TCP/IP", "Valgrind"],
-      },
-      {
-        name: "Inception",
-        url: isEs
-          ? "https://rubenhiguita.dev/proyectos/inception/"
-          : "https://rubenhiguita.dev/en/projects/inception/",
-        repository: "https://github.com/higrub89/inception",
-        description: isEs
-          ? "Infraestructura contenerizada multicapa (NGINX TLSv1.3, WordPress-FPM, MariaDB) en redes puente aisladas."
-          : "Multi-tier containerized production infrastructure (NGINX TLSv1.3, WordPress-FPM, MariaDB) over isolated Docker bridge networks.",
-        keywords: ["Docker", "NGINX", "TLSv1.3", "MariaDB"],
-      },
-      {
-        name: "Minishell POSIX",
-        url: isEs
-          ? "https://rubenhiguita.dev/proyectos/minishell/"
-          : "https://rubenhiguita.dev/en/projects/minishell/",
-        repository: "https://github.com/higrub89/minishell",
-        description: isEs
-          ? "Intérprete de comandos UNIX en C con parser AST, tuberías IPC, manejo seguro de señales y gestión estricta de descriptores."
-          : "UNIX command interpreter in C featuring an AST parser, IPC pipes, signal-safe handling, and strict descriptor lifecycle management.",
-        keywords: ["C", "AST", "POSIX", "IPC", "Signals"],
-      },
-      {
-        name: "Philosophers",
-        url: isEs
-          ? "https://rubenhiguita.dev/proyectos/philosophers/"
-          : "https://rubenhiguita.dev/en/projects/philosophers/",
-        repository: "https://github.com/higrub89/philosophers",
-        description: isEs
-          ? "Simulación concurrente en C con pthreads y mutexes finos verificada bajo ThreadSanitizer y Helgrind."
-          : "Concurrent simulation in C with POSIX threads and fine-grained mutex locking, verified deadlock-free under ThreadSanitizer and Helgrind.",
-        keywords: ["C", "pthreads", "Mutex", "ThreadSanitizer", "Helgrind"],
-      },
-    ],
-    skills: [
-      {
-        name: isEs ? "Sistemas Base y Estándares" : "Core Systems & Standards",
-        keywords: ["C99/C11", "C++98/C++20", "POSIX.1-2017", "MISRA-C", "x86/ARM"],
-      },
-      {
-        name: isEs ? "Concurrencia y Protocolos" : "Concurrency & Protocols",
-        keywords: ["pthreads", "epoll", "Non-blocking Sockets", "IPC", "TCP/IP", "TLSv1.3"],
-      },
-      {
-        name: isEs ? "Verificación y Herramientas" : "Verification & Toolchain",
-        keywords: ["Valgrind", "ASan", "TSan", "GDB", "strace", "GNU Make", "Docker"],
-      },
-    ],
+    work: profileData.experience.map((item) => ({
+      name: !isEs && item.organizationEn ? item.organizationEn : item.organization,
+      position: pick(item.role, lang),
+      location: pick(item.location, lang),
+      period: pick(item.period, lang),
+      highlights: item.highlights[lang],
+    })),
+    education: profileData.education.map((edu) => ({
+      institution: edu.institution,
+      area: pick(edu.area, lang),
+    })),
+    projects: profileData.projects.map((proj) => ({
+      id: proj.id,
+      name: proj.name,
+      url: pick(proj.url, lang),
+      repository: proj.repository,
+      description: pick(proj.description, lang),
+      keywords: [...proj.keywords],
+    })),
+    skills: profileData.skills.map((group) => ({
+      name: pick(group.name, lang),
+      keywords: [...group.keywords],
+    })),
     meta: {
-      canonical: `https://rubenhiguita.dev/api/profile?lang=${lang}`,
+      canonical: `${profileData.origin}/api/profile?lang=${lang}`,
+      updated: profileData.updated,
       language: lang,
-      endpoints: {
-        ci: "https://rubenhiguita.dev/api/ci",
-        health: "https://rubenhiguita.dev/api/health",
-        lab: isEs ? "https://rubenhiguita.dev/lab/" : "https://rubenhiguita.dev/en/lab/",
-        casaCali: isEs ? "https://rubenhiguita.dev/lab/casa-cali/" : "https://rubenhiguita.dev/en/lab/casa-cali/",
-        blueprint: isEs ? "https://rubenhiguita.dev/lab/blueprint/" : "https://rubenhiguita.dev/en/lab/blueprint/",
-        notes: isEs ? "https://rubenhiguita.dev/notes/" : "https://rubenhiguita.dev/en/notes/",
-        cv: "https://rubenhiguita.dev/cv",
-        cvSha256: "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
-        sshKeys: "https://rubenhiguita.dev/keys",
-      },
+      endpoints: resolveEndpoints(lang),
     },
   };
 }

@@ -23,6 +23,18 @@
 /assets/js/*
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/wasm/*
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/notes/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/en/notes/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 /assets/docs/*.pdf
   Content-Type: application/pdf
   Cache-Control: public, max-age=86400

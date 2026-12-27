@@ -1,0 +1,655 @@
+/* Edge Status & Telemetry page — Obsidian/Gold aesthetic, zero inline styles */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Overall Edge Status Banner */
+.status-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(18px, 3vw, 28px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+    border-left: 3px solid var(--text-muted);
+    margin-top: 24px;
+    position: relative;
+}
+
+.status-banner[data-state="ok"] {
+    border-left-color: var(--state-passing);
+}
+
+.status-banner[data-state="degraded"] {
+    border-left-color: var(--state-warning);
+}
+
+.status-banner[data-state="down"] {
+    border-left-color: var(--state-failing);
+}
+
+.status-banner[data-state="unknown"] {
+    border-left-color: var(--accent-gold);
+}
+
+.status-banner-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.status-beacon {
+    width: 12px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--accent-gold);
+    box-shadow: 0 0 10px rgba(197, 168, 128, 0.55);
+}
+
+.status-banner[data-state="ok"] .status-beacon {
+    background: var(--state-passing);
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+    animation: pulse-dot 2.5s infinite ease-in-out;
+}
+
+.status-banner[data-state="degraded"] .status-beacon {
+    background: var(--state-warning);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+}
+
+.status-banner[data-state="down"] .status-beacon {
+    background: var(--state-failing);
+    box-shadow: 0 0 12px rgba(248, 113, 113, 0.75);
+}
+
+.status-banner-text {
+    min-width: 0;
+}
+
+.status-banner-kicker {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 1.4px;
+    margin-bottom: 4px;
+}
+
+.status-banner-title {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.status-banner-detail {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.status-banner-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.status-timestamp {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.8px;
+}
+
+.status-noscript {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+    color: var(--state-warning);
+    font-size: 0.74rem;
+}
+
+/* Status Pills & Mode Badge */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border: 1px solid rgba(197, 168, 128, 0.3);
+    background: rgba(16, 18, 16, 0.9);
+    color: var(--accent-gold);
+    font-size: 0.68rem;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+}
+
+.status-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+}
+
+.status-pill[data-state="ok"] {
+    color: var(--state-passing);
+    border-color: rgba(74, 222, 128, 0.4);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.status-pill[data-state="degraded"] {
+    color: var(--state-warning);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+.status-pill[data-state="down"] {
+    color: var(--state-failing);
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(248, 113, 113, 0.08);
+}
+
+.status-pill[data-state="running"] {
+    color: var(--state-running);
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(96, 165, 250, 0.08);
+}
+
+.status-pill[data-state="unknown"],
+.status-pill[data-state="empty"] {
+    color: var(--accent-gold);
+    border-color: rgba(197, 168, 128, 0.32);
+    background: rgba(36, 44, 34, 0.4);
+}
+
+.status-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--accent-olive);
+    background: rgba(36, 44, 34, 0.35);
+    color: var(--text-secondary);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.status-mode-badge[data-mode="kv"] {
+    border-color: rgba(74, 222, 128, 0.32);
+    color: var(--state-passing);
+}
+
+.status-mode-badge[data-mode="live-fallback"] {
+    border-color: rgba(245, 158, 11, 0.4);
+    color: var(--state-warning);
+}
+
+.status-mode-badge[data-mode="error"] {
+    border-color: rgba(248, 113, 113, 0.4);
+    color: var(--state-failing);
+}
+
+/* 24h Uptime Strip (96 ticks) */
+.status-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+    padding: clamp(18px, 3vw, 28px);
+    position: relative;
+}
+
+.status-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-gold), transparent);
+}
+
+.status-uptime-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+}
+
+.status-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.status-stat-label {
+    font-size: 0.66rem;
+    color: var(--text-muted);
+    letter-spacing: 1.2px;
+}
+
+.status-stat-value {
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    color: var(--accent-gold);
+    letter-spacing: 0.5px;
+    text-transform: none;
+}
+
+.uptime-bar {
+    display: grid;
+    grid-template-columns: repeat(96, minmax(0, 1fr));
+    gap: 2px;
+    align-items: stretch;
+    padding: 8px;
+    background: #0b0d0b;
+    border: 1px solid rgba(197, 168, 128, 0.16);
+}
+
+.uptime-tick {
+    position: relative;
+    display: block;
+    height: 36px;
+    border-radius: 1px;
+    background: rgba(132, 140, 132, 0.22);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.uptime-tick[data-state="ok"] {
+    background: var(--state-passing);
+}
+
+.uptime-tick[data-state="degraded"] {
+    background: var(--state-warning);
+}
+
+.uptime-tick[data-state="down"] {
+    background: var(--state-failing);
+}
+
+.uptime-tick[data-state="empty"] {
+    background: rgba(132, 140, 132, 0.18);
+}
+
+.uptime-tick[data-state="unknown"] {
+    background: rgba(197, 168, 128, 0.45);
+}
+
+.uptime-tick:hover,
+.uptime-tick:focus-visible {
+    transform: scaleY(1.16);
+    filter: brightness(1.15);
+    z-index: 5;
+}
+
+.uptime-tick[data-tooltip]:hover::after,
+.uptime-tick[data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 6px 10px;
+    background: #070807;
+    border: 1px solid var(--accent-gold);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+.uptime-tick[data-edge="start"][data-tooltip]:hover::after,
+.uptime-tick[data-edge="start"][data-tooltip]:focus-visible::after {
+    left: 0;
+    transform: none;
+}
+
+.uptime-tick[data-edge="end"][data-tooltip]:hover::after,
+.uptime-tick[data-edge="end"][data-tooltip]:focus-visible::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+.uptime-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.66rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-top: 8px;
+}
+
+.uptime-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 16px;
+}
+
+.uptime-hint {
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+}
+
+.uptime-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.8px;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-swatch {
+    width: 8px;
+    height: 12px;
+    border-radius: 1px;
+    background: rgba(132, 140, 132, 0.25);
+}
+
+.legend-swatch[data-state="ok"] { background: var(--state-passing); }
+.legend-swatch[data-state="degraded"] { background: var(--state-warning); }
+.legend-swatch[data-state="down"] { background: var(--state-failing); }
+.legend-swatch[data-state="empty"] { background: rgba(132, 140, 132, 0.22); }
+
+/* Infrastructure Probe Cards */
+.status-probes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(16px, 2.5vw, 24px);
+}
+
+.status-probe-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+    padding: clamp(18px, 2.8vw, 26px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+}
+
+.status-probe-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent-gold);
+    opacity: 0.5;
+}
+
+.status-probe-card[data-state="ok"]::before { background: var(--state-passing); opacity: 0.85; }
+.status-probe-card[data-state="degraded"]::before { background: var(--state-warning); opacity: 0.85; }
+.status-probe-card[data-state="down"]::before { background: var(--state-failing); opacity: 0.85; }
+
+.status-probe-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.status-probe-head h3 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-transform: none;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.status-probe-host {
+    font-size: 0.72rem;
+    color: var(--accent-gold);
+    text-transform: none;
+    letter-spacing: 0.4px;
+}
+
+.status-kv-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(197, 168, 128, 0.14);
+    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+}
+
+.status-kv-list dt {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.status-kv-list dd {
+    font-size: 0.86rem;
+    color: var(--text-primary);
+    text-transform: none;
+    letter-spacing: 0.3px;
+    overflow-wrap: anywhere;
+}
+
+.status-metric-value {
+    color: var(--accent-gold);
+    font-weight: 500;
+}
+
+.status-probe-note {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin-top: auto;
+}
+
+/* GitHub Actions CI Table */
+.status-ci-table td:first-child {
+    width: 24%;
+}
+
+.status-ci-table td {
+    vertical-align: middle;
+}
+
+.status-ci-repo {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+
+.status-ci-ref {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+
+.status-ci-time {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+
+.status-ci-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid rgba(197, 168, 128, 0.3);
+    background: rgba(16, 18, 16, 0.85);
+    color: var(--accent-gold);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.status-ci-link:hover {
+    border-color: var(--accent-gold);
+    background: rgba(197, 168, 128, 0.1);
+    color: #ffffff;
+}
+
+.status-ci-placeholder {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+/* Cloudflare Free Tier Transparency Card */
+.status-budget-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-refined);
+    padding: clamp(20px, 3vw, 28px);
+    position: relative;
+}
+
+.status-budget-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-gold), transparent);
+}
+
+.status-budget-summary {
+    color: var(--text-primary);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    margin-bottom: 20px;
+    max-width: 780px;
+}
+
+.status-budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.status-budget-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: #0b0d0b;
+    border: 1px solid rgba(197, 168, 128, 0.16);
+}
+
+.status-budget-note {
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .status-banner-meta {
+        align-items: flex-start;
+    }
+    .uptime-bar {
+        grid-template-columns: repeat(48, minmax(0, 1fr));
+        row-gap: 4px;
+    }
+    .uptime-tick {
+        height: 22px;
+    }
+    .status-kv-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .uptime-bar {
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+    }
+    .uptime-tick {
+        height: 18px;
+    }
+    .uptime-tick[data-tooltip]:hover::after,
+    .uptime-tick[data-tooltip]:focus-visible::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uptime-tick {
+        transition: none;
+    }
+    .uptime-tick:hover,
+    .uptime-tick:focus-visible {
+        transform: none;
+    }
+}
+
+@media print {
+    .status-banner,
+    .status-panel,
+    .status-probe-card,
+    .status-budget-card,
+    .status-budget-item {
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        break-inside: avoid;
+    }
+    .uptime-bar {
+        background: #f5f5f5;
+        border: 1px solid #cccccc;
+    }
+    .status-banner-title,
+    .status-probe-head h3,
+    .status-stat-value,
+    .status-kv-list dd,
+    .status-budget-summary {
+        color: #111111;
+    }
+    .status-banner-detail,
+    .status-probe-note,
+    .status-budget-note,
+    .uptime-hint {
+        color: #333333;
+    }
+}

@@ -24,6 +24,9 @@
       "custom_domain": true
     }
   ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
@@ -33,6 +36,20 @@
       "/",
       "/en",
       "/en/",
+      "/ip",
+      "/whoami",
+      "/tools",
+      "/tools/*",
+      "/en/tools",
+      "/en/tools/*",
+      "/resume",
+      "/resume/*",
+      "/en/resume",
+      "/en/resume/*",
+      "/status",
+      "/status/*",
+      "/en/status",
+      "/en/status/*",
       "/proyectos/*",
       "/en/projects/*",
       "/lab",

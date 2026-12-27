@@ -9,10 +9,14 @@ import { brotliCompressSync } from "node:zlib";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relPath) => readFileSync(resolve(ROOT, relPath), "utf8");
 
-const PROJECT_SLUGS = ["webserv", "inception", "minishell", "philosophers"];
+const PROJECT_SLUGS = ["webserv", "inception", "minishell", "philosophers", "aegis", "cctg"];
+const CI_TRACKED_SLUGS = ["webserv", "inception", "minishell", "philosophers", "aegis"];
 const ES_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/proyectos/${slug}/index.html`);
 const EN_BRIEF_FILES = PROJECT_SLUGS.map((slug) => `dist/en/projects/${slug}/index.html`);
 const NOTES_HTML = ["dist/notes/index.html", "dist/en/notes/index.html"];
+const TOOLS_HTML = ["dist/tools/index.html", "dist/en/tools/index.html"];
+const RESUME_HTML = ["dist/resume/index.html", "dist/en/resume/index.html"];
+const STATUS_HTML = ["dist/status/index.html", "dist/en/status/index.html"];
 const LAB_HTML = [
   "dist/lab/index.html",
   "dist/en/lab/index.html",
@@ -20,6 +24,8 @@ const LAB_HTML = [
   "dist/en/lab/casa-cali/index.html",
   "dist/lab/blueprint/index.html",
   "dist/en/lab/blueprint/index.html",
+  "dist/lab/wasm-can/index.html",
+  "dist/en/lab/wasm-can/index.html",
 ];
 const ALL_CONTENT_HTML = [
   "dist/index.html",
@@ -27,7 +33,15 @@ const ALL_CONTENT_HTML = [
   ...ES_BRIEF_FILES,
   ...EN_BRIEF_FILES,
 ];
-const ALL_HTML = [...ALL_CONTENT_HTML, ...NOTES_HTML, ...LAB_HTML, "dist/404.html"];
+const ALL_HTML = [
+  ...ALL_CONTENT_HTML,
+  ...NOTES_HTML,
+  ...TOOLS_HTML,
+  ...RESUME_HTML,
+  ...STATUS_HTML,
+  ...LAB_HTML,
+  "dist/404.html",
+];
 
 function parseHeadersBlock(headersFile, pathPattern) {
   const lines = headersFile.split(/\r?\n/);
@@ -107,10 +121,39 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
   assert.ok(headersRaw.includes("Content-Type: application/pdf"), "_headers missing PDF Content-Type");
   assert.ok(headersRaw.includes("/assets/docs/SHA256SUMS"), "_headers missing SHA256SUMS block");
 
+  const wasmHeaders = parseHeadersBlock(headersRaw, "/assets/wasm/*");
+  assert.equal(wasmHeaders["Content-Type"], "application/wasm", "_headers missing WASM Content-Type");
+  assert.equal(
+    wasmHeaders["Cache-Control"],
+    "public, max-age=31536000, immutable",
+    "_headers missing WASM immutable Cache-Control"
+  );
+  for (const feedPath of ["/notes/feed.xml", "/en/notes/feed.xml"]) {
+    const feedHeaders = parseHeadersBlock(headersRaw, feedPath);
+    assert.equal(
+      feedHeaders["Content-Type"],
+      "application/atom+xml; charset=utf-8",
+      `_headers missing Atom Content-Type for ${feedPath}`
+    );
+    assert.equal(
+      feedHeaders["Cache-Control"],
+      "public, max-age=3600",
+      `_headers missing Atom Cache-Control for ${feedPath}`
+    );
+  }
+
   const redirectsRaw = read("_redirects");
   assert.ok(
     redirectsRaw.includes("/cv https://files.rubenhiguita.dev/cv-ruben-higuita.pdf 302"),
     "_redirects missing /cv 302 redirect to R2 custom domain"
+  );
+  assert.ok(
+    redirectsRaw.includes("/aegis https://github.com/higrub89/aegis-critical-systems 302"),
+    "_redirects missing /aegis redirect"
+  );
+  assert.ok(
+    redirectsRaw.includes("/cctg https://github.com/higrub89/vehicle-can-telemetry-gateway 302"),
+    "_redirects missing /cctg redirect"
   );
 });
 
@@ -171,14 +214,18 @@ test("zero third-party runtime origins, zero inline styles, clean static SVGs, a
     assert.doesNotMatch(svg, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i, `${svgPath} must not reference external URLs`);
   }
 
-  const telemetryJs = read("assets/js/telemetry.js");
-  assert.doesNotMatch(telemetryJs, /\.style\./, "telemetry.js must not mutate inline styles");
-
-  const labViewerJs = read("assets/js/lab-viewer.js");
-  assert.doesNotMatch(labViewerJs, /\.style\./, "lab-viewer.js must not mutate inline styles");
+  for (const jsFile of [
+    "assets/js/telemetry.js",
+    "assets/js/lab-viewer.js",
+    "assets/js/tools.js",
+    "assets/js/status.js",
+    "assets/js/lab-wasm.js",
+  ]) {
+    assert.doesNotMatch(read(jsFile), /\.style\./, `${jsFile} must not mutate inline styles`);
+  }
 });
 
-test("strict language separation and reciprocal hreflang across landing and all 8 architecture briefs", () => {
+test("strict language separation and reciprocal hreflang across landing and all 12 architecture briefs", () => {
   const htmlEs = read("dist/index.html");
   const htmlEn = read("dist/en/index.html");
 
@@ -236,7 +283,7 @@ test("strict language separation and reciprocal hreflang across landing and all 
     "Skip to main content",
   ];
 
-  const requiredInEsBriefs = [
+  const requiredInEsBriefsBase = [
     '<html lang="es">',
     "Diagrama de Arquitectura",
     "Especificaciones Técnicas",
@@ -246,11 +293,10 @@ test("strict language separation and reciprocal hreflang across landing and all 
     "Repositorio en GitHub",
     "Volver al arsenal operativo",
     "Otras Fichas de Arquitectura",
-    "CI PENDIENTE",
     'href="/cv"',
   ];
 
-  const requiredInEnBriefs = [
+  const requiredInEnBriefsBase = [
     '<html lang="en">',
     "Architecture Diagram",
     "Technical Specifications",
@@ -260,7 +306,6 @@ test("strict language separation and reciprocal hreflang across landing and all 
     "Source on GitHub",
     "Back to operational arsenal",
     "Other Architecture Briefs",
-    "CI PENDING",
     'href="/cv"',
   ];
 
@@ -271,6 +316,7 @@ test("strict language separation and reciprocal hreflang across landing and all 
     "Verificación Continua",
     "Volver al arsenal operativo",
     "CI PENDIENTE",
+    "VERIFICADO LOCAL",
   ];
 
   for (const slug of PROJECT_SLUGS) {
@@ -281,18 +327,31 @@ test("strict language separation and reciprocal hreflang across landing and all 
     const enBrief = read(`dist/en/projects/${slug}/index.html`);
     const esUrl = `https://rubenhiguita.dev/proyectos/${slug}/`;
     const enUrl = `https://rubenhiguita.dev/en/projects/${slug}/`;
+    const isCiTracked = CI_TRACKED_SLUGS.includes(slug);
 
     for (const phrase of forbiddenInEsBriefs) {
       assert.ok(!esBrief.includes(phrase), `Untranslated English "${phrase}" in dist/proyectos/${slug}/index.html`);
     }
-    for (const phrase of requiredInEsBriefs) {
+    for (const phrase of requiredInEsBriefsBase) {
       assert.ok(esBrief.includes(phrase), `Missing Spanish "${phrase}" in dist/proyectos/${slug}/index.html`);
     }
-    for (const phrase of requiredInEnBriefs) {
+    for (const phrase of requiredInEnBriefsBase) {
       assert.ok(enBrief.includes(phrase), `Missing English "${phrase}" in dist/en/projects/${slug}/index.html`);
     }
     for (const phrase of forbiddenInEnBriefs) {
       assert.ok(!enBrief.includes(phrase), `Untranslated Spanish "${phrase}" in dist/en/projects/${slug}/index.html`);
+    }
+
+    if (isCiTracked) {
+      assert.ok(esBrief.includes("CI PENDIENTE"), `Missing CI PENDIENTE in ES ${slug}`);
+      assert.ok(enBrief.includes("CI PENDING"), `Missing CI PENDING in EN ${slug}`);
+    } else {
+      assert.ok(!esBrief.includes("CI PENDIENTE"), `Non-CI brief ES ${slug} must not show CI PENDIENTE`);
+      assert.ok(!enBrief.includes("CI PENDING"), `Non-CI brief EN ${slug} must not show CI PENDING`);
+      assert.ok(esBrief.includes("VERIFICADO LOCAL"), `Non-CI brief ES ${slug} missing VERIFICADO LOCAL`);
+      assert.ok(enBrief.includes("LOCAL VERIFIED"), `Non-CI brief EN ${slug} missing LOCAL VERIFIED`);
+      assert.ok(!esBrief.includes(`data-ci-repo="${slug}"`), `Non-CI brief ES ${slug} must not poll CI`);
+      assert.ok(!enBrief.includes(`data-ci-repo="${slug}"`), `Non-CI brief EN ${slug} must not poll CI`);
     }
 
     for (const [label, html] of [
@@ -315,10 +374,12 @@ test("strict language separation and reciprocal hreflang across landing and all 
         html.includes(`src="/assets/images/arch-${slug}.svg"`),
         `${label} missing architecture diagram img`
       );
-      assert.ok(
-        html.includes(`data-ci-repo="${slug}"`),
-        `${label} missing live CI telemetry hook`
-      );
+      if (isCiTracked) {
+        assert.ok(
+          html.includes(`data-ci-repo="${slug}"`),
+          `${label} missing live CI telemetry hook`
+        );
+      }
     }
   }
 });
@@ -428,14 +489,27 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   for (const requiredUrl of [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
+    "https://rubenhiguita.dev/tools/",
+    "https://rubenhiguita.dev/en/tools/",
+    "https://rubenhiguita.dev/resume/",
+    "https://rubenhiguita.dev/en/resume/",
+    "https://rubenhiguita.dev/status/",
+    "https://rubenhiguita.dev/en/status/",
     "https://rubenhiguita.dev/lab/",
     "https://rubenhiguita.dev/en/lab/",
     "https://rubenhiguita.dev/lab/casa-cali/",
     "https://rubenhiguita.dev/en/lab/casa-cali/",
     "https://rubenhiguita.dev/lab/blueprint/",
     "https://rubenhiguita.dev/en/lab/blueprint/",
+    "https://rubenhiguita.dev/lab/wasm-can/",
+    "https://rubenhiguita.dev/en/lab/wasm-can/",
     "https://rubenhiguita.dev/notes/",
     "https://rubenhiguita.dev/en/notes/",
+    "https://rubenhiguita.dev/notes/feed.xml",
+    "https://rubenhiguita.dev/en/notes/feed.xml",
+    "https://rubenhiguita.dev/api/whoami",
+    "https://rubenhiguita.dev/api/notes",
+    "https://rubenhiguita.dev/api/status",
     "https://rubenhiguita.dev/cv",
     "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
@@ -445,23 +519,31 @@ test("llms.txt uses standard Markdown link syntax and lists all briefs and CV", 
   }
 });
 
-test("sitemap.xml contains all 18 canonical URLs with reciprocal hreflang", () => {
+test("sitemap.xml contains all 30 canonical URLs with reciprocal hreflang", () => {
   const rootSitemap = read("sitemap.xml");
   const distSitemap = read("dist/sitemap.xml");
   assert.equal(distSitemap, rootSitemap, "dist/sitemap.xml drifted from root sitemap.xml");
 
   const locMatches = [...distSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 18, `Expected 18 URLs in sitemap.xml, found ${locMatches.length}`);
+  assert.equal(locMatches.length, 30, `Expected 30 URLs in sitemap.xml, found ${locMatches.length}`);
 
   const expectedUrls = [
     "https://rubenhiguita.dev/",
     "https://rubenhiguita.dev/en/",
+    "https://rubenhiguita.dev/tools/",
+    "https://rubenhiguita.dev/en/tools/",
+    "https://rubenhiguita.dev/resume/",
+    "https://rubenhiguita.dev/en/resume/",
+    "https://rubenhiguita.dev/status/",
+    "https://rubenhiguita.dev/en/status/",
     "https://rubenhiguita.dev/lab/",
     "https://rubenhiguita.dev/en/lab/",
     "https://rubenhiguita.dev/lab/casa-cali/",
     "https://rubenhiguita.dev/en/lab/casa-cali/",
     "https://rubenhiguita.dev/lab/blueprint/",
     "https://rubenhiguita.dev/en/lab/blueprint/",
+    "https://rubenhiguita.dev/lab/wasm-can/",
+    "https://rubenhiguita.dev/en/lab/wasm-can/",
     "https://rubenhiguita.dev/notes/",
     "https://rubenhiguita.dev/en/notes/",
     ...PROJECT_SLUGS.map((slug) => `https://rubenhiguita.dev/proyectos/${slug}/`),
@@ -480,17 +562,21 @@ test("sitemap.xml contains all 18 canonical URLs with reciprocal hreflang", () =
     assert.ok(distSitemap.includes(`hreflang="x-default" href="${esUrl}"`));
   }
   for (const [esPath, enPath] of [
+    ["/tools/", "/en/tools/"],
+    ["/resume/", "/en/resume/"],
+    ["/status/", "/en/status/"],
     ["/lab/", "/en/lab/"],
     ["/lab/casa-cali/", "/en/lab/casa-cali/"],
     ["/lab/blueprint/", "/en/lab/blueprint/"],
+    ["/lab/wasm-can/", "/en/lab/wasm-can/"],
     ["/notes/", "/en/notes/"],
   ]) {
     assert.ok(distSitemap.includes(`hreflang="es" href="https://rubenhiguita.dev${esPath}"`));
     assert.ok(distSitemap.includes(`hreflang="en" href="https://rubenhiguita.dev${enPath}"`));
     assert.ok(distSitemap.includes(`hreflang="x-default" href="https://rubenhiguita.dev${esPath}"`));
   }
-  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-26<\/lastmod>/);
-  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/casa-cali\/<\/loc>\s*<lastmod>2026-12-26<\/lastmod>/);
+  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  assert.match(distSitemap, /<loc>https:\/\/rubenhiguita\.dev\/lab\/wasm-can\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
 });
 
 test("accessibility landmarks, structured data, manifest, and payload budget", () => {
@@ -498,7 +584,9 @@ test("accessibility landmarks, structured data, manifest, and payload budget", (
     const html = read(htmlFile);
     assert.ok(html.includes('<main id="main">'), `${htmlFile} missing <main id="main">`);
     assert.ok(html.includes('class="skip-link"'), `${htmlFile} missing skip link`);
-    assert.ok(html.includes('aria-live="polite"'), `${htmlFile} missing aria-live on CI badges`);
+    if (!htmlFile.includes("/cctg/")) {
+      assert.ok(html.includes('aria-live="polite"'), `${htmlFile} missing aria-live on CI badges`);
+    }
 
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(ldMatch?.[1], `${htmlFile} missing JSON-LD`);
@@ -566,8 +654,14 @@ test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal 
     ["ES notes", notesEs],
     ["EN notes", notesEn],
   ]) {
+    const feedPath = label === "ES notes" ? "/notes/feed.xml" : "/en/notes/feed.xml";
     assert.ok(html.includes(`href="${cssMatch[1]}"`), `${label} missing exact CSS version`);
     assert.ok(html.includes('<main id="main">'), `${label} missing <main id="main">`);
+    assert.ok(
+      html.includes(`type="application/atom+xml"`),
+      `${label} missing Atom feed alternate link`
+    );
+    assert.ok(html.includes(`href="${feedPath}"`), `${label} missing link to ${feedPath}`);
     assert.ok(
       html.includes('<link rel="alternate" hreflang="es" href="https://rubenhiguita.dev/notes/">'),
       `${label} missing hreflang="es"`
@@ -696,4 +790,57 @@ test("premium visual showcase, dedicated 3D space pages, interactive controls, a
     manifest.assets && typeof manifest.assets === "object" && Object.keys(manifest.assets).length > 0,
     "media-manifest assets must be a non-empty object"
   );
+
+  // 3rd Lab catalog card (AEGIS CAN-FD Wasm)
+  assert.ok(read("dist/lab/index.html").includes('href="/lab/wasm-can/"'), "ES lab index missing wasm-can card");
+  assert.ok(read("dist/en/lab/index.html").includes('href="/en/lab/wasm-can/"'), "EN lab index missing wasm-can card");
+});
+
+test("Atom feeds, zero-JS resume pages, tools, status, and AEGIS WASM binary invariants", () => {
+  const manifest = JSON.parse(read("content/vault-notes.json"));
+  for (const [label, path, selfUrl] of [
+    ["ES Atom feed", "dist/notes/feed.xml", "https://rubenhiguita.dev/notes/feed.xml"],
+    ["EN Atom feed", "dist/en/notes/feed.xml", "https://rubenhiguita.dev/en/notes/feed.xml"],
+  ]) {
+    const xml = read(path);
+    assert.ok(xml.includes('xmlns="http://www.w3.org/2005/Atom"'), `${label} missing Atom namespace`);
+    assert.ok(xml.includes(`<id>${selfUrl}</id>`), `${label} missing self id`);
+    for (const note of manifest.notes) {
+      assert.ok(xml.includes(note.title), `${label} missing note ${note.title}`);
+    }
+  }
+
+  for (const resumeFile of RESUME_HTML) {
+    const html = read(resumeFile);
+    assert.ok(html.includes('<main id="main"'), `${resumeFile} missing <main id="main">`);
+    assert.doesNotMatch(html, /<script[\s>]/i, `${resumeFile} must remain zero-JS`);
+    assert.match(html, /\/assets\/css\/resume\.css\?v=[a-f0-9]{8}/, `${resumeFile} missing hashed resume.css`);
+  }
+
+  for (const toolsFile of TOOLS_HTML) {
+    const html = read(toolsFile);
+    assert.ok(html.includes('<main id="main">'), `${toolsFile} missing <main id="main">`);
+    assert.match(html, /\/assets\/css\/tools\.css\?v=[a-f0-9]{8}/, `${toolsFile} missing hashed tools.css`);
+    assert.match(html, /\/assets\/js\/tools\.js\?v=[a-f0-9]{8}/, `${toolsFile} missing hashed tools.js`);
+  }
+  assert.ok(existsSync(resolve(ROOT, "dist/assets/js/tools-core.mjs")), "dist missing tools-core.mjs");
+
+  for (const statusFile of STATUS_HTML) {
+    const html = read(statusFile);
+    assert.ok(html.includes('<main id="main">'), `${statusFile} missing <main id="main">`);
+    assert.match(html, /\/assets\/css\/status\.css\?v=[a-f0-9]{8}/, `${statusFile} missing hashed status.css`);
+    assert.match(html, /\/assets\/js\/status\.js\?v=[a-f0-9]{8}/, `${statusFile} missing hashed status.js`);
+  }
+
+  const wasmPath = resolve(ROOT, "dist/assets/wasm/aegis-can.wasm");
+  assert.ok(existsSync(wasmPath), "dist missing aegis-can.wasm");
+  const wasmBytes = readFileSync(wasmPath);
+  assert.equal(wasmBytes.readUInt32LE(0), 0x6d736100, "aegis-can.wasm magic header must be \\0asm (0x6d736100 LE)");
+
+  for (const wasmHtmlPath of ["dist/lab/wasm-can/index.html", "dist/en/lab/wasm-can/index.html"]) {
+    const html = read(wasmHtmlPath);
+    assert.match(html, /\/assets\/css\/lab-wasm\.css\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed lab-wasm.css`);
+    assert.match(html, /\/assets\/js\/lab-wasm\.js\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed lab-wasm.js`);
+    assert.match(html, /\/assets\/wasm\/aegis-can\.wasm\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed aegis-can.wasm`);
+  }
 });

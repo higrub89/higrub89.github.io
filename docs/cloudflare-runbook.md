@@ -93,11 +93,13 @@ La configuración perimetral de Fase A y la plantilla opt-in de R2 (Fase B) est�
 
 - **Archivos gestionados**:
   - `versions.tf`: restricciones de OpenTofu/provider y plantilla opcional de estado remoto en R2 (S3-compatible).
-  - `variables.tf`: `cloudflare_account_id`, `cloudflare_zone_id`, `email_routing_destination` (todos `sensitive = true`, sin valores por defecto ni literales en Git), `domain` (`rubenhiguita.dev`) y `enable_r2_files` (`false` por defecto).
+  - `variables.tf`: `cloudflare_account_id`, `cloudflare_zone_id`, `email_routing_destination` (todos `sensitive = true`, sin valores por defecto ni literales en Git), `domain` (`rubenhiguita.dev`), `enable_r2_files`, `enable_status_kv` y `enable_telemetry_d1` (todos `false` por defecto).
   - `dns.tf`: `www` `AAAA 100::` (`proxied`), registros `CAA` en `@` (`issue` e `issuewild` para `letsencrypt.org` y `pki.goog`) y `_dmarc` `TXT` estricto. Los registros `MX`/`SPF`/`DKIM` gestionados automáticamente por Cloudflare Email Routing quedan excluidos para evitar colisiones con la API (error `1046`).
   - `rules.tf`: `cloudflare_ruleset` para redirect dinámico `www` → apex (`301`), 3 reglas WAF custom (3/5 Free Tier) y 1 regla Rate Limiting `/api/*` (`30 req / 10s`, 1/1 Free Tier).
   - `email_routing.tf`: reglas `forward` para `contact@`, `ruben@` y `security@rubenhiguita.dev` hacia `var.email_routing_destination`, más catch-all `drop` (`enabled = false`).
   - `r2.tf`: `cloudflare_r2_bucket` (`rubenhiguita-files`, `location = "WEUR"`) y `cloudflare_r2_custom_domain` (`files.rubenhiguita.dev`, `min_tls = "1.3"`), condicionados a `count = var.enable_r2_files ? 1 : 0`.
+  - `kv.tf`: `cloudflare_workers_kv_namespace` (`rubenhiguita-status`) y output `status_kv_namespace_id` para historial de `/api/status`, condicionado a `count = var.enable_status_kv ? 1 : 0`.
+  - `d1.tf`: `cloudflare_d1_database` (`rubenhiguita-telemetry`, `primary_location_hint = "weur"`, `read_replication.mode = "disabled"`) para el Worker aislado `telemetry.rubenhiguita.dev`, condicionado a `count = var.enable_telemetry_d1 ? 1 : 0`.
   - `imports.tf`: plantillas de importación brownfield con sintaxis v5 para adoptar los recursos vivos sin recrearlos ni introducir IDs en Git.
 - **Validación automática en CI (`.github/workflows/infra-plan.yml`)**:
   - Se dispara en Pull Requests que toquen `infra/**` o `.github/workflows/infra-plan.yml` y en `workflow_dispatch`.
@@ -116,8 +118,10 @@ Todo el stack de `rubenhiguita.dev` **debe mantenerse siempre dentro de las cuot
 | :--- | :--- | :--- |
 | **R2 Storage (`Standard`)** | **`10 GB-month / mes`** | Solo clase `Standard` (**prohibido `InfrequentAccess`**, que cobra recuperación `$0.01/GB` y permanencia mínima 30 días). Uso actual: `< 100 KB` (`< 0.001%`). |
 | **R2 Operaciones Clase A** *(escrituras/listados)* | **`1.000.000 / mes`** | Subidas únicamente manuales/CI al actualizar el CV o artefactos; cero bucles ni listados automáticos. |
-| **R2 Operaciones Clase B** *(lecturas)* | **`10.000.000 / mes`** | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en cada objeto + dominio `r2.dev` desactivado (`enabled: false`). |
+| **R2 Operaciones Clase B** *(lecturas)* | **`10.000.000 / mes`** | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en cada objeto + dominio `r2.dev` desactivado (`enabled: false`). El Cron de estado añade `~2.880` checks `HEAD`/mes (`~0,03%`). |
 | **R2 Egress (ancho de banda saliente)** | **Gratis ilimitado** | `0 €` independientemente del volumen servido. |
+| **Workers KV (`rubenhiguita-status`, opt-in)** | **`1.000` writes/día · `100.000` reads/día · `1 GB`** | Cron `*/15 * * * *` = **`96 writes/día`** (`9,6%` del límite). **0 writes** en peticiones de usuario. |
+| **D1 (`rubenhiguita-telemetry`, opt-in)** | **`5 GB` storage · `5M` reads/día · `100K` writes/día** | `read_replication.mode = "disabled"`; aislado en `telemetry.rubenhiguita.dev` (`workers/telemetry/`). |
 | **WAF / Rate Limit / DNS / Email Routing** | `3/5` WAF, `1/1` Rate Limit | Sin add-ons de pago, sin Web Analytics JS, sin Queues/Hyperdrive de pago. |
 
 > **Recomendación operativa**: configurar en *Cloudflare Dashboard → Manage Account → Notifications* una alerta de **Usage Based Billing** en umbral bajo (p. ej. `$0.01` o `$1`) para recibir aviso inmediato si algún día el consumo se acercara a la cuota gratuita.
@@ -149,7 +153,36 @@ Todo el stack de `rubenhiguita.dev` **debe mantenerse siempre dentro de las cuot
 
 ---
 
-## 8. Verificación Externa Post-Deploy
+## 8. Capacidades Edge Free Tier (`0 €`) — APIs, Feeds, Status, Wasm Lab & Telemetría Aislada
+
+### A. Edge APIs & Atom Feeds (Read-Only)
+- **APIs públicas**:
+  - `GET /api/whoami` y `GET /ip`: diagnóstico de red/egress en el edge (IP cliente, metadatos Cloudflare).
+  - `GET /api/notes`: índice JSON de notas técnicas.
+  - `GET /api/status`: estado actual e historial de checks leído desde KV (**0 writes** en tráfico de usuario).
+- **Atom Feeds**:
+  - `/notes/feed.xml` (ES) y `/en/notes/feed.xml` (EN).
+
+### B. Status Page + KV Cron Trigger
+- **Frecuencia**: `*/15 * * * *` (`96` ejecuciones/día).
+- **Consumo Workers KV**: `96 writes/día` (**`9,6%`** del límite Free Tier de `1.000 writes/día`); `0` escrituras disparadas por peticiones HTTP externas.
+- **Consumo R2 asociado**: `~2.880` comprobaciones `HEAD` (Clase B) al mes frente a `10.000.000` gratuitas (`~0,03%`).
+- **Infraestructura**: namespace `rubenhiguita-status` (`infra/cloudflare/kv.tf`, `enable_status_kv = false` por defecto).
+
+### C. WebAssembly Systems Lab (`/lab/wasm-can/`)
+- **Módulo**: Rust `no_std` compilado a WebAssembly con huella `< 8 KiB`.
+- **Seguridad**: reutiliza la política existente `LAB_CONTENT_SECURITY_POLICY` en `src/headers.ts` / `src/worker.ts` sin relajar la CSP estricta del resto del sitio.
+
+### D. Worker de Telemetría Aislado Opcional (`workers/telemetry/`)
+- **Hostname dedicado**: `telemetry.rubenhiguita.dev` (totalmente separado del apex `rubenhiguita.dev`, que permanece **estrictamente read-only** bajo **WAF Rule #2**).
+- **Base de datos**: D1 `rubenhiguita-telemetry` (`5 GB` Free Tier, `infra/cloudflare/d1.tf`, `enable_telemetry_d1 = false` por defecto).
+- **Endpoints** (ver [`workers/telemetry/README.md`](../workers/telemetry/README.md)):
+  - `POST /ingest`: cuerpo máximo `16 KiB`, validación estricta JSON, inserciones parametrizadas en D1, autenticado con `X-Aegis-Timestamp` (ventana anti-replay **`±60 s`**) y `X-Aegis-Signature` (**HMAC-SHA256** sobre `<ts>.<rawBody>`, secreto `AEGIS_INGEST_SECRET` vía `wrangler secret put`).
+  - `GET` / `HEAD /summary`: resumen agregado público read-only (`Cache-Control: public, max-age=60`).
+
+---
+
+## 9. Verificación Externa Post-Deploy
 
 ```bash
 # 1. CLI Dossier (sin cabecera Link) y HTML (con Link Early Hints y sin X-Robots-Tag)
@@ -159,7 +192,18 @@ curl -sI -A "Mozilla/5.0" https://rubenhiguita.dev/ | grep -iE "^http/|^link:|^x
 # 2. Telemetría CI en vivo
 curl -s https://rubenhiguita.dev/api/ci | python3 -m json.tool
 
-# 3. WAF Custom Rules (esperado: 403 en probes, 200 en /.well-known/security.txt)
+# 3. Nuevas Edge APIs, Atom feeds y Wasm Systems Lab
+curl -s -o /dev/null -w "api/whoami    -> %{http_code}\n" https://rubenhiguita.dev/api/whoami
+curl -s -o /dev/null -w "ip            -> %{http_code}\n" https://rubenhiguita.dev/ip
+curl -s -o /dev/null -w "api/notes     -> %{http_code}\n" https://rubenhiguita.dev/api/notes
+curl -s -o /dev/null -w "api/status    -> %{http_code}\n" https://rubenhiguita.dev/api/status
+curl -s -o /dev/null -w "feed-es       -> %{http_code}\n" https://rubenhiguita.dev/notes/feed.xml
+curl -s -o /dev/null -w "feed-en       -> %{http_code}\n" https://rubenhiguita.dev/en/notes/feed.xml
+curl -sI https://rubenhiguita.dev/lab/wasm-can/ | grep -iE "^http/|^content-security-policy:"
+# (Opcional, solo si workers/telemetry está desplegado)
+curl -s -o /dev/null -w "telemetry     -> %{http_code}\n" https://telemetry.rubenhiguita.dev/summary
+
+# 4. WAF Custom Rules (esperado: 403 en probes, 200 en /.well-known/security.txt)
 curl -s -o /dev/null -w "wp-login   -> %{http_code}\n" https://rubenhiguita.dev/wp-login.php
 curl -s -o /dev/null -w ".env       -> %{http_code}\n" https://rubenhiguita.dev/.env
 curl -s -o /dev/null -w ".git/HEAD  -> %{http_code}\n" https://rubenhiguita.dev/.git/HEAD
@@ -167,10 +211,10 @@ curl -s -o /dev/null -w "POST /     -> %{http_code}\n" -X POST https://rubenhigu
 curl -s -o /dev/null -w "traversal  -> %{http_code}\n" --path-as-is "https://rubenhiguita.dev/../etc/passwd"
 curl -s -o /dev/null -w "well-known -> %{http_code}\n" https://rubenhiguita.dev/.well-known/security.txt
 
-# 4. Rate Limiting en /api/* (30 req / 10s -> últimos deben responder 429)
+# 5. Rate Limiting en /api/* (30 req / 10s -> últimos deben responder 429)
 seq 1 35 | xargs -P 10 -I{} curl -s -o /dev/null -w "%{http_code}\n" https://rubenhiguita.dev/api/nonexistent | sort | uniq -c
 
-# 5. DNSSEC, CAA y DMARC
+# 6. DNSSEC, CAA y DMARC
 dig +short rubenhiguita.dev DS @1.1.1.1
 dig +short rubenhiguita.dev CAA @1.1.1.1
 dig +short _dmarc.rubenhiguita.dev TXT @1.1.1.1

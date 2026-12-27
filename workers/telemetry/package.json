@@ -1,0 +1,12 @@
+{
+  "name": "rubenhiguita-telemetry-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated optional telemetry ingestion and read-only summary Worker for telemetry.rubenhiguita.dev",
+  "scripts": {
+    "test": "node --test test/telemetry.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "deploy:dry": "wrangler deploy --dry-run"
+  }
+}

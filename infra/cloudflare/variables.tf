@@ -69,3 +69,15 @@ variable "r2_files_location" {
     error_message = "r2_files_location must be one of WEUR, EEUR, WNAM, ENAM, APAC, or OC."
   }
 }
+
+variable "enable_status_kv" {
+  description = "Provision or manage the Cloudflare Workers KV namespace for /api/status history (kv.tf). Cron trigger (*/15 * * * *) performs 96 writes/day (~9.6% of Free Tier 1,000 writes/day limit). Keep false until ready to provision or import."
+  type        = bool
+  default     = false
+}
+
+variable "enable_telemetry_d1" {
+  description = "Provision or manage the optional Cloudflare D1 database for the isolated telemetry.rubenhiguita.dev Worker (d1.tf). Keeps the apex domain strictly read-only. Keep false until ready to provision or import."
+  type        = bool
+  default     = false
+}

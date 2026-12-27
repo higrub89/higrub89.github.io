@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img">
+  <defs>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c5a880"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" fill="#070807"/>
+  <rect x="12" y="12" width="936" height="416" fill="none" stroke="#c5a880" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="12" y1="50" x2="948" y2="50" stroke="#c5a880" stroke-opacity="0.22" stroke-width="1"/>
+  <line x1="12" y1="50" x2="180" y2="50" stroke="#c5a880" stroke-width="1.5"/>
+
+  <text x="28" y="36" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.6">AEGIS // C17 · C++23 · RUST no_std · JAVA 21 · DO-178C / S1000D</text>
+  <circle cx="912" cy="31" r="4" fill="#4ade80"/>
+  <text x="898" y="35" text-anchor="end" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">PREEMPT_RT 1 kHz</text>
+
+  <!-- 02: HIL HV-BMS Simulator -->
+  <rect x="28" y="72" width="180" height="214" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.42" stroke-width="1"/>
+  <rect x="28" y="72" width="180" height="28" fill="#1b2119"/>
+  <text x="118" y="90" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.0">02 · HIL HV-BMS</text>
+  <text x="118" y="116" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">C++23 · Plant Twin</text>
+  <text x="40" y="140" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Voltage sag &amp; dT/dt</text>
+  <text x="40" y="157" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Contactor dynamics</text>
+  <rect x="40" y="172" width="156" height="44" rx="2" fill="#0b0d0b" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="118" y="190" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">O(1) 2D Safety FSM</text>
+  <text x="118" y="206" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">SAFE_STATE &lt; 500 us</text>
+  <line x1="40" y1="230" x2="196" y2="230" stroke="#c5a880" stroke-opacity="0.18"/>
+  <text x="40" y="249" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">MIL-STD-882E Faults</text>
+  <text x="40" y="266" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">OC · EMI · Auth Flip</text>
+
+  <!-- 01: Hybrid CAN Gateway -->
+  <rect x="250" y="72" width="218" height="214" rx="2" fill="#101210" stroke="#c5a880" stroke-width="1.4"/>
+  <rect x="250" y="72" width="218" height="28" fill="#242c22"/>
+  <text x="359" y="90" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" letter-spacing="1.0">01 · CAN GATEWAY</text>
+  <text x="359" y="114" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">C17 + Rust no_std · SCHED_FIFO</text>
+  <rect x="264" y="124" width="190" height="40" rx="2" fill="#0b0d0b" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="359" y="141" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">SocketCAN CAN_RAW_FILTER</text>
+  <text x="359" y="156" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">mlockall() · CPU Pin · 128B ABI</text>
+  <rect x="264" y="174" width="190" height="48" rx="2" fill="#0b0d0b" stroke="#4ade80" stroke-opacity="0.5"/>
+  <text x="359" y="191" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Rust no_std HMAC-SHA256</text>
+  <text x="359" y="206" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">RFC 4231 · Zero Heap</text>
+  <text x="359" y="218" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2">#![forbid(unsafe_code)]</text>
+  <rect x="264" y="232" width="190" height="40" rx="2" fill="#0b0d0b" stroke="#c5a880" stroke-opacity="0.35"/>
+  <text x="359" y="249" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">DO-326A Anti-Replay Gate</text>
+  <text x="359" y="264" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Monotonic Seq · DTC-0x106</text>
+
+  <!-- Vertical POSIX SHM Bus -->
+  <rect x="486" y="72" width="22" height="214" rx="2" fill="#162218" stroke="#4ade80" stroke-opacity="0.5"/>
+  <text x="497" y="179" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" letter-spacing="1.2" transform="rotate(-90 497 179)">POSIX SHM · 192B SEQLOCK</text>
+
+  <!-- 03: Lock-Free HUMS -->
+  <rect x="528" y="72" width="192" height="100" rx="2" fill="#101210" stroke="#4ade80" stroke-opacity="0.5"/>
+  <rect x="528" y="72" width="192" height="25" fill="#162218"/>
+  <text x="624" y="88" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.9">03 · LOCK-FREE HUMS</text>
+  <text x="540" y="114" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">C++23 · SPSC alignas(64)</text>
+  <text x="540" y="131" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Q15 Fixed-Point EKF</text>
+  <text x="540" y="148" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">--wrap=malloc -&gt; SIGABRT</text>
+  <text x="540" y="163" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">DTC-0x302 · p99 = 59 ns</text>
+
+  <!-- 04a: TM/TC epoll Daemon -->
+  <rect x="528" y="186" width="192" height="100" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.42"/>
+  <rect x="528" y="186" width="192" height="25" fill="#1b2119"/>
+  <text x="624" y="202" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.9">04 · TM/TC DAEMON</text>
+  <text x="540" y="228" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">C17 epoll Non-Blocking</text>
+  <text x="540" y="245" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">SSE4.2 Castagnoli CRC-32C</text>
+  <text x="540" y="262" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">32B Binary Wire Frame</text>
+  <text x="540" y="277" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TC_SAFE_STATE / TC_RESET</text>
+
+  <!-- 04b: Tactical GCS (Java 21 + SQLite) -->
+  <rect x="752" y="116" width="178" height="170" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.5"/>
+  <rect x="752" y="116" width="178" height="26" fill="#242c22"/>
+  <text x="841" y="133" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="bold" letter-spacing="0.9">04 · TACTICAL GCS</text>
+  <text x="841" y="159" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Java 21 LTS Console</text>
+  <text x="764" y="180" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Virtual Threads</text>
+  <text x="764" y="196" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Record DTO / DAO</text>
+  <rect x="764" y="210" width="154" height="36" rx="2" fill="#0b0d0b" stroke="#4ade80" stroke-opacity="0.4"/>
+  <text x="841" y="226" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">SQLite ACID Store</text>
+  <text x="841" y="239" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5">Telemetry &amp; DTC Audit</text>
+  <text x="841" y="269" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">Auto-Trip · TM_ACK</text>
+
+  <!-- 05: Traceability & S1000D Verification Bar -->
+  <rect x="28" y="308" width="902" height="54" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.45"/>
+  <rect x="28" y="308" width="212" height="54" rx="2" fill="#1b2119"/>
+  <text x="134" y="331" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="bold" letter-spacing="0.9">05 · TRACE S1000D CLI</text>
+  <text x="134" y="348" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Rust · Zero External Deps</text>
+  <text x="585" y="331" text-anchor="middle" fill="#f0f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">DO-178C DAL-A/B YAML  -&gt;  @req/@fault/@hazard AST SHA-256  -&gt;  trace.lock  -&gt;  S1000D 5.0 XML</text>
+  <text x="585" y="349" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">21/21 Requirements Verified  ·  27 Symbol Links  ·  5/5 XSD &amp; BREX Fault Isolation Modules</text>
+
+  <!-- Primary Data Flow Arrows -->
+  <line x1="208" y1="179" x2="246" y2="179" stroke="#c5a880" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+  <text x="229" y="160" text-anchor="middle" fill="#c5a880" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2">CAN-FD</text>
+  <text x="229" y="170" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8">1 kHz</text>
+
+  <line x1="468" y1="150" x2="484" y2="150" stroke="#4ade80" stroke-width="1.4" marker-end="url(#arrow-green)"/>
+  <line x1="508" y1="122" x2="524" y2="122" stroke="#4ade80" stroke-width="1.4" marker-end="url(#arrow-green)"/>
+  <line x1="508" y1="236" x2="524" y2="236" stroke="#4ade80" stroke-width="1.4" marker-end="url(#arrow-green)"/>
+  <line x1="528" y1="262" x2="510" y2="262" stroke="#c5a880" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+  <line x1="486" y1="262" x2="470" y2="262" stroke="#c5a880" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+
+  <!-- HUMS DTC feedback to TM/TC -->
+  <line x1="624" y1="172" x2="624" y2="184" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arrow-green)"/>
+
+  <!-- TM/TC <-> Java 21 GCS -->
+  <line x1="720" y1="224" x2="748" y2="224" stroke="#c5a880" stroke-width="1.4" marker-end="url(#arrow-gold)"/>
+  <line x1="752" y1="252" x2="722" y2="252" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-green)"/>
+
+  <!-- Dashed verification links from 05 bar -->
+  <line x1="118" y1="308" x2="118" y2="288" stroke="#c5a880" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow-gold)"/>
+  <line x1="359" y1="308" x2="359" y2="288" stroke="#c5a880" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow-gold)"/>
+  <line x1="624" y1="308" x2="624" y2="288" stroke="#c5a880" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow-gold)"/>
+  <line x1="841" y1="308" x2="841" y2="288" stroke="#c5a880" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow-gold)"/>
+
+  <!-- Footer Verification Bar -->
+  <rect x="28" y="376" width="902" height="36" rx="2" fill="#101210" stroke="#c5a880" stroke-opacity="0.22"/>
+  <text x="479" y="398" text-anchor="middle" fill="#9aa29a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.7">CI AUDIT: CTest 7/7  ·  Rust 12/12  ·  Valgrind 0 / 0  ·  ASan / UBSan / TSan  ·  gcov 80.4% Lines  ·  nm -u 0 Panic</text>
+</svg>

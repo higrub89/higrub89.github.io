@@ -26,9 +26,10 @@ export function renderLabIndexPage(lab, site, assets) {
       const metrics = space.metrics
         .map((m) => `<span class="spec">${escapeHtml(m)}</span>`)
         .join("");
+      const posterUrl = space.posterSrc ? space.posterSrc : resolveMediaUrl(space.poster);
       return `<article class="space-card">
 <a class="space-card-media" href="${escapeHtml(space.href)}">
-<img src="${escapeHtml(resolveMediaUrl(space.poster))}" alt="${escapeHtml(space.posterAlt)}" width="960" height="540" loading="eager" decoding="async">
+<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(space.posterAlt)}" width="960" height="540" loading="eager" decoding="async">
 </a>
 <div class="space-card-body">
 <span class="brief-badge mono">${escapeHtml(space.badge)}</span>

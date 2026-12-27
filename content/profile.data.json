@@ -1,0 +1,382 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "origin": "https://rubenhiguita.dev",
+  "updated": "2026-12-27",
+  "basics": {
+    "name": "Rubén Darío Higuita Rubio",
+    "shortName": "Rubén Darío Higuita",
+    "email": "contact@rubenhiguita.dev",
+    "url": {
+      "es": "https://rubenhiguita.dev/",
+      "en": "https://rubenhiguita.dev/en/"
+    },
+    "resumeUrl": {
+      "es": "https://rubenhiguita.dev/resume/",
+      "en": "https://rubenhiguita.dev/en/resume/"
+    },
+    "label": {
+      "es": "Ingeniero de Sistemas · Software de Bajo Nivel y Embebido",
+      "en": "Systems Engineer · Low-Level & Embedded Software"
+    },
+    "summary": {
+      "es": "Ingeniero de Sistemas especializado en C/C++ de bajo nivel, primitivas del kernel POSIX, gestión determinista de memoria y software embebido. Combino más de una década de experiencia en diagnóstico electromecánico de alto rendimiento, redes CAN-Bus y calibración de ECUs con documentación y validación técnica de sistemas para el sector defensa en Grupo Sonovision (ILS).",
+      "en": "Systems Engineer specializing in low-level C/C++, POSIX kernel primitives, deterministic memory management, and embedded software. I combine over a decade of high-performance electromechanical diagnostics, CAN-Bus telemetry, and ECU calibration with defense technical documentation and systems validation at Sonovision Group (ILS)."
+    },
+    "location": {
+      "city": "Madrid",
+      "countryCode": "ES",
+      "display": {
+        "es": "Madrid, España",
+        "en": "Madrid, Spain"
+      }
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "higrub89",
+        "url": "https://github.com/higrub89"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "rubenhiguita",
+        "url": "https://www.linkedin.com/in/rubenhiguita"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "id": "sonovision",
+      "organization": "Sonovision Ingenieros España S.A.U. (Grupo Sonovision · ILS)",
+      "organizationEn": "Sonovision Group (ILS — Integrated Logistic Support)",
+      "role": {
+        "es": "Autor Técnico y Validación Técnica de Sistemas (Sector Defensa)",
+        "en": "Technical Author & Defense Systems Validation Specialist"
+      },
+      "location": {
+        "es": "Madrid, España",
+        "en": "Madrid, Spain"
+      },
+      "period": {
+        "es": "Mayo 2026 – Actualidad",
+        "en": "May 2026 – Present"
+      },
+      "highlights": {
+        "es": [
+          "Redacción y estructuración de documentación técnica bajo normativas militares y aeroespaciales (S1000D, MIL-STD, XML) para vehículos y plataformas tácticas de defensa (VPTL, VMTT, remolques Zamarbú y VEMPAR).",
+          "Gestión y extracción de datos en el sistema logístico del Ejército (SIGLE) para garantizar la trazabilidad del Apoyo Logístico Integrado (ILS).",
+          "Interpretación de esquemas eléctricos y redes vehiculares CAN-Bus para documentar procedimientos de diagnóstico bajo especificación OEM.",
+          "Validación técnica de especificaciones y resolución de discrepancias de configuración en coordinación directa con ingeniería de sistemas."
+        ],
+        "en": [
+          "Author and structure defense and aerospace technical publications under S1000D, MIL-STD, and XML standards for tactical military platforms (VPTL, VMTT, Zamarbú trailers, and VEMPAR).",
+          "Query and maintain logistics traceability data in the Spanish Army SIGLE platform supporting Integrated Logistic Support (ILS) workflows.",
+          "Interpret electrical schematics and vehicular CAN-Bus networks to produce OEM-compliant diagnostic and maintenance procedures.",
+          "Perform technical specification validation and configuration discrepancy resolution alongside systems engineering teams."
+        ]
+      }
+    },
+    {
+      "id": "gt-wagen",
+      "organization": "GT Wagen S.L.",
+      "role": {
+        "es": "Mecánico 1ª Oficial · Diagnóstico Electromecánico y Alta Tensión",
+        "en": "Senior Electromechanical & High-Voltage Diagnostics Technician"
+      },
+      "location": {
+        "es": "Madrid, España",
+        "en": "Madrid, Spain"
+      },
+      "period": {
+        "es": "Mayo 2024 – Junio 2025",
+        "en": "May 2024 – June 2025"
+      },
+      "highlights": {
+        "es": [
+          "Diagnóstico y mantenimiento preventivo/correctivo de sistemas críticos bajo tolerancias de fabricación milimétricas.",
+          "Calibración de unidades de control electrónico (ECU) y ajuste de parámetros de inyección electrónica.",
+          "Mantenimiento y diagnóstico de sistemas de propulsión eléctrica de alta tensión (certificación oficial CAYAGO AG para unidades SEABOB F5/F9)."
+        ],
+        "en": [
+          "Preventive and corrective diagnostics of mission-critical electromechanical assemblies under tight OEM manufacturing tolerances.",
+          "Electronic control unit (ECU) calibration and parameter tuning for electronic fuel-injection systems.",
+          "Diagnostics and servicing of high-voltage electric propulsion systems (CAYAGO AG factory certification for SEABOB F5/F9 units)."
+        ]
+      }
+    },
+    {
+      "id": "garcimotos",
+      "organization": "Garcimotos",
+      "role": {
+        "es": "Mecánico 1ª Oficial · Sistemas de Propulsión y Telemetría",
+        "en": "Senior Propulsion & Diagnostics Technician"
+      },
+      "location": {
+        "es": "Madrid, España",
+        "en": "Madrid, Spain"
+      },
+      "period": {
+        "es": "Octubre 2023 – Mayo 2024",
+        "en": "October 2023 – May 2024"
+      },
+      "highlights": {
+        "es": [
+          "Diagnóstico, mantenimiento preventivo y correctivo de motores de combustión y transmisiones de alta complejidad.",
+          "Control y calibración de utillaje de precisión y redacción de informes técnicos de fallo e intervención."
+        ],
+        "en": [
+          "Fault isolation and servicing of high-complexity combustion engines and drivetrain assemblies.",
+          "Precision tooling calibration and structured technical reporting for failure modes and corrective interventions."
+        ]
+      }
+    },
+    {
+      "id": "bimota",
+      "organization": "Bimota – Comercializador EL DANTE",
+      "role": {
+        "es": "Mecánico 1ª Oficial · Telemetría CAN-Bus y Calibración ECU",
+        "en": "Senior Diagnostics Specialist · CAN-Bus Telemetry & ECU Calibration"
+      },
+      "location": {
+        "es": "Madrid, España",
+        "en": "Madrid, Spain"
+      },
+      "period": {
+        "es": "Octubre 2020 – Mayo 2023",
+        "en": "October 2020 – May 2023"
+      },
+      "highlights": {
+        "es": [
+          "Análisis de telemetría y diagnóstico mediante interpretación de tramas en redes CAN-Bus.",
+          "Calibración de unidades de control electrónico (ECU) y optimización de mapas de gestión de motor en motocicletas de alta gama (Bimota, MV Agusta).",
+          "Más de 10 años de trayectoria acumulada en electromecánica de alto rendimiento, automoción y motociclismo de competición."
+        ],
+        "en": [
+          "Telemetry analysis and fault isolation through live CAN-Bus frame decoding.",
+          "ECU calibration and engine-management tuning for high-performance motorcycles (Bimota, MV Agusta).",
+          "Over 10 years of cumulative experience across high-performance electromechanical systems, automotive, and racing motorcycles."
+        ]
+      }
+    }
+  ],
+  "education": [
+    {
+      "institution": "42 Madrid (Fundación Telefónica / 42 Network)",
+      "area": {
+        "es": "Programación de Sistemas en C/C++, UNIX, Redes e Infraestructura (RNCP Nivel 7, en curso)",
+        "en": "Systems Programming in C/C++, UNIX Internals, Networking & Infrastructure (RNCP Level 7, in progress)"
+      }
+    },
+    {
+      "institution": "CIPFPD La Rioja",
+      "area": {
+        "es": "Desarrollo de Aplicaciones Multiplataforma (CFGS DAM, en curso)",
+        "en": "Cross-Platform Application Development (CFGS DAM, in progress)"
+      }
+    },
+    {
+      "institution": "SEPE / Comunidad de Madrid",
+      "area": {
+        "es": "Linux Profesional Avanzado, Metodologías de Ingeniería de Software y Programación con .NET",
+        "en": "Advanced Professional Linux, Software Engineering Methodologies & .NET Programming"
+      }
+    },
+    {
+      "institution": "CAYAGO AG (Alemania) · Yamaha Motors · SENA",
+      "area": {
+        "es": "Certificación de Propulsión Eléctrica de Alta Tensión (SEABOB F5/F9), Inyección Electrónica y Electromecánica",
+        "en": "High-Voltage Electric Propulsion Certification (SEABOB F5/F9), Electronic Injection & Electromechanics"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "webserv",
+      "name": "Webserv",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/webserv/",
+        "en": "https://rubenhiguita.dev/en/projects/webserv/"
+      },
+      "briefPath": {
+        "es": "/proyectos/webserv/",
+        "en": "/en/projects/webserv/"
+      },
+      "repository": "https://github.com/higrub89/webserv",
+      "badge": {
+        "es": "42 Madrid · 125/100 con bonus",
+        "en": "42 Madrid · 125/100 with bonus"
+      },
+      "description": {
+        "es": "Servidor HTTP/1.1 asíncrono y determinista en C++98 canónico con multiplexación epoll/select, parser FSM incremental, CGI RFC 3875 y cero fugas de descriptores.",
+        "en": "Asynchronous, deterministic HTTP/1.1 server in canonical C++98 with epoll/select multiplexing, incremental FSM parser, RFC 3875 CGI, and zero descriptor leaks."
+      },
+      "keywords": ["C++98", "epoll", "POSIX", "TCP/IP", "Valgrind"]
+    },
+    {
+      "id": "inception",
+      "name": "Inception",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/inception/",
+        "en": "https://rubenhiguita.dev/en/projects/inception/"
+      },
+      "briefPath": {
+        "es": "/proyectos/inception/",
+        "en": "/en/projects/inception/"
+      },
+      "repository": "https://github.com/higrub89/inception",
+      "badge": {
+        "es": "42 Madrid · 100/100",
+        "en": "42 Madrid · 100/100"
+      },
+      "description": {
+        "es": "Infraestructura contenerizada multicapa (NGINX TLSv1.2/1.3, WordPress-FPM 8.2, MariaDB 10.11) sobre Debian Bookworm en redes puente aisladas con Docker Secrets.",
+        "en": "Multi-tier containerized production infrastructure (NGINX TLSv1.2/1.3, WordPress-FPM 8.2, MariaDB 10.11) on Debian Bookworm over isolated Docker bridge networks with Docker Secrets."
+      },
+      "keywords": ["Docker", "NGINX", "TLSv1.3", "MariaDB"]
+    },
+    {
+      "id": "minishell",
+      "name": "Minishell POSIX",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/minishell/",
+        "en": "https://rubenhiguita.dev/en/projects/minishell/"
+      },
+      "briefPath": {
+        "es": "/proyectos/minishell/",
+        "en": "/en/projects/minishell/"
+      },
+      "repository": "https://github.com/higrub89/minishell",
+      "badge": {
+        "es": "C99 · POSIX.1-2017",
+        "en": "C99 · POSIX.1-2017"
+      },
+      "description": {
+        "es": "Intérprete de comandos UNIX en C con parser AST, tuberías IPC, manejo seguro de señales y gestión estricta de descriptores auditada bajo Valgrind.",
+        "en": "UNIX command interpreter in C featuring an AST parser, IPC pipes, signal-safe handling, and strict descriptor lifecycle management verified under Valgrind."
+      },
+      "keywords": ["C", "AST", "POSIX", "IPC", "Signals"]
+    },
+    {
+      "id": "philosophers",
+      "name": "Philosophers",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/philosophers/",
+        "en": "https://rubenhiguita.dev/en/projects/philosophers/"
+      },
+      "briefPath": {
+        "es": "/proyectos/philosophers/",
+        "en": "/en/projects/philosophers/"
+      },
+      "repository": "https://github.com/higrub89/philosophers",
+      "badge": {
+        "es": "C99 · POSIX pthreads",
+        "en": "C99 · POSIX pthreads"
+      },
+      "description": {
+        "es": "Simulación concurrente en C con pthreads y mutexes finos que rompe la espera circular de Coffman, verificada bajo ThreadSanitizer y Helgrind.",
+        "en": "Concurrent simulation in C with POSIX threads and fine-grained mutex locking preventing Coffman circular wait, verified deadlock-free under ThreadSanitizer and Helgrind."
+      },
+      "keywords": ["C", "pthreads", "Mutex", "ThreadSanitizer", "Helgrind"]
+    },
+    {
+      "id": "aegis",
+      "name": "AEGIS Critical Systems",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/aegis/",
+        "en": "https://rubenhiguita.dev/en/projects/aegis/"
+      },
+      "briefPath": {
+        "es": "/proyectos/aegis/",
+        "en": "/en/projects/aegis/"
+      },
+      "repository": "https://github.com/higrub89/aegis-critical-systems",
+      "badge": {
+        "es": "C17 · C++23 · Rust no_std · Java 21",
+        "en": "C17 · C++23 · Rust no_std · Java 21"
+      },
+      "description": {
+        "es": "Arquitectura determinista multilenguaje para telemetría de propulsión aeroespacial, inyección de fallos HIL y trazabilidad bidireccional DO-178C / S1000D Issue 5.0.",
+        "en": "Deterministic mixed-language platform for aerospace propulsion telemetry, Hardware-in-the-Loop (HIL) fault injection, and bidirectional DO-178C / S1000D Issue 5.0 traceability."
+      },
+      "keywords": ["C17", "C++23", "Rust no_std", "MISRA-C", "DO-178C", "S1000D"]
+    },
+    {
+      "id": "cctg",
+      "name": "CCTG — Vehicle CAN Telemetry Gateway",
+      "url": {
+        "es": "https://rubenhiguita.dev/proyectos/cctg/",
+        "en": "https://rubenhiguita.dev/en/projects/cctg/"
+      },
+      "briefPath": {
+        "es": "/proyectos/cctg/",
+        "en": "/en/projects/cctg/"
+      },
+      "repository": "https://github.com/higrub89/vehicle-can-telemetry-gateway",
+      "badge": {
+        "es": "C++ · CAN-Bus · MQTT",
+        "en": "C++ · CAN-Bus · MQTT"
+      },
+      "description": {
+        "es": "Pasarela de telemetría automotriz que conecta redes CAN-Bus (Bosch MSE 6.0) con infraestructura en la nube mediante adquisición determinista, cola acotada y cliente MQTT bajo criterios MISRA C++ y ASPICE.",
+        "en": "Automotive-grade telemetry gateway bridging vehicle CAN-Bus networks (Bosch MSE 6.0) to cloud infrastructure with deterministic acquisition, bounded queueing, and MQTT transport following MISRA C++ and ASPICE practices."
+      },
+      "keywords": ["C++", "CAN-Bus", "MQTT", "MISRA C++", "ASPICE"]
+    }
+  ],
+  "skills": [
+    {
+      "name": {
+        "es": "Sistemas Base y Estándares",
+        "en": "Core Systems & Standards"
+      },
+      "keywords": ["C99/C11/C17", "C++98/C++20/C++23", "Rust no_std", "POSIX.1-2017", "MISRA-C", "x86/ARM"]
+    },
+    {
+      "name": {
+        "es": "Concurrencia y Protocolos",
+        "en": "Concurrency & Protocols"
+      },
+      "keywords": ["pthreads", "epoll", "Non-blocking Sockets", "IPC", "TCP/IP", "TLSv1.3", "CAN-Bus", "MQTT"]
+    },
+    {
+      "name": {
+        "es": "Verificación y Herramientas",
+        "en": "Verification & Toolchain"
+      },
+      "keywords": ["Valgrind", "ASan", "TSan", "GDB", "strace", "GNU Make", "Docker", "GitHub Actions"]
+    },
+    {
+      "name": {
+        "es": "Defensa, ILS y Documentación Técnica",
+        "en": "Defense, ILS & Technical Documentation"
+      },
+      "keywords": ["S1000D", "MIL-STD", "XML", "SIGLE", "DO-178C", "ECU Calibration"]
+    }
+  ],
+  "endpoints": {
+    "ci": "https://rubenhiguita.dev/api/ci",
+    "health": "https://rubenhiguita.dev/api/health",
+    "lab": {
+      "es": "https://rubenhiguita.dev/lab/",
+      "en": "https://rubenhiguita.dev/en/lab/"
+    },
+    "casaCali": {
+      "es": "https://rubenhiguita.dev/lab/casa-cali/",
+      "en": "https://rubenhiguita.dev/en/lab/casa-cali/"
+    },
+    "blueprint": {
+      "es": "https://rubenhiguita.dev/lab/blueprint/",
+      "en": "https://rubenhiguita.dev/en/lab/blueprint/"
+    },
+    "notes": {
+      "es": "https://rubenhiguita.dev/notes/",
+      "en": "https://rubenhiguita.dev/en/notes/"
+    },
+    "resume": {
+      "es": "https://rubenhiguita.dev/resume/",
+      "en": "https://rubenhiguita.dev/en/resume/"
+    },
+    "cv": "https://rubenhiguita.dev/cv",
+    "cvSha256": "https://rubenhiguita.dev/assets/docs/SHA256SUMS",
+    "sshKeys": "https://rubenhiguita.dev/keys"
+  }
+}

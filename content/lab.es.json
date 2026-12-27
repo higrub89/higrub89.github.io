@@ -14,7 +14,7 @@
     "description": "Edificio mixto de 4 niveles modelado 100% con Python en Blender: cada muro, ventana y peldaño es un objeto generado por script, validado con 7 auditorías automáticas.",
     "heroHeading": "Blender Lab",
     "catalogHeading": "Espacios 3D",
-    "catalogIntro": "Dos recorridos independientes: el estudio interactivo WebGL de Casa Cali y el motor procedural Blueprint.",
+    "catalogIntro": "Tres recorridos independientes: el estudio interactivo WebGL de Casa Cali, el motor procedural Blueprint y el validador AEGIS CAN-FD en WebAssembly.",
     "spaces": [
       {
         "id": "casa-cali",
@@ -37,6 +37,17 @@
         "metrics": ["7 auditorías", "6 películas", "Python"],
         "cta": "Explorar Blueprint",
         "href": "/lab/blueprint/"
+      },
+      {
+        "id": "wasm-can",
+        "badge": "RUST no_std · WASM · DO-326A",
+        "title": "AEGIS CAN-FD · Validador Wasm",
+        "summary": "Motor determinista sin unsafe ni heap en WebAssembly: valida tramas de 48 bytes con CRC-32C, HMAC-SHA256, anti-replay y SAFE_STATE.",
+        "posterSrc": "/assets/images/arch-aegis.svg",
+        "posterAlt": "Diagrama de arquitectura del sistema crítico AEGIS y su pasarela de telemetría CAN-FD",
+        "metrics": ["48 bytes", "Rust no_std", "WebAssembly"],
+        "cta": "Probar validador Wasm",
+        "href": "/lab/wasm-can/"
       }
     ],
     "sections": {

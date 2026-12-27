@@ -24,11 +24,16 @@ import {
 } from "./lib/assets.mjs";
 import { renderBriefPage } from "./templates/brief.mjs";
 import { render404 } from "./templates/error.mjs";
+import { renderAtomFeed } from "./templates/feed.mjs";
 import { renderHomePage } from "./templates/home.mjs";
 import { renderLabIndexPage } from "./templates/lab-index.mjs";
 import { renderBlueprintSpacePage, renderCasaCaliSpacePage } from "./templates/lab-space.mjs";
+import { renderWasmLabPage } from "./templates/lab-wasm.mjs";
 import { renderNotesIndexPage } from "./templates/notes.mjs";
+import { renderResumePage } from "./templates/resume.mjs";
 import { renderSitemap, resolveNotesLastmod } from "./templates/sitemap.mjs";
+import { renderStatusPage } from "./templates/status.mjs";
+import { renderToolsPage } from "./templates/tools.mjs";
 
 const CHECK_ONLY = process.argv.includes("--check");
 
@@ -89,10 +94,24 @@ function readJson(relPath) {
 function main() {
   const minifiedCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/obsidian.css"), "utf8"));
   const minifiedLabCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/lab-viewer.css"), "utf8"));
+  const minifiedResumeCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/resume.css"), "utf8"));
+  const minifiedToolsCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/tools.css"), "utf8"));
+  const minifiedStatusCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/status.css"), "utf8"));
+  const minifiedLabWasmCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/lab-wasm.css"), "utf8"));
+
   const cssHash = sha256Bytes(Buffer.from(minifiedCss, "utf8")).slice(0, 8);
   const labCssHash = sha256Bytes(Buffer.from(minifiedLabCss, "utf8")).slice(0, 8);
+  const resumeCssHash = sha256Bytes(Buffer.from(minifiedResumeCss, "utf8")).slice(0, 8);
+  const toolsCssHash = sha256Bytes(Buffer.from(minifiedToolsCss, "utf8")).slice(0, 8);
+  const statusCssHash = sha256Bytes(Buffer.from(minifiedStatusCss, "utf8")).slice(0, 8);
+  const labWasmCssHash = sha256Bytes(Buffer.from(minifiedLabWasmCss, "utf8")).slice(0, 8);
+
   const jsHash = hashFile("assets/js/telemetry.js");
   const labViewerHash = hashFile("assets/js/lab-viewer.js");
+  const toolsJsHash = hashFile("assets/js/tools.js");
+  const statusJsHash = hashFile("assets/js/status.js");
+  const labWasmJsHash = hashFile("assets/js/lab-wasm.js");
+  const aegisWasmHash = hashFile("assets/wasm/aegis-can.wasm");
   const modelViewerBytes = readFileSync(MODEL_VIEWER_SOURCE);
   const modelViewerHash = sha256Bytes(modelViewerBytes).slice(0, 8);
   const cvSha256 = sha256File(CV_REL_PATH);
@@ -100,8 +119,16 @@ function main() {
   const assets = {
     cssPath: `/assets/css/obsidian.css?v=${cssHash}`,
     labCssPath: `/assets/css/lab-viewer.css?v=${labCssHash}`,
+    resumeCssPath: `/assets/css/resume.css?v=${resumeCssHash}`,
+    toolsCssPath: `/assets/css/tools.css?v=${toolsCssHash}`,
+    statusCssPath: `/assets/css/status.css?v=${statusCssHash}`,
+    labWasmCssPath: `/assets/css/lab-wasm.css?v=${labWasmCssHash}`,
     jsPath: `/assets/js/telemetry.js?v=${jsHash}`,
     labViewerPath: `/assets/js/lab-viewer.js?v=${labViewerHash}`,
+    toolsJsPath: `/assets/js/tools.js?v=${toolsJsHash}`,
+    statusJsPath: `/assets/js/status.js?v=${statusJsHash}`,
+    labWasmJsPath: `/assets/js/lab-wasm.js?v=${labWasmJsHash}`,
+    aegisWasmPath: `/assets/wasm/aegis-can.wasm?v=${aegisWasmHash}`,
     modelViewerPath: `/${MODEL_VIEWER_REL_PATH}?v=${modelViewerHash}`,
   };
 
@@ -111,6 +138,9 @@ function main() {
   const projectsEn = readJson("content/projects.en.json");
   const labEs = readJson("content/lab.es.json");
   const labEn = readJson("content/lab.en.json");
+  const profileData = readJson("content/profile.data.json");
+  const toolsEs = readJson("content/tools.es.json");
+  const toolsEn = readJson("content/tools.en.json");
   const vaultNotesPath = resolve(ROOT, "content/vault-notes.json");
   const vaultNotes = existsSync(vaultNotesPath)
     ? JSON.parse(readFileSync(vaultNotesPath, "utf8")).notes ?? []
@@ -151,10 +181,40 @@ function main() {
     drifted,
     "dist/assets/css/lab-viewer.css"
   );
+  writeChecked(
+    resolve(DIST, "assets/css/resume.css"),
+    minifiedResumeCss,
+    drifted,
+    "dist/assets/css/resume.css"
+  );
+  writeChecked(
+    resolve(DIST, "assets/css/tools.css"),
+    minifiedToolsCss,
+    drifted,
+    "dist/assets/css/tools.css"
+  );
+  writeChecked(
+    resolve(DIST, "assets/css/status.css"),
+    minifiedStatusCss,
+    drifted,
+    "dist/assets/css/status.css"
+  );
+  writeChecked(
+    resolve(DIST, "assets/css/lab-wasm.css"),
+    minifiedLabWasmCss,
+    drifted,
+    "dist/assets/css/lab-wasm.css"
+  );
 
   const pages = [
     ["index.html", renderHomePage(siteEs, assets)],
     ["en/index.html", renderHomePage(siteEn, assets)],
+    ["tools/index.html", renderToolsPage("es", toolsEs, siteEs, assets)],
+    ["en/tools/index.html", renderToolsPage("en", toolsEn, siteEn, assets)],
+    ["resume/index.html", renderResumePage("es", profileData, siteEs, assets)],
+    ["en/resume/index.html", renderResumePage("en", profileData, siteEn, assets)],
+    ["status/index.html", renderStatusPage("es", siteEs, assets)],
+    ["en/status/index.html", renderStatusPage("en", siteEn, assets)],
     ["notes/index.html", renderNotesIndexPage("es", vaultNotes, siteEs, assets)],
     ["en/notes/index.html", renderNotesIndexPage("en", vaultNotes, siteEn, assets)],
     ["lab/index.html", renderLabIndexPage(labEs, siteEs, assets)],
@@ -163,6 +223,8 @@ function main() {
     ["en/lab/casa-cali/index.html", renderCasaCaliSpacePage(labEn, siteEn, assets)],
     ["lab/blueprint/index.html", renderBlueprintSpacePage(labEs, siteEs, assets)],
     ["en/lab/blueprint/index.html", renderBlueprintSpacePage(labEn, siteEn, assets)],
+    ["lab/wasm-can/index.html", renderWasmLabPage("es", siteEs, assets)],
+    ["en/lab/wasm-can/index.html", renderWasmLabPage("en", siteEn, assets)],
     ["404.html", render404(assets)],
   ];
 
@@ -177,6 +239,19 @@ function main() {
     writeChecked(resolve(DIST, outRel), html, drifted, `dist/${outRel}`);
   }
 
+  writeChecked(
+    resolve(DIST, "notes/feed.xml"),
+    renderAtomFeed("es", vaultNotes),
+    drifted,
+    "dist/notes/feed.xml"
+  );
+  writeChecked(
+    resolve(DIST, "en/notes/feed.xml"),
+    renderAtomFeed("en", vaultNotes),
+    drifted,
+    "dist/en/notes/feed.xml"
+  );
+
   writeChecked(resolve(DIST, "assets/docs/SHA256SUMS"), sha256SumsContent, drifted, "dist/assets/docs/SHA256SUMS");
   writeChecked(resolve(ROOT, "sitemap.xml"), sitemapContent, drifted, "sitemap.xml");
   writeChecked(resolve(DIST, "sitemap.xml"), sitemapContent, drifted, "dist/sitemap.xml");
@@ -188,12 +263,12 @@ function main() {
       console.error("Run 'node scripts/build.mjs' to regenerate artifacts.");
       process.exit(1);
     }
-    console.log(`Build artifacts up to date (css=${cssHash}, js=${jsHash}, cv=${cvSha256.slice(0, 12)}).`);
+    console.log(`Build artifacts up to date (css=${cssHash}, js=${jsHash}, wasm=${aegisWasmHash}, cv=${cvSha256.slice(0, 12)}).`);
     return;
   }
 
   console.log(
-    `Built fail-closed dist/ (${pages.length} pages, 4 SVGs, CV+SHA256SUMS) and src/generated-assets.ts (css=${cssHash}, js=${jsHash}).`
+    `Built fail-closed dist/ (${pages.length} pages, 2 Atom feeds, 6 SVGs, WASM, CV+SHA256SUMS) and src/generated-assets.ts (css=${cssHash}, js=${jsHash}, wasm=${aegisWasmHash}).`
   );
 }
 

@@ -20,6 +20,8 @@
       { "id": "systems", "label": "Systems", "href": "/en/" },
       { "id": "lab", "label": "3D Spaces", "href": "/en/lab/" },
       { "id": "notes", "label": "Notes", "href": "/en/notes/" },
+      { "id": "tools", "label": "Tools", "href": "/en/tools/" },
+      { "id": "status", "label": "Status", "href": "/en/status/" },
       { "id": "cv", "label": "CV", "href": "/cv" }
     ]
   },
@@ -105,6 +107,26 @@
         "workflow": "ci.yml",
         "description": "Concurrent synchronization engine built on POSIX threads. Mathematical prevention of deadlocks and starvation via fine-grained mutex locking, audited under ThreadSanitizer and Helgrind.",
         "specs": ["C", "PTHREADS", "MUTEX", "TSAN VERIFIED"]
+      },
+      {
+        "id": "aegis",
+        "name": "AEGIS Critical Systems",
+        "briefPath": "/en/projects/aegis/",
+        "repo": "higrub89/aegis-critical-systems",
+        "workflow": "ci.yml",
+        "hasCi": true,
+        "description": "Deterministic mixed-language aerospace platform (C17, C++23, Rust <span class=\"mono\">no_std</span>, Java 21) for CAN-FD telemetry, HIL fault injection, and DO-178C / S1000D traceability.",
+        "specs": ["C17/C++23", "RUST no_std", "DO-178C", "S1000D"]
+      },
+      {
+        "id": "cctg",
+        "name": "CCTG · CAN Gateway",
+        "briefPath": "/en/projects/cctg/",
+        "repo": "higrub89/vehicle-can-telemetry-gateway",
+        "workflow": null,
+        "hasCi": false,
+        "description": "Automotive gateway in restricted C++17 bridging SocketCAN networks to MQTT v3.1.1 via a bounded lock-free queue with local verification.",
+        "specs": ["C++17", "SOCKETCAN", "MQTT", "MISRA C++"]
       }
     ]
   },

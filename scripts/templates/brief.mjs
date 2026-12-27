@@ -114,6 +114,22 @@ export function renderBriefPage(briefsData, proj, site, assets) {
     .map((step) => `                    <li>${escapeHtml(step)}</li>`)
     .join("\n");
 
+  const hasCi = Boolean(proj.workflow) && proj.hasCi !== false;
+  const localLabel = isEs ? "VERIFICADO LOCAL" : "LOCAL VERIFIED";
+  const localTitle = isEs
+    ? "Verificado localmente sin workflow CI público"
+    : "Verified locally without a public CI workflow";
+  const ciBadgeHtml = hasCi
+    ? `<a href="https://github.com/${proj.repo}/actions/workflows/${proj.workflow}" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="${proj.id}" data-ci-state="pending" aria-live="polite" title="${escapeHtml(ui.pendingTitle)}">
+                        <span class="telemetry-beacon" aria-hidden="true"></span>
+                        <span class="mono telemetry-text">${escapeHtml(ui.pendingLabel)}</span>
+                        ${svgIcon("icon-external", "telemetry-icon")}
+                    </a>`
+    : `<span class="ci-telemetry" data-ci-state="local" title="${escapeHtml(localTitle)}">
+                        <span class="telemetry-beacon" aria-hidden="true"></span>
+                        <span class="mono telemetry-text">${escapeHtml(localLabel)}</span>
+                    </span>`;
+
   const siblingsHtml = projects
     .filter((other) => other.id !== proj.id)
     .map((other) => {
@@ -179,11 +195,7 @@ ${jsonLd}
             <section class="brief-hero" aria-labelledby="brief-title">
                 <div class="brief-meta-bar">
                     <span class="brief-badge mono">${escapeHtml(proj.badge)}</span>
-                    <a href="https://github.com/${proj.repo}/actions/workflows/${proj.workflow}" target="_blank" rel="noopener noreferrer" class="ci-telemetry" data-ci-repo="${proj.id}" data-ci-state="pending" aria-live="polite" title="${escapeHtml(ui.pendingTitle)}">
-                        <span class="telemetry-beacon" aria-hidden="true"></span>
-                        <span class="mono telemetry-text">${escapeHtml(ui.pendingLabel)}</span>
-                        ${svgIcon("icon-external", "telemetry-icon")}
-                    </a>
+                    ${ciBadgeHtml}
                 </div>
                 <h1 id="brief-title">${escapeHtml(proj.name)}</h1>
                 <p class="brief-subtitle">${escapeHtml(proj.subtitle)}</p>
