@@ -10,7 +10,8 @@
   "skipLink": "Ir al contenido principal",
   "identity": {
     "name": "Rubén Darío Higuita",
-    "subtitle": "Ingeniero de Sistemas · Software de Bajo Nivel y Embebido"
+    "subtitle": "Ingeniero de Sistemas · Software de Bajo Nivel y Embebido",
+    "heroVisualAlt": "Chasis aeroespacial CNC de telemetría embebida en acabado Nero Noctis"
   },
   "statusBadge": "MADRID · SISTEMAS DE DEFENSA Y EMBEBIDOS",
   "langSwitchLabel": "Selector de idioma",
@@ -37,7 +38,32 @@
     "primaryCta": "Explorar Casa Cali 3D",
     "primaryHref": "/lab/casa-cali/",
     "secondaryCta": "Ver todos los espacios",
-    "secondaryHref": "/lab/"
+    "secondaryHref": "/lab/",
+    "scenesLabel": "Selector de escenas de vídeo",
+    "scenes": [
+      {
+        "id": "casa-orbita",
+        "label": "01 · Órbita Casa Cali",
+        "poster": "casa-construccion-orbita-poster.webp",
+        "webm": "casa-construccion-orbita.webm",
+        "mp4": "casa-construccion-orbita.mp4",
+        "alt": "Órbita del edificio Casa Cali ensamblándose piso a piso antes de pasar a iluminación nocturna."
+      },
+      {
+        "id": "blueprint-hero",
+        "label": "02 · Blueprint Generativo",
+        "poster": "blueprint-hero-poster.webp",
+        "mp4": "blueprint-hero.mp4",
+        "alt": "Secuencia principal del motor arquitectónico Blueprint generado por código en Python y Blender."
+      },
+      {
+        "id": "casa-film",
+        "label": "03 · Casa Cali Film",
+        "poster": "casa-cali-film-poster.webp",
+        "mp4": "casa-cali-film.mp4",
+        "alt": "Recorrido cinematográfico del edificio Casa Cali renderizado en Cycles."
+      }
+    ]
   },
   "statement": [
     "Ingeniería que combina una década de experiencia electromecánica de alto rendimiento con desarrollo de software de bajo nivel en <span>C/C++</span> y <span>POSIX</span>.",

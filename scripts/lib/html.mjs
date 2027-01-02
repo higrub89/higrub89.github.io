@@ -18,11 +18,11 @@ export function renderFavicons() {
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#070807">`;
+<meta name="theme-color" content="#000000">`;
 }
 
 export function renderFontPreloads() {
-  return `<link rel="preload" href="/assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  return `<link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>`;
 }
@@ -32,6 +32,11 @@ export function renderLangSwitch(lang, esHref = "/", enHref = "/en/") {
     return `<span class="active" aria-current="page">ES</span><span class="lang-sep" aria-hidden="true">/</span><a href="${enHref}" hreflang="en" lang="en">EN</a>`;
   }
   return `<a href="${esHref}" hreflang="es" lang="es">ES</a><span class="lang-sep" aria-hidden="true">/</span><span class="active" aria-current="page">EN</span>`;
+}
+
+export function renderCmdkTrigger(lang) {
+  const label = lang === "es" ? "Abrir paleta de comandos" : "Open command palette";
+  return `<button type="button" class="cmdk-trigger mono" data-cmdk-trigger aria-haspopup="dialog" aria-controls="cmdk-dialog" aria-expanded="false" aria-label="${escapeHtml(label)}" hidden>⌘K</button>`;
 }
 
 export function renderSiteNav(site, activeId = "") {

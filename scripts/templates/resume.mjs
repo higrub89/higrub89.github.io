@@ -199,8 +199,8 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
 <meta name="description" content="${escapeHtml(labels.description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
-<link rel="stylesheet" href="${assets.resumeCssPath}">
+<link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
+<link rel="stylesheet" href="${assets.resumeCssPath}" integrity="${assets.sri.resumeCss}">
 </head>
 <body class="resume-page">
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>

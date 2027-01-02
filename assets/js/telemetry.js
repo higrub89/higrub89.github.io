@@ -1,112 +1,84 @@
 (() => {
-  const badges = document.querySelectorAll("[data-ci-repo]");
-  if (!badges.length) return;
+const d = document, es = (d.documentElement.lang || "").toLowerCase().startsWith("es");
+const q = (s, r = d) => r.querySelector(s), qa = (s, r = d) => r.querySelectorAll(s);
 
-  const isEs = (document.documentElement.lang || "").toLowerCase().startsWith("es");
-
-  const copy = isEs
-    ? {
-        passing: "CI CORRECTO",
-        failing: "CI FALLIDO",
-        running: "CI EN CURSO",
-        unknown: "CI SIN DATOS",
-        unavailable: (status) => `Telemetría CI no disponible (HTTP ${status})`,
-        invalidPayload: "La telemetría CI devolvió una respuesta no válida",
-        passedTitle: (branch, commit) => `Última ejecución en ${branch} (${commit}) superada`,
-        failedTitle: (branch) => `Última ejecución en ${branch} fallida`,
-        runningTitle: "Flujo de GitHub Actions en ejecución",
-        unknownHttp: (status) => `Estado CI desconocido (API GitHub HTTP ${status})`,
-        unknownReason: (detail) => `Estado CI desconocido (${detail})`,
-        missingRepo: "Repositorio ausente en la respuesta de telemetría CI",
-        unreachable: "Punto de acceso de telemetría CI inaccesible",
-      }
-    : {
-        passing: "CI PASSING",
-        failing: "CI FAILING",
-        running: "CI RUNNING",
-        unknown: "CI UNKNOWN",
-        unavailable: (status) => `CI telemetry unavailable (HTTP ${status})`,
-        invalidPayload: "CI telemetry returned invalid payload",
-        passedTitle: (branch, commit) => `Latest run on ${branch} (${commit}) passed`,
-        failedTitle: (branch) => `Latest run on ${branch} failed`,
-        runningTitle: "GitHub Actions workflow currently running",
-        unknownHttp: (status) => `CI status unknown (GitHub API HTTP ${status})`,
-        unknownReason: (detail) => `CI status unknown (${detail})`,
-        missingRepo: "Repository missing from CI telemetry response",
-        unreachable: "CI telemetry endpoint unreachable",
-      };
-
-  const badgeMap = new Map();
-  badges.forEach((el) => badgeMap.set(el.dataset.ciRepo, el));
-
-  const setBadgeState = (el, state, label, reason) => {
-    const textEl = el.querySelector(".telemetry-text");
-    el.dataset.ciState = state;
-    if (textEl) textEl.textContent = label;
-    el.title = reason;
-    el.setAttribute("aria-label", `${el.dataset.ciRepo}: ${label} — ${reason}`);
+function initCi() {
+  const b = qa("[data-ci-repo]"), h = q('[data-hud="ci"]');
+  if (!b.length && !h) return;
+  const t = es
+    ? ["CI CORRECTO", "CI FALLIDO", "CI EN CURSO", "CI SIN DATOS", "SIN DATOS", "OK"]
+    : ["CI PASSING", "CI FAILING", "CI RUNNING", "CI UNKNOWN", "NO DATA", "PASS"];
+  const m = new Map();
+  b.forEach((e) => m.set(e.dataset.ciRepo, e));
+  const set = (e, st, lb, r) => {
+    const x = q(".telemetry-text", e);
+    e.dataset.ciState = st;
+    if (x) x.textContent = lb;
+    e.title = r;
+    e.setAttribute("aria-label", `${e.dataset.ciRepo}: ${lb} — ${r}`);
   };
-
-  const markAllUnknown = (reason) => {
-    badgeMap.forEach((el) => setBadgeState(el, "unknown", copy.unknown, reason));
-  };
-
+  const unk = (r) => { m.forEach((e) => set(e, "unknown", t[3], r)); if (h) h.textContent = t[4]; };
   fetch("/api/ci", { headers: { Accept: "application/json" } })
-    .then(async (res) => {
-      if (!res.ok) {
-        markAllUnknown(copy.unavailable(res.status));
-        return null;
+    .then((r) => (r.ok ? r.json() : (unk(`HTTP ${r.status}`), null)))
+    .then((j) => {
+      if (!j) return;
+      if (!Array.isArray(j.repositories)) return unk("Invalid CI payload");
+      const s = new Set();
+      let ok = 0, fl = 0;
+      for (const it of j.repositories) {
+        if (it.conclusion === "success") ok++; else if (it.conclusion === "failure") fl++;
+        const e = m.get(it.id);
+        if (!e) continue;
+        s.add(it.id);
+        if (typeof it.url === "string" && it.url.startsWith("https://github.com/")) e.href = it.url;
+        if (it.conclusion === "success") set(e, "passing", t[0], `${it.branch || "main"} (${it.commit || "HEAD"})`);
+        else if (it.conclusion === "failure") set(e, "failing", t[1], `${it.branch || "main"}`);
+        else if (it.status === "in_progress" || it.status === "queued") set(e, "running", t[2], "GitHub Actions");
+        else set(e, "unknown", t[3], it.httpStatus ? `HTTP ${it.httpStatus}` : (it.conclusion || it.status || "no data"));
       }
-      return res.json();
+      m.forEach((e, id) => { if (!s.has(id)) set(e, "unknown", t[3], "missing"); });
+      if (h && j.repositories.length) {
+        h.textContent = `${ok}/${j.repositories.length} ${t[5]}`;
+        h.dataset.state = fl > 0 ? "alert" : ok === j.repositories.length ? "ok" : "";
+      }
     })
-    .then((data) => {
-      if (!data) return;
-      if (!Array.isArray(data.repositories)) {
-        markAllUnknown(copy.invalidPayload);
-        return;
-      }
+    .catch(() => unk("unreachable"));
+}
 
-      const seen = new Set();
-      for (const item of data.repositories) {
-        const el = badgeMap.get(item.id);
-        if (!el) continue;
-        seen.add(item.id);
-
-        if (item.url) {
-          el.href = item.url;
-        }
-
-        if (item.conclusion === "success") {
-          setBadgeState(
-            el,
-            "passing",
-            copy.passing,
-            copy.passedTitle(item.branch || "main", item.commit || "HEAD")
-          );
-        } else if (item.conclusion === "failure") {
-          setBadgeState(
-            el,
-            "failing",
-            copy.failing,
-            copy.failedTitle(item.branch || "main")
-          );
-        } else if (item.status === "in_progress" || item.status === "queued") {
-          setBadgeState(el, "running", copy.running, copy.runningTitle);
-        } else {
-          const reason = item.httpStatus
-            ? copy.unknownHttp(item.httpStatus)
-            : copy.unknownReason(item.conclusion || item.status || "no data");
-          setBadgeState(el, "unknown", copy.unknown, reason);
-        }
-      }
-
-      badgeMap.forEach((el, id) => {
-        if (!seen.has(id)) {
-          setBadgeState(el, "unknown", copy.unknown, copy.missingRepo);
-        }
-      });
+function initHud() {
+  const hud = q("[data-edge-hud]");
+  if (!hud) return;
+  const ce = q('[data-hud="colo"]', hud), pe = q('[data-hud="proto"]', hud);
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tm = ac ? setTimeout(() => ac.abort(), 4000) : null;
+  fetch("/api/health", { headers: { Accept: "application/json" }, signal: ac ? ac.signal : undefined })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j || typeof j !== "object") return;
+      const e = j.edge && typeof j.edge === "object" ? j.edge : j;
+      const c = typeof e.colo === "string" && e.colo ? e.colo : "EDGE";
+      const hp = typeof e.httpProtocol === "string" && e.httpProtocol ? e.httpProtocol : "HTTP/2";
+      const tl = typeof e.tlsVersion === "string" && e.tlsVersion && e.tlsVersion !== "NONE" ? e.tlsVersion : "";
+      if (ce) { ce.textContent = c === "LOCAL" ? "LOCAL" : `CF-${c}`; ce.dataset.state = "ok"; }
+      if (pe) { pe.textContent = tl ? `${hp} · ${tl}` : hp; pe.dataset.state = "ok"; }
     })
-    .catch(() => {
-      markAllUnknown(copy.unreachable);
-    });
+    .catch(() => {})
+    .finally(() => { if (tm) clearTimeout(tm); });
+}
+
+function initReveals() {
+  const ns = qa("[data-reveal]");
+  if (!ns.length || typeof IntersectionObserver === "undefined") return;
+  if (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const p = [], vh = innerHeight || 800;
+  ns.forEach((e) => { if (e.getBoundingClientRect().top > vh * 0.96) { e.dataset.revealState = "pending"; p.push(e); } });
+  if (!p.length) return;
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.dataset.revealState = "visible"; io.unobserve(e.target); }
+  }, { threshold: 0, rootMargin: "0px 0px -32px 0px" });
+  p.forEach((e) => io.observe(e));
+  addEventListener("beforeprint", () => p.forEach((e) => { e.dataset.revealState = "visible"; io.unobserve(e); }));
+}
+
+initCi(); initHud(); initReveals();
 })();

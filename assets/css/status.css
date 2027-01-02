@@ -1,4 +1,4 @@
-/* Edge Status & Telemetry page — Obsidian/Gold aesthetic, zero inline styles */
+/* Edge Status & Telemetry page — Nero Noctis Aerospace/Defense, zero inline styles */
 
 .sr-only {
     position: absolute;
@@ -52,29 +52,24 @@
 }
 
 .status-beacon {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     margin-top: 6px;
-    border-radius: 50%;
     flex-shrink: 0;
-    background: var(--accent-gold);
-    box-shadow: 0 0 10px rgba(197, 168, 128, 0.55);
+    background: var(--nn-olive);
 }
 
 .status-banner[data-state="ok"] .status-beacon {
     background: var(--state-passing);
-    box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
     animation: pulse-dot 2.5s infinite ease-in-out;
 }
 
 .status-banner[data-state="degraded"] .status-beacon {
     background: var(--state-warning);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
 }
 
 .status-banner[data-state="down"] .status-beacon {
     background: var(--state-failing);
-    box-shadow: 0 0 12px rgba(248, 113, 113, 0.75);
 }
 
 .status-banner-text {
@@ -134,11 +129,11 @@
     align-items: center;
     gap: 7px;
     padding: 5px 11px;
-    border: 1px solid rgba(197, 168, 128, 0.3);
-    background: rgba(16, 18, 16, 0.9);
-    color: var(--accent-gold);
+    border: 1px solid var(--nn-graphite-strong);
+    background: var(--nn-obsidian);
+    color: var(--nn-ash);
     font-size: 0.68rem;
-    letter-spacing: 1.2px;
+    letter-spacing: 0.08em;
     white-space: nowrap;
 }
 
@@ -146,66 +141,65 @@
     content: '';
     width: 6px;
     height: 6px;
-    border-radius: 50%;
     flex-shrink: 0;
     background: currentColor;
 }
 
 .status-pill[data-state="ok"] {
     color: var(--state-passing);
-    border-color: rgba(74, 222, 128, 0.4);
-    background: rgba(74, 222, 128, 0.08);
+    border-color: var(--nn-olive);
+    background: var(--nn-olive-dim);
 }
 
 .status-pill[data-state="degraded"] {
     color: var(--state-warning);
-    border-color: rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(217, 155, 38, 0.45);
+    background: rgba(217, 155, 38, 0.08);
 }
 
 .status-pill[data-state="down"] {
     color: var(--state-failing);
-    border-color: rgba(248, 113, 113, 0.45);
-    background: rgba(248, 113, 113, 0.08);
+    border-color: rgba(255, 40, 0, 0.5);
+    background: rgba(255, 40, 0, 0.08);
 }
 
 .status-pill[data-state="running"] {
     color: var(--state-running);
-    border-color: rgba(96, 165, 250, 0.45);
-    background: rgba(96, 165, 250, 0.08);
+    border-color: rgba(122, 162, 196, 0.45);
+    background: rgba(122, 162, 196, 0.08);
 }
 
 .status-pill[data-state="unknown"],
 .status-pill[data-state="empty"] {
-    color: var(--accent-gold);
-    border-color: rgba(197, 168, 128, 0.32);
-    background: rgba(36, 44, 34, 0.4);
+    color: var(--nn-ash);
+    border-color: var(--nn-graphite-strong);
+    background: var(--nn-obsidian);
 }
 
 .status-mode-badge {
     display: inline-flex;
     align-items: center;
     padding: 4px 10px;
-    border: 1px solid var(--accent-olive);
-    background: rgba(36, 44, 34, 0.35);
+    border: 1px solid var(--nn-graphite);
+    background: var(--nn-obsidian);
     color: var(--text-secondary);
     font-size: 0.65rem;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
     white-space: nowrap;
 }
 
 .status-mode-badge[data-mode="kv"] {
-    border-color: rgba(74, 222, 128, 0.32);
+    border-color: var(--nn-olive);
     color: var(--state-passing);
 }
 
 .status-mode-badge[data-mode="live-fallback"] {
-    border-color: rgba(245, 158, 11, 0.4);
+    border-color: rgba(217, 155, 38, 0.45);
     color: var(--state-warning);
 }
 
 .status-mode-badge[data-mode="error"] {
-    border-color: rgba(248, 113, 113, 0.4);
+    border-color: rgba(255, 40, 0, 0.45);
     color: var(--state-failing);
 }
 
@@ -261,8 +255,8 @@
     gap: 2px;
     align-items: stretch;
     padding: 8px;
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.16);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
 }
 
 .uptime-tick {
@@ -310,8 +304,8 @@
     transform: translateX(-50%);
     z-index: 20;
     padding: 6px 10px;
-    background: #070807;
-    border: 1px solid var(--accent-gold);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-olive);
     color: var(--text-primary);
     font-family: var(--font-mono);
     font-size: 0.68rem;
@@ -319,7 +313,6 @@
     letter-spacing: 0.4px;
     white-space: nowrap;
     pointer-events: none;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
 }
 
 .uptime-tick[data-edge="start"][data-tooltip]:hover::after,
@@ -447,8 +440,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     padding: 14px 0;
-    border-top: 1px solid rgba(197, 168, 128, 0.14);
-    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+    border-top: 1px solid var(--nn-graphite);
+    border-bottom: 1px solid var(--nn-graphite);
 }
 
 .status-kv-list dt {
@@ -512,12 +505,12 @@
     align-items: center;
     gap: 5px;
     padding: 5px 10px;
-    border: 1px solid rgba(197, 168, 128, 0.3);
-    background: rgba(16, 18, 16, 0.85);
-    color: var(--accent-gold);
+    border: 1px solid var(--nn-graphite-strong);
+    background: var(--nn-obsidian);
+    color: var(--nn-alabaster);
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
     transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
@@ -525,9 +518,9 @@
 }
 
 .status-ci-link:hover {
-    border-color: var(--accent-gold);
-    background: rgba(197, 168, 128, 0.1);
-    color: #ffffff;
+    border-color: var(--nn-olive);
+    background: var(--nn-olive-dim);
+    color: var(--nn-pure);
 }
 
 .status-ci-placeholder {
@@ -575,8 +568,8 @@
     flex-direction: column;
     gap: 4px;
     padding: 14px 16px;
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.16);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
 }
 
 .status-budget-note {

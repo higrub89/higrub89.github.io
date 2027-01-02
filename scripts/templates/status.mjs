@@ -1,6 +1,7 @@
 import { SITE_ORIGIN } from "../lib/assets.mjs";
 import {
   escapeHtml,
+  renderCmdkTrigger,
   renderFavicons,
   renderFontPreloads,
   renderFooter,
@@ -174,9 +175,11 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
 <meta name="description" content="${escapeHtml(c.description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
-<link rel="stylesheet" href="${assets.statusCssPath}">
-<script src="${assets.statusJsPath}" defer></script>
+<link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
+<link rel="stylesheet" href="${assets.cmdkCssPath}" integrity="${assets.sri.cmdkCss}">
+<link rel="stylesheet" href="${assets.statusCssPath}" integrity="${assets.sri.statusCss}">
+<script src="${assets.statusJsPath}" integrity="${assets.sri.statusJs}" defer></script>
+<script src="${assets.cmdkPath}" integrity="${assets.sri.cmdk}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
@@ -189,6 +192,7 @@ ${renderFontPreloads()}
 </nav>
 <div class="header-status">
 ${renderSiteNav(site, "status")}
+${renderCmdkTrigger(lang)}
 <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">${renderLangSwitch(lang, "/status/", "/en/status/")}</nav>
 </div>
 </header>

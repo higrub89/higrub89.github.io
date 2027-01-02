@@ -8,8 +8,8 @@ export function render404(assets) {
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
-    <meta name="theme-color" content="#070807">
-    <link rel="stylesheet" href="${assets.cssPath}">
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
 </head>
 <body class="error-page">
     <main class="error-panel">

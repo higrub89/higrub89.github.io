@@ -353,3 +353,31 @@ if (lightbox && triggers.length > 0 && typeof lightbox.showModal === "function")
     lastTrigger?.focus();
   });
 }
+
+// Reduced-motion guard for lab autoplay videos
+if (typeof window.matchMedia === "function") {
+  const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const pauseLabVideos = (selector) => {
+    for (const v of document.querySelectorAll(selector)) {
+      v.removeAttribute("autoplay");
+      v.pause();
+    }
+  };
+
+  if (reducedMotionMq.matches) {
+    pauseLabVideos(".brief-diagram video[autoplay]");
+  }
+
+  const onReducedMotionChange = (event) => {
+    if (event ? event.matches : reducedMotionMq.matches) {
+      pauseLabVideos(".brief-diagram video");
+    }
+  };
+
+  if (typeof reducedMotionMq.addEventListener === "function") {
+    reducedMotionMq.addEventListener("change", onReducedMotionChange);
+  } else if (typeof reducedMotionMq.addListener === "function") {
+    reducedMotionMq.addListener(onReducedMotionChange);
+  }
+}

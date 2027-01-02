@@ -68,7 +68,7 @@ ${renderFavicons()}
 <link rel="alternate" type="application/atom+xml" title="${escapeHtml(feedTitle)}" href="${feedPath}">
 <meta name="description" content="${escapeHtml(description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
+<link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>

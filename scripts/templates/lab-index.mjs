@@ -2,6 +2,7 @@ import { SITE_ORIGIN, resolveMediaUrl } from "../lib/assets.mjs";
 import {
   escapeHtml,
   renderBeforeAfterCompare,
+  renderCmdkTrigger,
   renderFavicons,
   renderFilmFigure,
   renderFontPreloads,
@@ -69,10 +70,12 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
 <meta name="description" content="${escapeHtml(lab.index.description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
-<link rel="stylesheet" href="${assets.labCssPath}">
-<script type="module" src="${assets.modelViewerPath}"></script>
-<script type="module" src="${assets.labViewerPath}"></script>
+<link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
+<link rel="stylesheet" href="${assets.cmdkCssPath}" integrity="${assets.sri.cmdkCss}">
+<link rel="stylesheet" href="${assets.labCssPath}" integrity="${assets.sri.labCss}">
+<script type="module" src="${assets.modelViewerPath}" integrity="${assets.sri.modelViewer}"></script>
+<script type="module" src="${assets.labViewerPath}" integrity="${assets.sri.labViewer}"></script>
+<script src="${assets.cmdkPath}" integrity="${assets.sri.cmdk}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
@@ -85,6 +88,7 @@ ${renderFontPreloads()}
 </nav>
 <div class="header-status">
 ${renderSiteNav(site, "lab")}
+${renderCmdkTrigger(lang)}
 <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">${renderLangSwitch(lang, esLabPath, enLabPath)}</nav>
 </div>
 </header>

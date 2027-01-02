@@ -7,6 +7,7 @@ import {
 } from "../lib/assets.mjs";
 import {
   escapeHtml,
+  renderCmdkTrigger,
   renderFavicons,
   renderFontPreloads,
   renderFooter,
@@ -14,6 +15,16 @@ import {
   renderSiteNav,
   svgIcon,
 } from "../lib/html.mjs";
+
+function renderShowcaseTitle(title) {
+  const sepIdx = title.indexOf(": ");
+  if (sepIdx === -1 || sepIdx + 2 >= title.length) {
+    return escapeHtml(title);
+  }
+  const prefix = title.slice(0, sepIdx);
+  const rest = title.slice(sepIdx + 2);
+  return `${escapeHtml(prefix)}: <em class="editorial-accent">${escapeHtml(rest)}</em>`;
+}
 
 export function renderHomePage(site, assets) {
   const jsonLd = JSON.stringify({
@@ -67,18 +78,49 @@ export function renderHomePage(site, assets) {
   const showcaseMetrics = sc.metrics
     .map((m) => `<li class="spec">${escapeHtml(m)}</li>`)
     .join("");
+  const sceneButtons = (sc?.scenes ?? [])
+    .map(
+      (s, idx) =>
+        `<button type="button" class="cinema-btn mono" data-cinema-scene="${escapeHtml(s.id)}" data-video-poster="${escapeHtml(resolveMediaUrl(s.poster))}"${s.webm ? ` data-video-webm="${escapeHtml(resolveMediaUrl(s.webm))}"` : ""} data-video-mp4="${escapeHtml(resolveMediaUrl(s.mp4))}" data-video-alt="${escapeHtml(s.alt)}" aria-pressed="${idx === 0 ? "true" : "false"}">${escapeHtml(s.label)}</button>`
+    )
+    .join("");
+  const isEs = site.lang === "es";
+  const hud = isEs
+    ? {
+        aria: "Telemetría en vivo del Edge",
+        pop: "EDGE PoP",
+        proto: "TRANSPORTE",
+        ci: "PIPELINE CI",
+        runtime: "PERFIL",
+        runtimeVal: "CSP-3 · 0-EXT",
+        ctaPrimary: "Explorar sistemas",
+        ctaSecondary: "Espacios 3D / WASM",
+        labHref: "/lab/",
+      }
+    : {
+        aria: "Live Edge Telemetry",
+        pop: "EDGE PoP",
+        proto: "TRANSPORT",
+        ci: "CI PIPELINE",
+        runtime: "PROFILE",
+        runtimeVal: "CSP-3 · 0-EXT",
+        ctaPrimary: "Inspect systems",
+        ctaSecondary: "3D / WASM Lab",
+        labHref: "/en/lab/",
+      };
+
   const showcaseSection = sc
-    ? `<section class="visual-showcase" aria-labelledby="showcase-heading">
+    ? `<section class="visual-showcase cinema-stage" data-reveal aria-labelledby="showcase-heading">
 <div class="showcase-grid">
 <div class="showcase-media">
-<video autoplay loop muted playsinline preload="metadata" poster="${escapeHtml(resolveMediaUrl(sc.videoPoster))}" width="960" height="540" aria-label="${escapeHtml(sc.videoAlt)}">
+<video loop muted playsinline preload="metadata" poster="${escapeHtml(resolveMediaUrl(sc.videoPoster))}" width="960" height="540" aria-label="${escapeHtml(sc.videoAlt)}">
 <source src="${escapeHtml(resolveMediaUrl(sc.videoWebm))}" type="video/webm">
 <source src="${escapeHtml(resolveMediaUrl(sc.videoMp4))}" type="video/mp4">
-</video>
+</video>${sceneButtons ? `\n<div class="cinema-controls" role="group" aria-label="${escapeHtml(sc.scenesLabel)}" data-cinema-controls hidden>${sceneButtons}</div>` : ""}
 </div>
 <div class="showcase-copy">
 <span class="brief-badge mono">${escapeHtml(sc.badge)}</span>
-<h3 id="showcase-heading">${escapeHtml(sc.title)}</h3>
+<h3 id="showcase-heading">${renderShowcaseTitle(sc.title)}</h3>
 <p>${escapeHtml(sc.description)}</p>
 <ul class="showcase-metrics">${showcaseMetrics}</ul>
 <div class="brief-actions">
@@ -151,29 +193,57 @@ ${renderFavicons()}
 <meta property="twitter:image" content="${SITE_ORIGIN}/assets/images/og-image-1200x630.png">
 <script type="application/ld+json">${jsonLd}</script>
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
+<link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
+<link rel="stylesheet" href="${assets.cmdkCssPath}" integrity="${assets.sri.cmdkCss}">
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
-<div class="container">
-<header>
-<div class="identity"><h1>${escapeHtml(site.identity.name)}</h1><h2>${escapeHtml(site.identity.subtitle)}</h2></div>
+<header class="site-header">
+<a href="${isEs ? "/" : "/en/"}" class="brand-mark"><span class="brand-dot" aria-hidden="true"></span><span>RH // SYS</span></a>
 <div class="header-status">
 ${renderSiteNav(site, "systems")}
-<div class="status-indicator mono"><span class="status-dot" aria-hidden="true"></span><span>${escapeHtml(site.statusBadge)}</span></div>
+${renderCmdkTrigger(site.lang)}
 <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">${renderLangSwitch(site.lang)}</nav>
 </div>
 </header>
 <main id="main">
-<section class="statement-section" aria-label="${escapeHtml(site.identity.subtitle)}"><div class="statement-line" aria-hidden="true"></div><div class="statement-text">${statementParagraphs}</div></section>
-<section class="doctrine" aria-labelledby="doctrine-heading"><h3 id="doctrine-heading" class="section-title">${escapeHtml(site.doctrine.title)}</h3><div class="principles-grid">${principles}</div></section>
-${showcaseSection}
-<section aria-labelledby="arsenal-heading"><h3 id="arsenal-heading" class="section-title arsenal-title">${escapeHtml(site.arsenal.title)}</h3><div class="projects-grid">${projects}</div></section>
-<section class="matrix-section" aria-labelledby="matrix-heading"><h3 id="matrix-heading" class="section-title matrix-title">${escapeHtml(site.matrix.title)}</h3><div class="matrix-grid">${matrixCards}</div></section>
-</main>
-${renderFooter(site)}
+<div class="container container-tight">
+<section class="hero-stage" aria-label="${escapeHtml(site.identity.subtitle)}">
+<div class="edge-hud mono" data-edge-hud aria-label="${escapeHtml(hud.aria)}">
+<div class="hud-cell"><span class="hud-label">${hud.pop}</span><span class="hud-value" data-hud="colo">EDGE</span></div>
+<div class="hud-cell"><span class="hud-label">${hud.proto}</span><span class="hud-value" data-hud="proto">TLS 1.3</span></div>
+<div class="hud-cell"><span class="hud-label">${hud.ci}</span><span class="hud-value" data-hud="ci">5 REPOS</span></div>
+<div class="hud-cell"><span class="hud-label">${hud.runtime}</span><span class="hud-value" data-state="ok">${hud.runtimeVal}</span></div>
 </div>
-<script src="${assets.jsPath}" defer></script>
+<div class="hero-body">
+<canvas class="hero-canvas" aria-hidden="true"></canvas>
+<div class="identity">
+<div class="status-indicator mono"><span class="status-dot" aria-hidden="true"></span><span>${escapeHtml(site.statusBadge)}</span></div>
+<h1>${escapeHtml(site.identity.name)}</h1>
+<h2>${escapeHtml(site.identity.subtitle)}</h2>
+<div class="brief-actions">
+<a href="#arsenal-heading" class="brief-btn brief-btn-primary">${escapeHtml(hud.ctaPrimary)} <span aria-hidden="true">&darr;</span></a>
+<a href="${hud.labHref}" class="brief-btn">${escapeHtml(hud.ctaSecondary)} <span aria-hidden="true">&rarr;</span></a>
+</div>
+</div>
+<div class="hero-rail">
+<div class="hero-visual"><img src="/assets/images/hero-monolith.webp" alt="${escapeHtml(site.identity.heroVisualAlt)}" width="1200" height="800" fetchpriority="high" decoding="async"></div>
+<div class="statement-text">${statementParagraphs}</div>
+</div>
+</div>
+</section>
+</div>
+<section class="band-light" data-reveal aria-labelledby="doctrine-heading"><div class="container"><div class="doctrine"><h3 id="doctrine-heading" class="section-title">${escapeHtml(site.doctrine.title)}</h3><div class="principles-grid">${principles}</div></div></div></section>
+<div class="container container-tight">
+${showcaseSection}
+<section data-reveal aria-labelledby="arsenal-heading"><h3 id="arsenal-heading" class="section-title arsenal-title">${escapeHtml(site.arsenal.title)}</h3><div class="projects-grid">${projects}</div></section>
+<section class="matrix-section" data-reveal aria-labelledby="matrix-heading"><h3 id="matrix-heading" class="section-title matrix-title">${escapeHtml(site.matrix.title)}</h3><div class="matrix-grid">${matrixCards}</div></section>
+</div>
+</main>
+<div class="container">${renderFooter(site)}</div>
+<script src="${assets.jsPath}" integrity="${assets.sri.js}" defer></script>
+<script src="${assets.cmdkPath}" integrity="${assets.sri.cmdk}" defer></script>
+<script src="${assets.stageJsPath}" integrity="${assets.sri.stageJs}" defer></script>
 </body>
 </html>
 `;

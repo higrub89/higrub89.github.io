@@ -4,8 +4,8 @@ Bilingual (ES/EN) systems engineering portfolio and edge telemetry service deplo
 
 ## Architecture Highlights
 
-- **Zero Third-Party Runtime Origins**: Self-hosted variable WOFF2 fonts (`Cinzel`, `Inter`, `JetBrains Mono`) and a single 10-icon SVG sprite (`/assets/images/icons.svg`). Zero external CDNs, zero trackers, zero cookies.
-- **Strict CSP Level 3**: `default-src 'none'` with zero `'unsafe-inline'` and full header parity enforced by automated tests between `_headers` and `src/headers.ts`.
+- **Zero Third-Party Runtime Origins**: Self-hosted WOFF2 typography (`Space Grotesk`, `Instrument Serif Italic`, `Inter`, `JetBrains Mono`) and a single 10-icon SVG sprite (`/assets/images/icons.svg`). Zero external CDNs, zero trackers, zero cookies.
+- **Strict CSP Level 3 + Trusted Types + SRI `sha384`**: `default-src 'none'` with zero `'unsafe-inline'`, `require-trusted-types-for 'script'; trusted-types 'none'` on `/*`, automated SHA-384 Subresource Integrity across all 31 HTML pages, and full header parity enforced by automated tests between `_headers` and `src/headers.ts`.
 - **Fail-Closed Asset Assembly**: `scripts/build.mjs` builds a strict whitelist `dist/` directory (`31` HTML pages, `2` Atom feeds, `6` static SVGs, `aegis-can.wasm`, and `CV + SHA256SUMS`) with SHA-256 content-hashed CSS/JS/WASM URLs and matching `103` Early Hints.
 - **Typed Edge Worker (`src/worker.ts`)**:
   - `GET /` & `GET /en/`: Responsive WCAG 2.1 AA HTML (strict ES/EN separation, 2-tier header).

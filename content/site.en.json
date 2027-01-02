@@ -10,7 +10,8 @@
   "skipLink": "Skip to main content",
   "identity": {
     "name": "Rubén Darío Higuita",
-    "subtitle": "Systems Engineer · Low-Level & Embedded Software"
+    "subtitle": "Systems Engineer · Low-Level & Embedded Software",
+    "heroVisualAlt": "CNC-machined aerospace embedded telemetry chassis in Nero Noctis finish"
   },
   "statusBadge": "MADRID · DEFENSE & EMBEDDED SYSTEMS",
   "langSwitchLabel": "Language selector",
@@ -37,7 +38,32 @@
     "primaryCta": "Explore Casa Cali 3D",
     "primaryHref": "/en/lab/casa-cali/",
     "secondaryCta": "View all spaces",
-    "secondaryHref": "/en/lab/"
+    "secondaryHref": "/en/lab/",
+    "scenesLabel": "Video scene selector",
+    "scenes": [
+      {
+        "id": "casa-orbita",
+        "label": "01 · Casa Cali Orbit",
+        "poster": "casa-construccion-orbita-poster.webp",
+        "webm": "casa-construccion-orbita.webm",
+        "mp4": "casa-construccion-orbita.mp4",
+        "alt": "Orbit of Casa Cali assembling floor by floor before transitioning to blue-hour lighting."
+      },
+      {
+        "id": "blueprint-hero",
+        "label": "02 · Generative Blueprint",
+        "poster": "blueprint-hero-poster.webp",
+        "mp4": "blueprint-hero.mp4",
+        "alt": "Hero reel of the Blueprint architectural engine generated as code in Python and Blender."
+      },
+      {
+        "id": "casa-film",
+        "label": "03 · Casa Cali Film",
+        "poster": "casa-cali-film-poster.webp",
+        "mp4": "casa-cali-film.mp4",
+        "alt": "Cinematic architectural walkthrough of Casa Cali rendered in Cycles."
+      }
+    ]
   },
   "statement": [
     "Engineering shaped by a decade of high-performance electromechanical diagnostics combined with low-level software development in <span>C/C++</span> and <span>POSIX</span>.",

@@ -99,13 +99,15 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
 
     const csp = resEs.headers.get("Content-Security-Policy") || "";
     expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("require-trusted-types-for 'script'");
+    expect(csp).toContain("trusted-types 'none'");
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).not.toContain("googleapis");
     expect(csp).not.toContain("cdnjs");
 
     const link = resEs.headers.get("Link") || "";
     expect(link).toMatch(/obsidian\.css\?v=[0-9a-f]{8}>; rel=preload; as=style/);
-    expect(link).toContain("/assets/fonts/cinzel-latin.woff2");
+    expect(link).toContain("/assets/fonts/space-grotesk-latin.woff2");
     expect(link).not.toContain("googleapis");
 
     const htmlEs = await resEs.text();
@@ -116,6 +118,9 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
       headers: { "User-Agent": "Mozilla/5.0" },
     });
     expect(resEn.status).toBe(200);
+    const cspEn = resEn.headers.get("Content-Security-Policy") || "";
+    expect(cspEn).toContain("require-trusted-types-for 'script'");
+    expect(cspEn).toContain("trusted-types 'none'");
     const htmlEn = await resEn.text();
     expect(htmlEn).toContain('<html lang="en">');
     expect(htmlEn).toContain("The Engineering Doctrine");
@@ -297,9 +302,20 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
   it("exposes /api/health with GET, HEAD and rejects POST with 405", async () => {
     const resGet = await exports.default.fetch("https://rubenhiguita.dev/api/health");
     expect(resGet.status).toBe(200);
-    const body = (await resGet.json()) as { status: string; service: string };
+    const body = (await resGet.json()) as {
+      status: string;
+      service: string;
+      edge: { colo: string; httpProtocol: string; tlsVersion: string };
+      timestamp: string;
+    };
     expect(body.status).toBe("ok");
     expect(body.service).toBe("rubenhiguita-dev");
+    expect(body.edge).toEqual({
+      colo: "LOCAL",
+      httpProtocol: "HTTP/1.1",
+      tlsVersion: "NONE",
+    });
+    expect(typeof body.timestamp).toBe("string");
 
     const resHead = await exports.default.fetch("https://rubenhiguita.dev/api/health", {
       method: "HEAD",
@@ -384,7 +400,8 @@ describe("Edge Worker (rubenhiguita.dev)", () => {
       "/.well-known/security.txt",
       "/site.webmanifest",
       "/assets/images/icons.svg",
-      "/assets/fonts/cinzel-latin.woff2",
+      "/assets/fonts/space-grotesk-latin.woff2",
+      "/assets/fonts/instrument-serif-italic-latin.woff2",
     ]) {
       const res = await exports.default.fetch(`https://rubenhiguita.dev${path}`);
       expect(res.status, `expected 200 for ${path}`).toBe(200);

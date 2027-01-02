@@ -1,6 +1,7 @@
 import { GITHUB_URL, LINKEDIN_URL, SITE_ORIGIN } from "../lib/assets.mjs";
 import {
   escapeHtml,
+  renderCmdkTrigger,
   renderFavicons,
   renderFontPreloads,
   renderFooter,
@@ -171,7 +172,8 @@ export function renderBriefPage(briefsData, proj, site, assets) {
 ${jsonLd}
     </script>
     ${renderFontPreloads()}
-    <link rel="stylesheet" href="${assets.cssPath}">
+    <link rel="stylesheet" href="${assets.cssPath}" integrity="${assets.sri.css}">
+    <link rel="stylesheet" href="${assets.cmdkCssPath}" integrity="${assets.sri.cmdkCss}">
 </head>
 <body>
     <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
@@ -186,6 +188,7 @@ ${jsonLd}
             </nav>
             <div class="header-status">
                 ${renderSiteNav(site, "systems")}
+                ${renderCmdkTrigger(lang)}
                 <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">
                     ${renderLangSwitch(lang, proj.esPath, proj.enPath)}
                 </nav>
@@ -215,7 +218,7 @@ ${tagsHtml}
                     <figcaption>${escapeHtml(proj.diagram.caption)}</figcaption>
                 </figure>
             </section>
-            <section class="brief-section" aria-labelledby="specs-heading">
+            <section class="brief-section" data-reveal aria-labelledby="specs-heading">
                 <h2 id="specs-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">02</span> ${escapeHtml(ui.specsHeading)}</h2>
                 <div class="spec-table-wrap">
                     <table class="spec-table">
@@ -231,19 +234,19 @@ ${specRowsHtml}
                     </table>
                 </div>
             </section>
-            <section class="brief-section" aria-labelledby="invariants-heading">
+            <section class="brief-section" data-reveal aria-labelledby="invariants-heading">
                 <h2 id="invariants-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">03</span> ${escapeHtml(ui.invariantsHeading)}</h2>
                 <div class="invariants-grid">
 ${invariantsHtml}
                 </div>
             </section>
-            <section class="brief-section" aria-labelledby="adr-heading">
+            <section class="brief-section" data-reveal aria-labelledby="adr-heading">
                 <h2 id="adr-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">04</span> ${escapeHtml(ui.adrHeading)}</h2>
                 <div class="adr-list">
 ${adrsHtml}
                 </div>
             </section>
-            <section class="brief-section" aria-labelledby="verification-heading">
+            <section class="brief-section" data-reveal aria-labelledby="verification-heading">
                 <h2 id="verification-heading" class="brief-section-title"><span class="brief-section-num" aria-hidden="true">05</span> ${escapeHtml(ui.verificationHeading)}</h2>
                 <ul class="ci-list">
 ${ciItemsHtml}
@@ -259,7 +262,8 @@ ${siblingsHtml}
         </main>
         ${renderFooter(site)}
     </div>
-    <script src="${assets.jsPath}" defer></script>
+    <script src="${assets.jsPath}" integrity="${assets.sri.js}" defer></script>
+    <script src="${assets.cmdkPath}" integrity="${assets.sri.cmdk}" defer></script>
 </body>
 </html>
 `;

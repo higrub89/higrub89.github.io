@@ -24,9 +24,9 @@
 }
 
 .tools-jump a:hover {
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-    background: rgba(197, 168, 128, 0.08);
+    border-color: var(--nn-olive);
+    color: var(--nn-pure);
+    background: var(--nn-olive-dim);
 }
 
 .tools-jump-num {
@@ -83,18 +83,18 @@
     width: 100%;
     min-height: 44px;
     padding: 10px 14px;
-    background: #0b0d0b;
-    border: 1px solid var(--border-refined);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
     color: var(--text-primary);
     font: 0.94rem/1.4 var(--font-mono);
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.4px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease;
 }
 
 .tool-input:focus {
-    border-color: var(--accent-gold);
+    border-color: var(--nn-olive);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(197, 168, 128, 0.2);
 }
 
 .tool-input[aria-invalid="true"] {
@@ -120,8 +120,8 @@
 .tool-pill {
     min-height: 36px;
     padding: 6px 12px;
-    border: 1px solid rgba(197, 168, 128, 0.25);
-    background: rgba(16, 18, 16, 0.8);
+    border: 1px solid var(--nn-graphite);
+    background: var(--nn-obsidian);
     color: var(--text-secondary);
     font: 0.74rem/1 var(--font-mono);
     letter-spacing: 0.6px;
@@ -130,15 +130,15 @@
 }
 
 .tool-pill:hover {
-    border-color: var(--accent-gold);
+    border-color: var(--nn-olive);
     color: var(--text-primary);
 }
 
 .tool-pill.active,
 .tool-pill[aria-pressed="true"] {
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-    background: rgba(197, 168, 128, 0.12);
+    border-color: var(--nn-olive);
+    color: var(--nn-pure);
+    background: var(--nn-olive-dim);
 }
 
 .tool-seg-group {
@@ -163,8 +163,8 @@
 }
 
 .tool-stat {
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.16);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
     padding: 12px 14px;
     min-width: 0;
 }
@@ -206,15 +206,15 @@
 .chmod-table {
     width: 100%;
     border-collapse: collapse;
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.16);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
 }
 
 .chmod-table th,
 .chmod-table td {
     padding: 12px 14px;
     text-align: left;
-    border-bottom: 1px solid rgba(197, 168, 128, 0.12);
+    border-bottom: 1px solid var(--nn-graphite);
     font: 0.8rem/1.3 var(--font-mono);
 }
 
@@ -223,16 +223,16 @@
 }
 
 .chmod-table th {
-    color: var(--accent-gold);
+    color: var(--nn-olive);
     font-size: 0.68rem;
     letter-spacing: 1px;
     text-transform: uppercase;
-    background: rgba(36, 44, 34, 0.35);
+    background: var(--nn-carbon);
 }
 
 .chmod-special {
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.16);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -265,22 +265,22 @@
 }
 
 .ieee-bit-group {
-    background: #0b0d0b;
-    border: 1px solid rgba(197, 168, 128, 0.2);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
     padding: 12px 14px;
     min-width: 0;
 }
 
 .ieee-sign {
-    border-color: rgba(248, 113, 113, 0.45);
+    border-color: rgba(255, 40, 0, 0.5);
 }
 
 .ieee-exp {
-    border-color: rgba(197, 168, 128, 0.48);
+    border-color: var(--nn-graphite-strong);
 }
 
 .ieee-mant {
-    border-color: rgba(74, 222, 128, 0.38);
+    border-color: var(--nn-olive);
 }
 
 .ieee-bit-label {
@@ -345,8 +345,8 @@
 .ref-cat {
     display: inline-block;
     padding: 3px 8px;
-    border: 1px solid var(--accent-olive);
-    background: rgba(36, 44, 34, 0.35);
+    border: 1px solid var(--nn-graphite);
+    background: var(--nn-obsidian);
     color: var(--text-secondary);
     font: 0.66rem/1.2 var(--font-mono);
     letter-spacing: 0.8px;
@@ -377,7 +377,7 @@ input[type="search"].tool-input {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: #141913;
+    background: var(--nn-obsidian);
 }
 
 #ref-table td:first-child {

@@ -21,6 +21,8 @@ import {
   minifyCss,
   sha256Bytes,
   sha256File,
+  sriFile,
+  sriSha384,
 } from "./lib/assets.mjs";
 import { renderBriefPage } from "./templates/brief.mjs";
 import { render404 } from "./templates/error.mjs";
@@ -44,7 +46,7 @@ export const JS_ASSET_PATH = "${assets.jsPath}";
 
 export const EARLY_HINTS_LINK = [
   \`<\${CSS_ASSET_PATH}>; rel=preload; as=style\`,
-  "</assets/fonts/cinzel-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin",
+  "</assets/fonts/space-grotesk-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin",
   "</assets/fonts/inter-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin",
   "</assets/fonts/jetbrains-mono-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin",
 ].join(", ");
@@ -93,6 +95,7 @@ function readJson(relPath) {
 
 function main() {
   const minifiedCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/obsidian.css"), "utf8"));
+  const minifiedCmdkCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/cmdk.css"), "utf8"));
   const minifiedLabCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/lab-viewer.css"), "utf8"));
   const minifiedResumeCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/resume.css"), "utf8"));
   const minifiedToolsCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/tools.css"), "utf8"));
@@ -100,6 +103,7 @@ function main() {
   const minifiedLabWasmCss = minifyCss(readFileSync(resolve(ROOT, "assets/css/lab-wasm.css"), "utf8"));
 
   const cssHash = sha256Bytes(Buffer.from(minifiedCss, "utf8")).slice(0, 8);
+  const cmdkCssHash = sha256Bytes(Buffer.from(minifiedCmdkCss, "utf8")).slice(0, 8);
   const labCssHash = sha256Bytes(Buffer.from(minifiedLabCss, "utf8")).slice(0, 8);
   const resumeCssHash = sha256Bytes(Buffer.from(minifiedResumeCss, "utf8")).slice(0, 8);
   const toolsCssHash = sha256Bytes(Buffer.from(minifiedToolsCss, "utf8")).slice(0, 8);
@@ -107,6 +111,8 @@ function main() {
   const labWasmCssHash = sha256Bytes(Buffer.from(minifiedLabWasmCss, "utf8")).slice(0, 8);
 
   const jsHash = hashFile("assets/js/telemetry.js");
+  const cmdkHash = hashFile("assets/js/cmdk.js");
+  const stageJsHash = hashFile("assets/js/stage.js");
   const labViewerHash = hashFile("assets/js/lab-viewer.js");
   const toolsJsHash = hashFile("assets/js/tools.js");
   const statusJsHash = hashFile("assets/js/status.js");
@@ -118,18 +124,38 @@ function main() {
 
   const assets = {
     cssPath: `/assets/css/obsidian.css?v=${cssHash}`,
+    cmdkCssPath: `/assets/css/cmdk.css?v=${cmdkCssHash}`,
     labCssPath: `/assets/css/lab-viewer.css?v=${labCssHash}`,
     resumeCssPath: `/assets/css/resume.css?v=${resumeCssHash}`,
     toolsCssPath: `/assets/css/tools.css?v=${toolsCssHash}`,
     statusCssPath: `/assets/css/status.css?v=${statusCssHash}`,
     labWasmCssPath: `/assets/css/lab-wasm.css?v=${labWasmCssHash}`,
     jsPath: `/assets/js/telemetry.js?v=${jsHash}`,
+    cmdkPath: `/assets/js/cmdk.js?v=${cmdkHash}`,
+    stageJsPath: `/assets/js/stage.js?v=${stageJsHash}`,
     labViewerPath: `/assets/js/lab-viewer.js?v=${labViewerHash}`,
     toolsJsPath: `/assets/js/tools.js?v=${toolsJsHash}`,
     statusJsPath: `/assets/js/status.js?v=${statusJsHash}`,
     labWasmJsPath: `/assets/js/lab-wasm.js?v=${labWasmJsHash}`,
     aegisWasmPath: `/assets/wasm/aegis-can.wasm?v=${aegisWasmHash}`,
     modelViewerPath: `/${MODEL_VIEWER_REL_PATH}?v=${modelViewerHash}`,
+    sri: {
+      css: sriSha384(Buffer.from(minifiedCss, "utf8")),
+      cmdkCss: sriSha384(Buffer.from(minifiedCmdkCss, "utf8")),
+      labCss: sriSha384(Buffer.from(minifiedLabCss, "utf8")),
+      resumeCss: sriSha384(Buffer.from(minifiedResumeCss, "utf8")),
+      toolsCss: sriSha384(Buffer.from(minifiedToolsCss, "utf8")),
+      statusCss: sriSha384(Buffer.from(minifiedStatusCss, "utf8")),
+      labWasmCss: sriSha384(Buffer.from(minifiedLabWasmCss, "utf8")),
+      js: sriFile("assets/js/telemetry.js"),
+      cmdk: sriFile("assets/js/cmdk.js"),
+      stageJs: sriFile("assets/js/stage.js"),
+      labViewer: sriFile("assets/js/lab-viewer.js"),
+      toolsJs: sriFile("assets/js/tools.js"),
+      statusJs: sriFile("assets/js/status.js"),
+      labWasmJs: sriFile("assets/js/lab-wasm.js"),
+      modelViewer: sriSha384(modelViewerBytes),
+    },
   };
 
   const siteEs = readJson("content/site.es.json");
@@ -174,6 +200,12 @@ function main() {
     minifiedCss,
     drifted,
     "dist/assets/css/obsidian.css"
+  );
+  writeChecked(
+    resolve(DIST, "assets/css/cmdk.css"),
+    minifiedCmdkCss,
+    drifted,
+    "dist/assets/css/cmdk.css"
   );
   writeChecked(
     resolve(DIST, "assets/css/lab-viewer.css"),

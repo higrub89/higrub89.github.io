@@ -9,6 +9,7 @@ import {
 import { SITE_ORIGIN } from "../lib/assets.mjs";
 import {
   escapeHtml,
+  renderCmdkTrigger,
   renderFavicons,
   renderFontPreloads,
   renderFooter,
@@ -301,13 +302,21 @@ ${initialRows}
 </section>`;
 }
 
-export function renderToolsPage(lang, toolsContent, site, assets) {
+export function renderToolsPage(lang, toolsContent, site, assets = {}) {
   const isEs = lang === "es";
   const currentPath = isEs ? "/tools/" : "/en/tools/";
   const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
   const esUrl = `${SITE_ORIGIN}/tools/`;
   const enUrl = `${SITE_ORIGIN}/en/tools/`;
   const homePath = isEs ? "/" : "/en/";
+  const sri = assets.sri || {};
+  const sriAttr = (hash) => (hash ? ` integrity="${escapeHtml(hash)}"` : "");
+  const cmdkCssTag = assets.cmdkCssPath
+    ? `\n<link rel="stylesheet" href="${escapeHtml(assets.cmdkCssPath)}"${sriAttr(sri.cmdkCss)}>`
+    : "";
+  const cmdkJsTag = assets.cmdkPath
+    ? `\n<script src="${escapeHtml(assets.cmdkPath)}"${sriAttr(sri.cmdk)} defer></script>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -322,9 +331,9 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
 <meta name="description" content="${escapeHtml(toolsContent.description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${assets.cssPath}">
-<link rel="stylesheet" href="${assets.toolsCssPath}">
-<script type="module" src="${assets.toolsJsPath}"></script>
+<link rel="stylesheet" href="${escapeHtml(assets.cssPath)}"${sriAttr(sri.css)}>${cmdkCssTag}
+<link rel="stylesheet" href="${escapeHtml(assets.toolsCssPath)}"${sriAttr(sri.toolsCss)}>
+<script type="module" src="${escapeHtml(assets.toolsJsPath)}"${sriAttr(sri.toolsJs)}></script>${cmdkJsTag}
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(site.skipLink)}</a>
@@ -337,6 +346,7 @@ ${renderFontPreloads()}
 </nav>
 <div class="header-status">
 ${renderSiteNav(site, "tools")}
+${renderCmdkTrigger(lang)}
 <nav class="lang-switch mono" aria-label="${escapeHtml(site.langSwitchLabel)}">${renderLangSwitch(lang, "/tools/", "/en/tools/")}</nav>
 </div>
 </header>

@@ -28,8 +28,10 @@ export const PUBLIC_STATIC_WHITELIST = [
   "llms.txt",
   "site.webmanifest",
   ".well-known/security.txt",
+  "assets/js/cmdk.js",
   "assets/js/lab-viewer.js",
   "assets/js/lab-wasm.js",
+  "assets/js/stage.js",
   "assets/js/status.js",
   "assets/js/telemetry.js",
   "assets/js/tools-core.mjs",
@@ -66,6 +68,14 @@ export function sha256File(relPath) {
 
 export function hashFile(relPath) {
   return sha256File(relPath).slice(0, 8);
+}
+
+export function sriSha384(bytes) {
+  return `sha384-${createHash("sha384").update(bytes).digest("base64")}`;
+}
+
+export function sriFile(relPath) {
+  return sriSha384(readFileSync(resolve(ROOT, relPath)));
 }
 
 export function loadMediaManifest() {

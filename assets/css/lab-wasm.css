@@ -43,20 +43,20 @@
 
 .aegis-badge[data-state="ok"] {
     color: var(--state-passing);
-    border-color: rgba(74, 222, 128, 0.45);
-    background: rgba(74, 222, 128, 0.08);
+    border-color: var(--nn-olive);
+    background: var(--nn-olive-dim);
 }
 
 .aegis-badge[data-state="fault"] {
     color: var(--state-warning);
-    border-color: rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(217, 155, 38, 0.45);
+    background: rgba(217, 155, 38, 0.08);
 }
 
 .aegis-badge[data-state="latched"] {
     color: var(--state-failing);
-    border-color: rgba(248, 113, 113, 0.55);
-    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(255, 40, 0, 0.55);
+    background: rgba(255, 40, 0, 0.1);
 }
 
 .aegis-meta {
@@ -147,9 +147,9 @@
 .aegis-hex {
     width: 100%;
     padding: 12px;
-    background: #050605;
+    background: var(--nn-obsidian);
     color: var(--text-primary);
-    border: 1px solid rgba(197, 168, 128, 0.25);
+    border: 1px solid var(--nn-graphite);
     font-family: var(--font-mono);
     font-size: 0.82rem;
     line-height: 1.55;
@@ -186,8 +186,8 @@
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    background: #050605;
-    border: 1px solid rgba(197, 168, 128, 0.14);
+    background: var(--nn-obsidian);
+    border: 1px solid var(--nn-graphite);
     font-size: 0.78rem;
     color: var(--text-secondary);
 }
@@ -253,7 +253,7 @@
 
 .aegis-log li {
     padding: 7px 10px;
-    background: #050605;
+    background: var(--nn-obsidian);
     border-left: 2px solid var(--border-refined);
     color: var(--text-secondary);
 }
@@ -291,7 +291,7 @@
 .aegis-wire-table td {
     text-align: left;
     padding: 11px 14px;
-    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+    border-bottom: 1px solid var(--nn-graphite);
 }
 
 .aegis-wire-table th {

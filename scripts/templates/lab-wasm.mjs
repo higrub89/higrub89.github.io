@@ -1,6 +1,7 @@
 import { SITE_ORIGIN } from "../lib/assets.mjs";
 import {
   escapeHtml,
+  renderCmdkTrigger,
   renderFavicons,
   renderFontPreloads,
   renderFooter,
@@ -169,9 +170,13 @@ export function renderWasmLabPage(lang, site, assets = {}) {
   const enUrl = `${SITE_ORIGIN}${c.enPath}`;
 
   const cssPath = assets.cssPath || "/assets/css/obsidian.css";
+  const cmdkCssPath = assets.cmdkCssPath || "/assets/css/cmdk.css";
   const labWasmCssPath = assets.labWasmCssPath || "/assets/css/lab-wasm.css";
   const labWasmJsPath = assets.labWasmJsPath || "/assets/js/lab-wasm.js";
+  const cmdkPath = assets.cmdkPath || "/assets/js/cmdk.js";
   const aegisWasmPath = assets.aegisWasmPath || "/assets/wasm/aegis-can.wasm";
+  const sri = assets.sri || {};
+  const sriAttr = (h) => (h ? ` integrity="${escapeHtml(h)}"` : "");
 
   const wireRowsHtml = c.wireRows
     .map(
@@ -196,9 +201,11 @@ ${renderFavicons()}
 <link rel="alternate" hreflang="x-default" href="${esUrl}">
 <meta name="description" content="${escapeHtml(c.description)}">
 ${renderFontPreloads()}
-<link rel="stylesheet" href="${escapeHtml(cssPath)}">
-<link rel="stylesheet" href="${escapeHtml(labWasmCssPath)}">
-<script type="module" src="${escapeHtml(labWasmJsPath)}"></script>
+<link rel="stylesheet" href="${escapeHtml(cssPath)}"${sriAttr(sri.css)}>
+<link rel="stylesheet" href="${escapeHtml(cmdkCssPath)}"${sriAttr(sri.cmdkCss)}>
+<link rel="stylesheet" href="${escapeHtml(labWasmCssPath)}"${sriAttr(sri.labWasmCss)}>
+<script type="module" src="${escapeHtml(labWasmJsPath)}"${sriAttr(sri.labWasmJs)}></script>
+<script src="${escapeHtml(cmdkPath)}"${sriAttr(sri.cmdk)} defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">${escapeHtml(skipLink)}</a>
@@ -213,6 +220,7 @@ ${renderFontPreloads()}
 </nav>
 <div class="header-status">
 ${renderSiteNav(site, "lab")}
+${renderCmdkTrigger(lang)}
 <nav class="lang-switch mono" aria-label="${escapeHtml(langSwitchLabel)}">${renderLangSwitch(lang, c.esPath, c.enPath)}</nav>
 </div>
 </header>

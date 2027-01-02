@@ -93,6 +93,14 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("files.rubenhiguita.dev"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("googleapis"));
   assert.ok(!fileHeaders["Content-Security-Policy"].includes("cdnjs"));
+  assert.ok(
+    fileHeaders["Content-Security-Policy"].includes("require-trusted-types-for 'script'"),
+    "Default CSP must require Trusted Types for scripts"
+  );
+  assert.ok(
+    fileHeaders["Content-Security-Policy"].includes("trusted-types 'none'"),
+    "Default CSP must enforce trusted-types 'none'"
+  );
 
   const labCspMatch = workerHeadersSrc.match(/export const LAB_CONTENT_SECURITY_POLICY =\s*"([^"]+)"/);
   assert.ok(labCspMatch?.[1], "Missing LAB_CONTENT_SECURITY_POLICY in src/headers.ts");
@@ -116,6 +124,14 @@ test("security headers parity between _headers and src/headers.ts, plus CV heade
   assert.match(labCsp, /'sha256-[A-Za-z0-9+/=]+'/, "LAB CSP must include SHA-256 style hash");
   assert.ok(!labCsp.includes("'unsafe-inline'"), "LAB CSP must not include 'unsafe-inline'");
   assert.ok(!labCsp.includes("'unsafe-eval'"), "LAB CSP must not include 'unsafe-eval'");
+  assert.ok(
+    !labCsp.includes("trusted-types 'none'"),
+    "LAB CSP must not include trusted-types 'none' (preserved for @google/model-viewer)"
+  );
+  assert.ok(
+    !labCsp.includes("require-trusted-types-for"),
+    "LAB CSP must not include require-trusted-types-for (preserved for @google/model-viewer)"
+  );
 
   assert.ok(headersRaw.includes("/assets/docs/*.pdf"), "_headers missing PDF block");
   assert.ok(headersRaw.includes("Content-Type: application/pdf"), "_headers missing PDF Content-Type");
@@ -214,14 +230,24 @@ test("zero third-party runtime origins, zero inline styles, clean static SVGs, a
     assert.doesNotMatch(svg, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i, `${svgPath} must not reference external URLs`);
   }
 
+  const trustedTypesSinks =
+    /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new\s+Function|DOMParser|createContextualFragment|setAttribute\s*\(\s*["']style["']|style\.cssText|\bsrcdoc\b/i;
   for (const jsFile of [
     "assets/js/telemetry.js",
+    "assets/js/cmdk.js",
+    "assets/js/stage.js",
     "assets/js/lab-viewer.js",
     "assets/js/tools.js",
     "assets/js/status.js",
     "assets/js/lab-wasm.js",
   ]) {
-    assert.doesNotMatch(read(jsFile), /\.style\./, `${jsFile} must not mutate inline styles`);
+    const jsSource = read(jsFile);
+    assert.doesNotMatch(jsSource, /\.style\./, `${jsFile} must not mutate inline styles`);
+    assert.doesNotMatch(
+      jsSource,
+      trustedTypesSinks,
+      `${jsFile} must not contain Trusted Types sink patterns`
+    );
   }
 });
 
@@ -638,6 +664,63 @@ test("accessibility landmarks, structured data, manifest, and payload budget", (
     coreBrotliBytes < 14 * 1024,
     `Core Brotli payload ${coreBrotliBytes} bytes exceeded 14 KiB budget`
   );
+
+  const fullLandingFiles = [
+    ...coreFiles,
+    "dist/assets/css/cmdk.css",
+    "dist/assets/js/cmdk.js",
+    "dist/assets/js/stage.js",
+  ];
+  const fullLandingBytes = fullLandingFiles.reduce(
+    (sum, file) => sum + statSync(resolve(ROOT, file)).size,
+    0
+  );
+  const fullLandingBrotliBytes = fullLandingFiles.reduce(
+    (sum, file) => sum + brotliCompressSync(readFileSync(resolve(ROOT, file))).length,
+    0
+  );
+
+  assert.ok(
+    fullLandingBytes < 85 * 1024,
+    `Full landing uncompressed payload ${fullLandingBytes} bytes exceeded 85 KiB budget`
+  );
+  assert.ok(
+    fullLandingBrotliBytes < 20 * 1024,
+    `Full landing Brotli payload ${fullLandingBrotliBytes} bytes exceeded 20 KiB budget`
+  );
+
+  const heroMonolithPath = resolve(ROOT, "dist/assets/images/hero-monolith.webp");
+  assert.ok(existsSync(heroMonolithPath), "Missing dist/assets/images/hero-monolith.webp");
+  const heroMonolithBytes = statSync(heroMonolithPath).size;
+  assert.ok(
+    heroMonolithBytes < 60 * 1024,
+    `hero-monolith.webp ${heroMonolithBytes} bytes exceeded 60 KiB budget`
+  );
+
+  for (const fontRel of [
+    "dist/assets/fonts/space-grotesk-latin.woff2",
+    "dist/assets/fonts/instrument-serif-italic-latin.woff2",
+    "dist/assets/fonts/inter-latin.woff2",
+    "dist/assets/fonts/jetbrains-mono-latin.woff2",
+  ]) {
+    const absFont = resolve(ROOT, fontRel);
+    assert.ok(existsSync(absFont), `${fontRel} missing in dist/`);
+    assert.equal(
+      readFileSync(absFont).subarray(0, 4).toString("ascii"),
+      "wOF2",
+      `${fontRel} invalid WOFF2 magic header`
+    );
+  }
+  assert.ok(
+    !existsSync(resolve(ROOT, "dist/assets/fonts/cinzel-latin.woff2")),
+    "Unused cinzel-latin.woff2 must not ship in dist/"
+  );
+  for (const homeFile of ["dist/index.html", "dist/en/index.html"]) {
+    assert.ok(
+      read(homeFile).includes('class="editorial-accent"'),
+      `${homeFile} missing .editorial-accent`
+    );
+  }
 });
 
 test("vault notes index pages enforce strict CSP, cache-busting, and reciprocal hreflang", () => {
@@ -694,9 +777,10 @@ test("Blender Lab pages are CSP-safe, local-only, and reference optimized GLB an
     assert.doesNotMatch(html, /\sstyle=/i, `${label} must not contain inline style=""`);
     assert.match(html, /<model-viewer\b/, `${label} missing interactive model viewer`);
     assert.ok(html.includes('poster="/assets/media/casa-isometrica.webp"'), `${label} missing poster`);
-    assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/lab-viewer\.css\?v=[a-f0-9]+">/);
-    assert.match(html, /<script type="module" src="\/assets\/js\/model-viewer\.min\.js\?v=[a-f0-9]+"><\/script>/);
-    assert.match(html, /<script type="module" src="\/assets\/js\/lab-viewer\.js\?v=[a-f0-9]+"><\/script>/);
+    assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/lab-viewer\.css\?v=[a-f0-9]+" integrity="sha384-[A-Za-z0-9+/=]+">/);
+    assert.match(html, /<script type="module" src="\/assets\/js\/model-viewer\.min\.js\?v=[a-f0-9]+" integrity="sha384-[A-Za-z0-9+/=]+"><\/script>/);
+    assert.match(html, /<script type="module" src="\/assets\/js\/lab-viewer\.js\?v=[a-f0-9]+" integrity="sha384-[A-Za-z0-9+/=]+"><\/script>/);
+    assert.doesNotMatch(html, /crossorigin="anonymous"/i, `${label} must not include crossorigin="anonymous"`);
     assert.doesNotMatch(html, /https?:\/\/(?:ajax\.googleapis\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)/i, `${label} must not reference external CDNs`);
     for (const m of html.matchAll(/(?:src|poster)="(\/assets\/media\/[^"]+)"/g)) {
       assert.ok(existsSync(resolve(ROOT, "dist", m[1].slice(1))), `${label} missing ${m[1]}`);
@@ -729,6 +813,25 @@ test("premium visual showcase, dedicated 3D space pages, interactive controls, a
     assert.ok(html.includes('class="site-nav'), `${label} missing .site-nav`);
     assert.ok(html.includes('class="visual-showcase'), `${label} missing .visual-showcase`);
     assert.ok(html.includes(`href="${casaHref}"`), `${label} missing link to ${casaHref}`);
+    assert.ok(html.includes('class="band-light"'), `${label} missing .band-light`);
+    assert.ok(html.includes('class="hero-canvas"'), `${label} missing .hero-canvas`);
+    assert.ok(
+      html.includes('src="/assets/images/hero-monolith.webp"'),
+      `${label} missing /assets/images/hero-monolith.webp`
+    );
+    const controlsMatch = html.match(/<div\b[^>]*class="[^"]*\bcinema-controls\b[^"]*"[^>]*>/);
+    assert.ok(controlsMatch, `${label} missing .cinema-controls`);
+    assert.match(
+      controlsMatch[0],
+      /\bhidden\b/,
+      `${label} .cinema-controls must include hidden attribute`
+    );
+    const sceneButtons = [...html.matchAll(/<button\b[^>]*\bdata-cinema-scene="[^"]+"/g)];
+    assert.equal(
+      sceneButtons.length,
+      3,
+      `${label} expected 3 data-cinema-scene buttons, found ${sceneButtons.length}`
+    );
   }
 
   for (const [label, path, casaHref, bpHref] of [
@@ -842,5 +945,80 @@ test("Atom feeds, zero-JS resume pages, tools, status, and AEGIS WASM binary inv
     assert.match(html, /\/assets\/css\/lab-wasm\.css\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed lab-wasm.css`);
     assert.match(html, /\/assets\/js\/lab-wasm\.js\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed lab-wasm.js`);
     assert.match(html, /\/assets\/wasm\/aegis-can\.wasm\?v=[a-f0-9]{8}/, `${wasmHtmlPath} missing hashed aegis-can.wasm`);
+  }
+});
+
+test("SRI sha384 parity across all 31 HTML pages and zero-JS isolation", () => {
+  assert.equal(ALL_HTML.length, 31, `Expected 31 pages in ALL_HTML, found ${ALL_HTML.length}`);
+
+  const sriCache = new Map();
+  const computeDistSri = (assetUrl, htmlFile) => {
+    const relPath = assetUrl.split("?")[0].replace(/^\/+/, "");
+    if (sriCache.has(relPath)) {
+      return sriCache.get(relPath);
+    }
+    const absPath = resolve(ROOT, "dist", relPath);
+    assert.ok(existsSync(absPath), `${htmlFile}: referenced asset dist/${relPath} does not exist`);
+    const digest = `sha384-${createHash("sha384").update(readFileSync(absPath)).digest("base64")}`;
+    sriCache.set(relPath, digest);
+    return digest;
+  };
+
+  for (const htmlFile of ALL_HTML) {
+    const html = read(htmlFile);
+    const stylesheetTags = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi)].map(
+      (m) => m[0]
+    );
+    assert.ok(stylesheetTags.length > 0, `${htmlFile} must include at least one stylesheet link`);
+
+    for (const tag of stylesheetTags) {
+      const hrefMatch = tag.match(/\bhref="([^"]+)"/i);
+      assert.ok(hrefMatch?.[1], `${htmlFile}: stylesheet tag missing href: ${tag}`);
+      const integrityMatch = tag.match(/\bintegrity="(sha384-[A-Za-z0-9+/=]+)"/i);
+      assert.ok(integrityMatch?.[1], `${htmlFile}: stylesheet tag missing sha384 integrity: ${tag}`);
+      assert.doesNotMatch(
+        tag,
+        /\bcrossorigin\b/i,
+        `${htmlFile}: stylesheet tag must not include crossorigin: ${tag}`
+      );
+      assert.equal(
+        integrityMatch[1],
+        computeDistSri(hrefMatch[1], htmlFile),
+        `${htmlFile}: SRI mismatch for stylesheet ${hrefMatch[1]}`
+      );
+    }
+
+    const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc="[^"]+"[^>]*>/gi)].map((m) => m[0]);
+    for (const tag of scriptTags) {
+      const srcMatch = tag.match(/\bsrc="([^"]+)"/i);
+      assert.ok(srcMatch?.[1], `${htmlFile}: script tag missing src: ${tag}`);
+      const integrityMatch = tag.match(/\bintegrity="(sha384-[A-Za-z0-9+/=]+)"/i);
+      assert.ok(integrityMatch?.[1], `${htmlFile}: script tag missing sha384 integrity: ${tag}`);
+      assert.doesNotMatch(
+        tag,
+        /\bcrossorigin\b/i,
+        `${htmlFile}: script tag must not include crossorigin: ${tag}`
+      );
+      assert.equal(
+        integrityMatch[1],
+        computeDistSri(srcMatch[1], htmlFile),
+        `${htmlFile}: SRI mismatch for script ${srcMatch[1]}`
+      );
+    }
+  }
+
+  const ZERO_JS_HTML = [
+    "dist/notes/index.html",
+    "dist/en/notes/index.html",
+    "dist/resume/index.html",
+    "dist/en/resume/index.html",
+    "dist/lab/blueprint/index.html",
+    "dist/en/lab/blueprint/index.html",
+    "dist/404.html",
+  ];
+  for (const htmlFile of ZERO_JS_HTML) {
+    const html = read(htmlFile);
+    assert.doesNotMatch(html, /<script\b/i, `${htmlFile} must remain zero-JS (no <script> tags)`);
+    assert.ok(!html.includes("cmdk.css"), `${htmlFile} must not include cmdk.css`);
   }
 });

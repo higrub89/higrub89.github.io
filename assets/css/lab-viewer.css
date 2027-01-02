@@ -34,17 +34,16 @@
 }
 
 .space-card:hover {
-    border-color: var(--accent-gold);
-    transform: translateY(-4px);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    border-color: var(--nn-olive);
+    background: var(--nn-carbon-elevated);
 }
 
 .space-card-media {
     display: block;
     overflow: hidden;
     aspect-ratio: 16 / 10;
-    background: #050605;
-    border-bottom: 1px solid rgba(197, 168, 128, 0.14);
+    background: var(--nn-void);
+    border-bottom: 1px solid var(--nn-graphite);
 }
 
 .space-card-media img {
@@ -62,7 +61,7 @@
 .space-card-media img[src$=".svg"] {
     object-fit: contain;
     padding: 12px;
-    background: #070807;
+    background: var(--nn-obsidian);
 }
 
 .space-card:hover .space-card-media img[src$=".svg"] {
@@ -126,15 +125,15 @@
 
 /* 3D Studio Viewer */
 .lab-viewer {
-    --viewer-panel: rgba(10, 12, 10, 0.8);
-    --viewer-border: rgba(197, 168, 128, 0.28);
-    --viewer-accent: #c5a880;
+    --viewer-panel: rgba(0, 0, 0, 0.88);
+    --viewer-border: var(--nn-graphite-strong);
+    --viewer-accent: var(--nn-olive);
     position: relative;
     height: min(76vh, 760px);
     min-height: 560px;
     overflow: hidden;
     border: 1px solid var(--border-refined);
-    border-radius: 12px;
+    border-radius: 2px;
     color: var(--text-primary);
     background: radial-gradient(circle at 50% 70%, #5b3b52 0%, #24304d 52%, #0d1526 100%);
     transition: background 0.5s ease;
@@ -156,7 +155,7 @@
 .lab-viewer-title h3 { font: 600 0.9rem/1.3 'Inter', sans-serif; letter-spacing: 0.2px; color: #fff; text-transform: none; }
 .lab-viewer-title p { margin-top: 3px; color: #c5ccda; font-size: 0.72rem; }
 .lab-viewer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; pointer-events: auto; }
-.lab-control, .lab-pill, .lab-ar-button { min-height: 44px; padding: 9px 14px; border-radius: 999px; font: 500 0.72rem/1.2 var(--font-mono); letter-spacing: 0.6px; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s; }
+.lab-control, .lab-pill, .lab-ar-button { min-height: 44px; padding: 9px 14px; border-radius: 2px; font: 500 0.72rem/1.2 var(--font-mono); letter-spacing: 0.6px; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 .lab-control:hover, .lab-pill:hover { border-color: var(--accent-gold); color: #fff; }
 .lab-control.active, .lab-pill.active { color: #070807; background: var(--viewer-accent); border-color: var(--viewer-accent); font-weight: 600; }
 .lab-control:focus-visible, .lab-pill:focus-visible, .lab-ar-button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; }
@@ -187,26 +186,20 @@
     gap: 8px;
     padding: 5px 10px 5px 6px;
     min-height: 30px;
-    background: rgba(7, 8, 7, 0.8);
-    border: 1px solid rgba(197, 168, 128, 0.45);
-    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid var(--nn-olive);
+    border-radius: 2px;
     color: var(--text-primary);
     cursor: pointer;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .lab-hotspot-dot {
     position: relative;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+    width: 8px;
+    height: 8px;
     flex-shrink: 0;
-    background: var(--accent-gold);
-    box-shadow: 0 0 0 3px rgba(197, 168, 128, 0.25), 0 0 10px rgba(197, 168, 128, 0.65);
-    animation: hotspot-pulse 2.4s ease-in-out infinite;
+    background: var(--nn-rosso);
 }
 
 @keyframes hotspot-pulse {
@@ -270,33 +263,33 @@
 .ba-pair-btn {
     min-height: 44px;
     padding: 8px 16px;
-    background: rgba(7, 8, 7, 0.85);
+    background: var(--nn-obsidian);
     border: 1px solid var(--border-refined);
     color: var(--text-secondary);
     font: 500 0.72rem/1 var(--font-mono);
     letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .ba-pair-btn:hover {
-    border-color: var(--accent-gold);
+    border-color: var(--nn-olive);
     color: var(--text-primary);
 }
 
 .ba-pair-btn.active {
-    border-color: var(--accent-gold);
-    background: rgba(197, 168, 128, 0.14);
-    color: var(--accent-gold);
+    border-color: var(--nn-olive);
+    background: var(--nn-olive-dim);
+    color: var(--nn-pure);
 }
 
 .ba-stage {
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 3;
-    background: #050605;
-    border: 1px solid rgba(197, 168, 128, 0.18);
+    background: var(--nn-void);
+    border: 1px solid var(--nn-graphite);
     user-select: none;
 }
 
@@ -462,8 +455,8 @@
     align-items: center;
     gap: 16px;
     padding: 14px 18px;
-    border-bottom: 1px solid rgba(197, 168, 128, 0.16);
-    background: #0b0d0b;
+    border-bottom: 1px solid var(--nn-graphite);
+    background: var(--nn-obsidian);
 }
 
 .lightbox-heading {
@@ -525,7 +518,7 @@
     display: grid;
     place-items: center;
     padding: 16px;
-    background: #050605;
+    background: var(--nn-void);
     overflow: hidden;
 }
 
@@ -536,13 +529,13 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    border: 1px solid rgba(197, 168, 128, 0.14);
+    border: 1px solid var(--nn-graphite);
 }
 
 .lightbox-caption {
     padding: 12px 18px;
-    border-top: 1px solid rgba(197, 168, 128, 0.16);
-    background: #0b0d0b;
+    border-top: 1px solid var(--nn-graphite);
+    background: var(--nn-obsidian);
     color: var(--text-secondary);
     font-size: 0.84rem;
     line-height: 1.5;
